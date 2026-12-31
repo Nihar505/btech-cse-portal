@@ -293,6 +293,7 @@
       #privacyModal,
       #view-syllabus,
       #view-animations,
+      #view-gpa,
       #view-notes {
         display: none !important;
       }
@@ -337,6 +338,7 @@
         <button data-view="animations" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
         <button data-view="graph" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
         <button data-view="notes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Notes Workspace</button>
+        <button data-view="gpa" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">GPA Calc</button>
       </nav>
 
       <!-- Spacer for balanced header -->
@@ -344,11 +346,12 @@
     </div>
 
     <!-- Mobile View Navigation -->
-    <div class="md:hidden border-t border-warmBorder px-4 py-2 flex items-center gap-1 bg-cream/95">
+    <div class="md:hidden border-t border-warmBorder px-3 py-2 flex items-center gap-1 bg-cream/95 overflow-x-auto">
       <button data-view="syllabus" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep">Syllabus</button>
       <button data-view="animations" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Visual Lab</button>
       <button data-view="graph" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Map</button>
       <button data-view="notes" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Notes</button>
+      <button data-view="gpa" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">GPA</button>
     </div>
   </header>
 
@@ -1020,6 +1023,74 @@
       <!-- Selected Unit Inspector -->
       <div id="graphInspector" class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
         <p class="text-xs sm:text-sm text-stoneMuted">Click or hover any unit node above to inspect its prerequisites, downstream Semester II topics, and completion status.</p>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 5: GPA / SGPA CALCULATOR ======================= -->
+    <section id="view-gpa" class="hidden animate-fade-slide">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amberSoft border border-amberLight text-amberDeep text-xs font-medium mb-2">NEP 2024-25 · 20 Credits / Semester</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">SGPA &amp; CGPA Calculator</h2>
+          <p class="text-sm text-stoneMuted mt-1">Select expected or earned grades for each course to calculate your weighted Semester SGPA and combined first-year CGPA.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div id="gpaSemTabs" class="inline-flex bg-white p-1 rounded-xl border border-warmBorder shadow-sm" role="tablist" aria-label="Select semester">
+            <button type="button" data-gpa-sem="sem1" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amberSoft text-amberDeep transition">Semester I (20 cr)</button>
+            <button type="button" data-gpa-sem="sem2" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition">Semester II (20 cr)</button>
+          </div>
+          <button id="gpaResetSemBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium text-charcoal hover:border-amberMid transition shadow-sm">Reset Sem</button>
+          <button id="gpaResetAllBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium text-stoneMuted hover:text-charcoal hover:border-amberMid transition shadow-sm">Reset All</button>
+        </div>
+      </div>
+
+      <!-- Live Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+          <div id="gpaSemLabel" class="text-[11px] font-mono uppercase tracking-wider text-stoneMuted">Semester I SGPA</div>
+          <div id="gpaSgpaValue" class="font-mono text-3xl font-bold text-amberDeep mt-1 tabular-nums">0.00</div>
+          <p id="gpaSgpaMeta" class="text-xs text-stoneMuted mt-1">0 / 20 credits graded</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-stoneMuted">Credits Earned</div>
+          <div id="gpaCreditsEarned" class="font-mono text-3xl font-bold text-charcoal mt-1 tabular-nums">0 / 20</div>
+          <p id="gpaCreditsMeta" class="text-xs text-stoneMuted mt-1">Select grades below</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-stoneMuted">Combined First-Year CGPA</div>
+          <div id="gpaCgpaValue" class="font-mono text-3xl font-bold text-charcoal mt-1 tabular-nums">0.00</div>
+          <p id="gpaCgpaMeta" class="text-xs text-stoneMuted mt-1">0 / 40 credits earned across Sem I &amp; II</p>
+        </div>
+      </div>
+
+      <!-- Edge-Case Notice Banner -->
+      <div id="gpaEdgeNotice" class="hidden mb-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium" role="status" aria-live="polite"></div>
+
+      <!-- Course Grading Table -->
+      <div class="bg-white rounded-2xl border border-warmBorder shadow-sm overflow-hidden mb-5">
+        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-cream/80 border-b border-warmBorder text-[11px] font-mono uppercase tracking-wider text-stoneMuted">
+          <div class="col-span-6">Course</div>
+          <div class="col-span-2 text-center">Credits</div>
+          <div class="col-span-2">Grade</div>
+          <div class="col-span-2 text-right">Credit Pts</div>
+        </div>
+        <div id="gpaCourseList" class="divide-y divide-warmBorder"></div>
+      </div>
+
+      <!-- Grade Scale Reference -->
+      <div class="bg-cream/70 rounded-2xl border border-warmBorder p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs text-stoneMuted">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-medium text-charcoal mr-1">Grade Scale:</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">O = 10</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">A+ = 9</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">A = 8</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">B+ = 7</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">B = 6</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">C = 5</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">P = 4</span>
+          <span class="px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-mono text-[11px]">F = 0 (0 cr)</span>
+        </div>
+        <div class="font-mono text-[11px] text-stoneMuted shrink-0">SGPA = &Sigma;(Credits &times; GP) / &Sigma;(Attempted Credits)</div>
       </div>
     </section>
 
@@ -2698,9 +2769,11 @@
         document.getElementById("view-animations").classList.toggle("hidden", view !== "animations");
         document.getElementById("view-graph").classList.toggle("hidden", view !== "graph");
         document.getElementById("view-notes").classList.toggle("hidden", view !== "notes");
+        document.getElementById("view-gpa").classList.toggle("hidden", view !== "gpa");
         if (view === "notes") renderAllNotes();
         if (view === "animations") initActiveSim();
         if (view === "graph") renderConceptGraph();
+        if (view === "gpa" && typeof renderGpaCalculator === "function") renderGpaCalculator();
       });
     });
 
@@ -4772,6 +4845,237 @@
       window.addEventListener("scroll", updateBackToTop, { passive: true });
       backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
       updateBackToTop();
+    })();
+
+    // GPA / SGPA Calculator for Sem I & II
+    const STORAGE_GPA = "btech_cse_gpa_v1";
+    const GPA_GRADE_POINTS = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "P": 4, "F": 0 };
+    let activeGpaSem = "sem1";
+    let gpaGrades = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_GPA) || "{}");
+        const cleaned = {};
+        Object.entries(raw || {}).forEach(([code, g]) => {
+          if (Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, g)) cleaned[code] = g;
+        });
+        return cleaned;
+      } catch (_) {
+        return {};
+      }
+    })();
+
+    function saveGpaGrades() {
+      try {
+        localStorage.setItem(STORAGE_GPA, JSON.stringify(gpaGrades));
+      } catch (_) {}
+    }
+
+    function parseCourseCredits(creditStr) {
+      const nums = String(creditStr || "").match(/\d+(?:\.\d+)?/g);
+      if (!nums) return 0;
+      return nums.reduce((sum, n) => sum + Number(n), 0);
+    }
+
+    function computeSemesterMetrics(semKey, gradesMap) {
+      const courses = (SYLLABUS[semKey] && SYLLABUS[semKey].courses) || [];
+      let totalPossibleCredits = 0;
+      let attemptedCredits = 0;
+      let earnedCredits = 0;
+      let weightedPoints = 0;
+      let failedCount = 0;
+      let gradedCount = 0;
+
+      courses.forEach((course) => {
+        const cr = parseCourseCredits(course.credits);
+        totalPossibleCredits += cr;
+        const grade = gradesMap[course.code];
+        if (grade && Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, grade)) {
+          const gp = GPA_GRADE_POINTS[grade];
+          gradedCount += 1;
+          attemptedCredits += cr;
+          weightedPoints += cr * gp;
+          if (grade === "F") failedCount += 1;
+          else earnedCredits += cr;
+        }
+      });
+
+      const sgpa = attemptedCredits > 0 ? weightedPoints / attemptedCredits : 0;
+      return { totalPossibleCredits, attemptedCredits, earnedCredits, weightedPoints, failedCount, gradedCount, courseCount: courses.length, sgpa };
+    }
+
+    function computeCombinedMetrics(gradesMap) {
+      const s1 = computeSemesterMetrics("sem1", gradesMap);
+      const s2 = computeSemesterMetrics("sem2", gradesMap);
+      const totalPossibleCredits = s1.totalPossibleCredits + s2.totalPossibleCredits;
+      const attemptedCredits = s1.attemptedCredits + s2.attemptedCredits;
+      const earnedCredits = s1.earnedCredits + s2.earnedCredits;
+      const weightedPoints = s1.weightedPoints + s2.weightedPoints;
+      const failedCount = s1.failedCount + s2.failedCount;
+      const cgpa = attemptedCredits > 0 ? weightedPoints / attemptedCredits : 0;
+      return { totalPossibleCredits, attemptedCredits, earnedCredits, weightedPoints, failedCount, cgpa };
+    }
+
+    function updateGpaSummaryUI() {
+      const semMetrics = computeSemesterMetrics(activeGpaSem, gpaGrades);
+      const allMetrics = computeCombinedMetrics(gpaGrades);
+      const semTitle = activeGpaSem === "sem1" ? "Semester I" : "Semester II";
+
+      const semLabelEl = document.getElementById("gpaSemLabel");
+      const sgpaValEl = document.getElementById("gpaSgpaValue");
+      const sgpaMetaEl = document.getElementById("gpaSgpaMeta");
+      const creditsEarnedEl = document.getElementById("gpaCreditsEarned");
+      const creditsMetaEl = document.getElementById("gpaCreditsMeta");
+      const cgpaValEl = document.getElementById("gpaCgpaValue");
+      const cgpaMetaEl = document.getElementById("gpaCgpaMeta");
+      const noticeEl = document.getElementById("gpaEdgeNotice");
+
+      if (semLabelEl) semLabelEl.textContent = `${semTitle} SGPA`;
+      if (sgpaValEl) sgpaValEl.textContent = semMetrics.sgpa.toFixed(2);
+      if (sgpaMetaEl) {
+        sgpaMetaEl.textContent = semMetrics.attemptedCredits > 0
+          ? `${semMetrics.weightedPoints} pts across ${semMetrics.attemptedCredits} / ${semMetrics.totalPossibleCredits} cr`
+          : `0 / ${semMetrics.totalPossibleCredits} credits graded`;
+      }
+      if (creditsEarnedEl) creditsEarnedEl.textContent = `${semMetrics.earnedCredits} / ${semMetrics.totalPossibleCredits}`;
+      if (creditsMetaEl) {
+        if (semMetrics.gradedCount === 0) {
+          creditsMetaEl.textContent = "Select grades below";
+          creditsMetaEl.className = "text-xs text-stoneMuted mt-1";
+        } else if (semMetrics.failedCount > 0) {
+          creditsMetaEl.textContent = `${semMetrics.failedCount} course(s) marked F (0 credits earned)`;
+          creditsMetaEl.className = "text-xs text-rose-600 font-medium mt-1";
+        } else {
+          creditsMetaEl.textContent = `${semMetrics.gradedCount} / ${semMetrics.courseCount} courses passed`;
+          creditsMetaEl.className = "text-xs text-emerald-700 font-medium mt-1";
+        }
+      }
+      if (cgpaValEl) cgpaValEl.textContent = allMetrics.cgpa.toFixed(2);
+      if (cgpaMetaEl) {
+        cgpaMetaEl.textContent = `${allMetrics.earnedCredits} / ${allMetrics.totalPossibleCredits} credits earned across Sem I & II`;
+      }
+
+      if (noticeEl) {
+        if (semMetrics.attemptedCredits > 0 && semMetrics.earnedCredits === 0) {
+          noticeEl.textContent = "0 credits earned in this semester because all graded courses are marked F (0 grade points).";
+          noticeEl.classList.remove("hidden");
+        } else if (semMetrics.failedCount > 0) {
+          noticeEl.textContent = `${semMetrics.failedCount} failed course(s) carry 0 grade points and 0 earned credits, while still counting toward attempted credits.`;
+          noticeEl.classList.remove("hidden");
+        } else {
+          noticeEl.classList.add("hidden");
+        }
+      }
+    }
+
+    function renderGpaCalculator() {
+      const tabsEl = document.getElementById("gpaSemTabs");
+      if (tabsEl) {
+        tabsEl.querySelectorAll("[data-gpa-sem]").forEach((btn) => {
+          const active = btn.getAttribute("data-gpa-sem") === activeGpaSem;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          btn.className = active
+            ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amberSoft text-amberDeep transition" 
+            : "px-3.5 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition";
+        });
+      }
+
+      const listEl = document.getElementById("gpaCourseList");
+      if (!listEl) return;
+      const courses = (SYLLABUS[activeGpaSem] && SYLLABUS[activeGpaSem].courses) || [];
+      const gradeOptions = ["", "O", "A+", "A", "B+", "B", "C", "P", "F"];
+      const gradeLabels = {
+        "": "Select grade", "O": "O (10)", "A+": "A+ (9)", "A": "A (8)",
+        "B+": "B+ (7)", "B": "B (6)", "C": "C (5)", "P": "P (4)", "F": "F (0)"
+      };
+
+      listEl.innerHTML = courses.map((course) => {
+        const cr = parseCourseCredits(course.credits);
+        const selected = gpaGrades[course.code] || "";
+        const hasGrade = Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, selected);
+        const ptsText = hasGrade ? (selected === "F" ? "0 (Fail)" : String(cr * GPA_GRADE_POINTS[selected])) : "—";
+        const ptsClass = selected === "F" ? "text-rose-600 font-semibold" : (hasGrade ? "text-charcoal font-semibold" : "text-stoneMuted");
+        const optsHtml = gradeOptions.map((g) => `<option value="${g}"${selected === g ? " selected" : ""}>${gradeLabels[g]}</option>`).join("");
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 px-5 py-3.5 items-center hover:bg-cream/40 transition">
+            <div class="sm:col-span-6 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-[11px] text-stoneMuted">${course.code}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amberSoft/70 border border-amberLight text-amberDeep font-mono text-[10px] font-medium">${course.category}</span>
+              </div>
+              <div class="font-medium text-sm text-charcoal mt-0.5 truncate">${course.name}</div>
+            </div>
+            <div class="sm:col-span-2 flex sm:justify-center items-center gap-2">
+              <span class="sm:hidden text-xs text-stoneMuted">Credits:</span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-cream border border-warmBorder font-mono text-xs font-semibold text-charcoal" title="${course.credits}">${cr} cr</span>
+            </div>
+            <div class="sm:col-span-2">
+              <select aria-label="Grade for ${course.name}" data-gpa-code="${course.code}" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-warmBorder text-xs font-medium text-charcoal focus:outline-none focus:border-amberMid">
+                ${optsHtml}
+              </select>
+            </div>
+            <div class="sm:col-span-2 flex sm:justify-end items-center gap-2">
+              <span class="sm:hidden text-xs text-stoneMuted">Credit Pts:</span>
+              <span data-gpa-pts="${course.code}" class="font-mono text-xs ${ptsClass}">${ptsText}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll("select[data-gpa-code]").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const code = e.target.getAttribute("data-gpa-code");
+          const val = e.target.value;
+          if (val && Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, val)) {
+            gpaGrades[code] = val;
+          } else {
+            delete gpaGrades[code];
+          }
+          saveGpaGrades();
+          const course = courses.find((c) => c.code === code);
+          const cr = course ? parseCourseCredits(course.credits) : 0;
+          const ptsEl = listEl.querySelector(`[data-gpa-pts="${code}"]`);
+          if (ptsEl) {
+            if (val && Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, val)) {
+              ptsEl.textContent = val === "F" ? "0 (Fail)" : String(cr * GPA_GRADE_POINTS[val]);
+              ptsEl.className = val === "F" ? "font-mono text-xs text-rose-600 font-semibold" : "font-mono text-xs text-charcoal font-semibold";
+            } else {
+              ptsEl.textContent = "—";
+              ptsEl.className = "font-mono text-xs text-stoneMuted";
+            }
+          }
+          updateGpaSummaryUI();
+        });
+      });
+
+      updateGpaSummaryUI();
+    }
+
+    (() => {
+      const tabsEl = document.getElementById("gpaSemTabs");
+      if (tabsEl) {
+        tabsEl.querySelectorAll("[data-gpa-sem]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeGpaSem = btn.getAttribute("data-gpa-sem");
+            renderGpaCalculator();
+          });
+        });
+      }
+      const resetSemBtn = document.getElementById("gpaResetSemBtn");
+      if (resetSemBtn) {
+        resetSemBtn.addEventListener("click", () => {
+          const courses = (SYLLABUS[activeGpaSem] && SYLLABUS[activeGpaSem].courses) || [];
+          courses.forEach((c) => delete gpaGrades[c.code]);
+          saveGpaGrades();
+          renderGpaCalculator();
+        });
+      }
+      const resetAllBtn = document.getElementById("gpaResetAllBtn");
+      if (resetAllBtn) {
+        resetAllBtn.addEventListener("click", () => {
+          gpaGrades = {};
+          saveGpaGrades();
+          renderGpaCalculator();
+        });
+      }
     })();
 
     // Initial boot
