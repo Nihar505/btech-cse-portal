@@ -1246,7 +1246,25 @@
         <option value="hinglish">Hinglish</option>
         <option value="hi">Hindi</option>
       </select>
-      <button id="closeAiTutorBtn" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
+      <div class="flex items-center gap-1">
+        <button id="clearAiTutorBtn" type="button" title="Clear chat" aria-label="Clear chat" class="p-1.5 rounded-lg hover:bg-amberSoft text-stoneMuted hover:text-amberDeep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        </button>
+        <button id="closeAiTutorBtn" type="button" aria-label="Close AI Tutor" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
+      </div>
+    </div>
+    <div id="aiTutorClearConfirm" class="hidden px-4 py-2.5 bg-amberSoft/70 border-b border-amberLight flex items-center justify-between gap-2 text-xs">
+      <span class="text-charcoal font-medium">Clear this chat?</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cancelClearAiTutorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-warmBorder text-stoneMuted hover:text-charcoal transition">Cancel</button>
+        <button id="confirmClearAiTutorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amberDeep text-white font-semibold hover:bg-amber-700 transition">Clear</button>
+      </div>
     </div>
     <div id="aiTutorMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
@@ -2396,19 +2414,65 @@
 
     // Floating Ask AI Tutor Panel
     const aiPanel = document.getElementById("aiTutorPanel");
-    document.getElementById("fabAiTutor").addEventListener("click", () => aiPanel.classList.toggle("hidden"));
-    document.getElementById("closeAiTutorBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
-
+    const AI_TUTOR_WELCOME_HTML = `
+      <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
+        Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).
+      </div>
+    `;
     let aiTutorBusy = false;
+    let aiTutorSessionId = 0;
+
+    function resetAiTutorState() {
+      aiTutorSessionId++;
+      aiTutorBusy = false;
+      const box = document.getElementById("aiTutorMessages");
+      const input = document.getElementById("aiTutorInput");
+      const submitBtn = document.getElementById("aiTutorSubmit");
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
+      box.innerHTML = AI_TUTOR_WELCOME_HTML;
+      input.disabled = false;
+      input.value = "";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send";
+      submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+      input.focus();
+      showToast("Chat cleared");
+    }
+
+    document.getElementById("fabAiTutor").addEventListener("click", () => aiPanel.classList.toggle("hidden"));
+    document.getElementById("closeAiTutorBtn").addEventListener("click", () => {
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
+      aiPanel.classList.add("hidden");
+    });
+
+    document.getElementById("clearAiTutorBtn").addEventListener("click", () => {
+      const box = document.getElementById("aiTutorMessages");
+      if (box.children.length <= 1 && !aiTutorBusy) {
+        showToast("Chat is already empty");
+        document.getElementById("aiTutorInput").focus();
+        return;
+      }
+      document.getElementById("aiTutorClearConfirm").classList.toggle("hidden");
+    });
+
+    document.getElementById("cancelClearAiTutorBtn").addEventListener("click", () => {
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
+      document.getElementById("aiTutorInput").focus();
+    });
+
+    document.getElementById("confirmClearAiTutorBtn").addEventListener("click", resetAiTutorState);
+
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (aiTutorBusy) return;
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
       const input = document.getElementById("aiTutorInput");
       const submitBtn = document.getElementById("aiTutorSubmit");
       const box = document.getElementById("aiTutorMessages");
       const q = input.value.trim();
       if (!q) return;
 
+      const reqSessionId = aiTutorSessionId;
       aiTutorBusy = true;
       input.value = "";
       input.disabled = true;
@@ -2424,6 +2488,7 @@
       try {
         let streamEl = null;
         const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`, (fullText) => {
+          if (reqSessionId !== aiTutorSessionId) return;
           if (!streamEl) {
             const loader = document.getElementById(loadingId);
             streamEl = document.createElement("div");
@@ -2434,20 +2499,30 @@
           streamEl.innerHTML = renderMarkdown(fullText);
           box.scrollTop = box.scrollHeight;
         });
+        if (reqSessionId !== aiTutorSessionId) return;
         if (!streamEl) {
-          document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed md-content min-w-0">${renderMarkdown(reply)}</div>`;
+          const loader = document.getElementById(loadingId);
+          if (loader) {
+            loader.outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed md-content min-w-0">${renderMarkdown(reply)}</div>`;
+          }
         }
       } catch (err) {
+        if (reqSessionId !== aiTutorSessionId) return;
         const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
         const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 mr-4">${safeMsg}</div>`;
+        const loader = document.getElementById(loadingId);
+        if (loader) {
+          loader.outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 mr-4">${safeMsg}</div>`;
+        }
       } finally {
-        input.disabled = false;
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Send";
-        submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
-        aiTutorBusy = false;
-        input.focus();
+        if (reqSessionId === aiTutorSessionId) {
+          input.disabled = false;
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Send";
+          submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+          aiTutorBusy = false;
+          input.focus();
+        }
       }
       box.scrollTop = box.scrollHeight;
     });
