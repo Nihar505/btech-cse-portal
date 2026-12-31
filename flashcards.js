@@ -215,7 +215,7 @@
           cards = cards.map(function (item) { return item.id === card.id ? graded : item; });
           /* Again keeps the card in todays queue, so move it to the back. */
           if (button.getAttribute('data-grade') === 'again') {
-            cards = cards.filter(function (item) { return item.id !== card.id; }).concat(graded);
+            sessionAgain[card.id] = true;
           }
           reviewed += 1;
           flipped = false;
@@ -226,7 +226,7 @@
     }
 
     select.addEventListener('change', function () { subject = select.value; flipped = false; render(); });
-    root.querySelector('#fc-reset').addEventListener('click', function () {
+    root.querySelector('#fc-reset').addEventListener('click', function () { if (!window.confirm('Reset the deck? Custom cards and progress will be removed.')) return; sessionAgain = {};
       cards = seedDeck();
       reviewed = 0;
       flipped = false;
@@ -251,7 +251,7 @@
     render();
     if (window.location.hash.indexOf('#flashcards') === 0) {
       var nav = document.querySelector('[data-view="flashcards"]');
-      var openView = function () { ['dashboard','subjects','simulations','notes','flashcards'].forEach(function (name) { var el = document.getElementById('view-' + name); if (el) el.classList.toggle('hidden', name !== 'flashcards'); }); document.querySelectorAll('.nav-btn').forEach(function (btn) { var active = btn.getAttribute('data-view') === 'flashcards'; btn.classList.toggle('bg-white', active); btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-charcoal', active); btn.classList.toggle('text-stoneMuted', !active); }); }; document.addEventListener('DOMContentLoaded', openView); window.setTimeout(openView, 600);
+      var openView = function () { ['syllabus','animations','graph','notes','gpa','pyq','flashcards'].forEach(function (name) { var el = document.getElementById('view-' + name); if (el) el.classList.toggle('hidden', name !== 'flashcards'); }); document.querySelectorAll('.nav-btn').forEach(function (btn) { var active = btn.getAttribute('data-view') === 'flashcards'; btn.classList.toggle('bg-white', active); btn.classList.toggle('shadow-sm', active); btn.classList.toggle('text-charcoal', active); btn.classList.toggle('text-stoneMuted', !active); }); }; document.addEventListener('DOMContentLoaded', openView); window.setTimeout(openView, 600);
     }
   }
 
