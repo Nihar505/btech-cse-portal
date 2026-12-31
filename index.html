@@ -1575,7 +1575,12 @@
     </div>
     <div id="aiTutorMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
-        Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).
+        <p>Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).</p>
+        <div id="aiTutorStarterPrompts" class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Suggested starter prompts">
+          <button type="button" data-prompt="Explain Binary Search" class="ai-starter-chip px-2.5 py-1 rounded-full bg-white hover:bg-amberSoft border border-amberLight text-amberDeep text-[11px] font-medium transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid">Explain Binary Search</button>
+          <button type="button" data-prompt="Half vs Full Adder" class="ai-starter-chip px-2.5 py-1 rounded-full bg-white hover:bg-amberSoft border border-amberLight text-amberDeep text-[11px] font-medium transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid">Half vs Full Adder</button>
+          <button type="button" data-prompt="Python list vs tuple" class="ai-starter-chip px-2.5 py-1 rounded-full bg-white hover:bg-amberSoft border border-amberLight text-amberDeep text-[11px] font-medium transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid">Python list vs tuple</button>
+        </div>
       </div>
     </div>
     <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex gap-2 bg-cream/60">
@@ -2888,7 +2893,12 @@
     const fabAiTutorBtn = document.getElementById("fabAiTutor");
     const AI_TUTOR_WELCOME_HTML = `
       <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
-        Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).
+        <p>Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).</p>
+        <div id="aiTutorStarterPrompts" class="mt-2.5 flex flex-wrap gap-1.5" aria-label="Suggested starter prompts">
+          <button type="button" data-prompt="Explain Binary Search" class="ai-starter-chip px-2.5 py-1 rounded-full bg-white hover:bg-amberSoft border border-amberLight text-amberDeep text-[11px] font-medium transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid">Explain Binary Search</button>
+          <button type="button" data-prompt="Half vs Full Adder" class="ai-starter-chip px-2.5 py-1 rounded-full bg-white hover:bg-amberSoft border border-amberLight text-amberDeep text-[11px] font-medium transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid">Half vs Full Adder</button>
+          <button type="button" data-prompt="Python list vs tuple" class="ai-starter-chip px-2.5 py-1 rounded-full bg-white hover:bg-amberSoft border border-amberLight text-amberDeep text-[11px] font-medium transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid">Python list vs tuple</button>
+        </div>
       </div>
     `;
 
@@ -3013,6 +3023,18 @@
 
     document.getElementById("confirmClearAiTutorBtn").addEventListener("click", resetAiTutorState);
 
+    document.getElementById("aiTutorMessages").addEventListener("click", (e) => {
+      const chip = e.target.closest(".ai-starter-chip");
+      if (!chip || aiTutorBusy) return;
+      const prompt = chip.getAttribute("data-prompt");
+      if (!prompt) return;
+      const input = document.getElementById("aiTutorInput");
+      const form = document.getElementById("aiTutorForm");
+      input.value = prompt;
+      if (typeof form.requestSubmit === "function") form.requestSubmit();
+      else form.dispatchEvent(new Event("submit", { cancelable: true }));
+    });
+
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (aiTutorBusy) return;
@@ -3022,6 +3044,8 @@
       const box = document.getElementById("aiTutorMessages");
       const q = input.value.trim();
       if (!q) return;
+      const starters = document.getElementById("aiTutorStarterPrompts");
+      if (starters) starters.classList.add("hidden");
 
       const reqSessionId = aiTutorSessionId;
       aiTutorBusy = true;
