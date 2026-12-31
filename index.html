@@ -580,7 +580,7 @@
       <!-- Lab Tabs (All 12 Subjects + Recursion & Pointers) -->
       <div id="simTabsContainer" class="flex flex-wrap gap-2 mb-6">
         <button data-sim="algo" data-sem="sem1" data-keywords="c programming problem solving bubble sort selection sort binary search array bcb1t03" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight transition-all">Search & Sort (C)</button>
-        <button data-sim="logic" data-sem="sem1" data-keywords="bee electronics digital logic gates and or not xor nand truth table bcb1t04" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Logic Gates (BEE)</button>
+        <button data-sim="logic" data-sem="sem1" data-keywords="bee electronics digital logic gates and or not xor nand truth table half adder full adder sum carry combinational circuit bcb1t04" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Logic Gates (BEE)</button>
         <button data-sim="chem" data-sem="sem1" data-keywords="chemistry battery beer lambert law absorbance transmittance spectroscopy bcb1t01" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Battery & Beer-Lambert (Chem)</button>
         <button data-sim="web" data-sem="sem1" data-keywords="web design html css flexbox box model layout justify align bvs1p01" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Flexbox & Box Model (Web)</button>
         <button data-sim="comm" data-sem="sem1" data-keywords="communication skills lsrw cycle sender encoding channel noise receiver feedback bae1t01" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Comm Cycle (Comm Skills)</button>
@@ -641,34 +641,55 @@
           <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
 
-        <!-- SIM 2: Logic Gates -->
+        <!-- SIM 2: Logic Gates & Adder Circuits -->
         <div id="sim-logic" class="sim-panel hidden">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
             <div>
-              <h3 class="font-serif text-xl font-semibold">Logic Gates Interactive Simulator</h3>
+              <h3 class="font-serif text-xl font-semibold">Logic Gates &amp; Adder Circuit Simulator</h3>
               <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem I · BCB1T04 Basics of Electronics Engineering (Unit II)</p>
             </div>
-            <select id="gateSelect" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-cream text-sm font-medium">
-              <option value="AND">AND Gate</option>
-              <option value="OR">OR Gate</option>
-              <option value="NOT">NOT Gate (Input A)</option>
-              <option value="XOR">XOR Gate</option>
-              <option value="NAND">NAND Gate</option>
-            </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="logicModeTabs" class="inline-flex bg-cream p-1 rounded-xl border border-warmBorder" role="tablist" aria-label="Logic simulator mode">
+                <button type="button" data-logic-mode="gates" role="tab" aria-selected="true" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-amberDeep shadow-sm border border-amberLight transition">Basic Gates</button>
+                <button type="button" data-logic-mode="half" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition">Half Adder</button>
+                <button type="button" data-logic-mode="full" role="tab" aria-selected="false" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition">Full Adder</button>
+              </div>
+              <select id="gateSelect" aria-label="Select logic gate" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-cream text-sm font-medium">
+                <option value="AND">AND Gate</option>
+                <option value="OR">OR Gate</option>
+                <option value="NOT">NOT Gate (Input A)</option>
+                <option value="XOR">XOR Gate</option>
+                <option value="NAND">NAND Gate</option>
+              </select>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div class="bg-cream rounded-xl p-4 sm:p-6 border border-warmBorder flex flex-col items-center min-w-0">
-              <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-5">
-                <button id="toggleA" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">A = 0</button>
-                <button id="toggleB" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">B = 0</button>
+              <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-5 mb-5">
+                <button id="toggleA" type="button" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">A = 0</button>
+                <button id="toggleB" type="button" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">B = 0</button>
+                <button id="toggleCin" type="button" class="hidden px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">Cin = 0</button>
               </div>
               <div class="sim-canvas-scroll">
                 <canvas id="canvasLogic" class="sim-canvas sim-canvas-sm" width="420" height="190"></canvas>
               </div>
-              <div class="mt-4 text-center">
+              <div id="logicSingleOutWrap" class="mt-4 text-center">
                 <span class="text-xs text-stoneMuted">Output Y = </span>
                 <span id="logicOutputBadge" class="inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-stone-200 text-charcoal">0</span>
+              </div>
+              <div id="logicAdderOutWrap" class="hidden mt-4 flex flex-col items-center gap-2 text-center">
+                <div class="flex flex-wrap items-center justify-center gap-4">
+                  <div>
+                    <span class="text-xs text-stoneMuted">Sum (S) = </span>
+                    <span id="adderSumBadge" class="inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-stone-200 text-charcoal">0</span>
+                  </div>
+                  <div>
+                    <span id="adderCarryLabel" class="text-xs text-stoneMuted">Carry (C) = </span>
+                    <span id="adderCarryBadge" class="inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-stone-200 text-charcoal">0</span>
+                  </div>
+                </div>
+                <p id="adderFormulaText" class="text-[11px] font-mono text-stoneMuted">S = A ⊕ B · C = A · B</p>
               </div>
             </div>
 
@@ -4206,8 +4227,283 @@
       return 0;
     }
 
+    let inputCin = 0;
+    let logicMode = "gates";
+
+    function evalHalfAdder(a, b) {
+      return { sum: a ^ b, carry: a & b };
+    }
+
+    function evalFullAdder(a, b, cin) {
+      const s1 = a ^ b;
+      const c1 = a & b;
+      const c2 = s1 & cin;
+      return { s1, c1, c2, sum: s1 ^ cin, cout: c1 | c2 };
+    }
+
+    function syncLogicInputButtons() {
+      const btnA = document.getElementById("toggleA");
+      const btnB = document.getElementById("toggleB");
+      const btnCin = document.getElementById("toggleCin");
+      const activeCls = "px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-amberSoft border-amberMid text-amberDeep";
+      const idleCls = "px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted";
+      if (btnA) {
+        btnA.textContent = `A = ${inputA}`;
+        btnA.className = inputA ? activeCls : idleCls;
+      }
+      if (btnB) {
+        btnB.textContent = `B = ${inputB}`;
+        btnB.className = inputB ? activeCls : idleCls;
+      }
+      if (btnCin) {
+        btnCin.textContent = `Cin = ${inputCin}`;
+        btnCin.className = (inputCin ? activeCls : idleCls) + (logicMode === "full" ? "" : " hidden");
+      }
+    }
+
+    function drawWire(ctx, points, active, isOutput = false) {
+      ctx.save();
+      ctx.lineWidth = active ? 3 : 2.2;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.strokeStyle = active ? (isOutput ? "#10B981" : "#D97706") : "#A8A29E";
+      ctx.beginPath();
+      points.forEach(([x, y], idx) => {
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawJunction(ctx, x, y, active) {
+      ctx.save();
+      ctx.fillStyle = active ? "#D97706" : "#78716C";
+      ctx.beginPath();
+      ctx.arc(x, y, 3.8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function drawGateSymbol(ctx, type, x, y, w, h, active) {
+      ctx.save();
+      ctx.fillStyle = active ? "#FEF3C7" : "#FFFDF9";
+      ctx.strokeStyle = active ? "#D97706" : "#78716C";
+      ctx.lineWidth = 2.2;
+      const cy = y + h / 2;
+
+      if (type === "AND") {
+        const bodyW = w * 0.52;
+        const r = h / 2;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + bodyW, y);
+        ctx.arc(x + bodyW, cy, r, -Math.PI / 2, Math.PI / 2);
+        ctx.lineTo(x, y + h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        const xOffset = type === "XOR" ? 7 : 0;
+        const gx = x + xOffset;
+        const gw = w - xOffset;
+        if (type === "XOR") {
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.quadraticCurveTo(x + 9, cy, x, y + h);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(gx, y);
+        ctx.quadraticCurveTo(gx + gw * 0.62, y, gx + gw, cy);
+        ctx.quadraticCurveTo(gx + gw * 0.62, y + h, gx, y + h);
+        ctx.quadraticCurveTo(gx + 10, cy, gx, y);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      ctx.fillStyle = "#1C1917";
+      ctx.font = "700 11px JetBrains Mono, monospace";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(type, x + w * 0.5, cy);
+      ctx.restore();
+    }
+
+    function drawSignalNode(ctx, x, y, label, val, isOutput = false) {
+      ctx.save();
+      ctx.font = "600 11px JetBrains Mono, monospace";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = val ? (isOutput ? "#047857" : "#B45309") : "#57534E";
+      ctx.textAlign = isOutput ? "left" : "right";
+      ctx.fillText(`${label}=${val}`, x, y);
+      ctx.restore();
+    }
+
+    function setAdderBadge(el, val) {
+      if (!el) return;
+      el.textContent = val;
+      el.className = val
+        ? "inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-emerald-100 text-emerald-700"
+        : "inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-stone-200 text-charcoal";
+    }
+
+    function bindAdderTableRows(rows, isFull) {
+      const container = document.getElementById("truthTableContainer");
+      if (!container) return;
+      container.querySelectorAll("tr[data-row-idx]").forEach((tr) => {
+        tr.addEventListener("click", () => {
+          const r = rows[Number(tr.getAttribute("data-row-idx"))];
+          if (!r) return;
+          inputA = r[0];
+          inputB = r[1];
+          if (isFull) inputCin = r[2];
+          syncLogicInputButtons();
+          drawLogic();
+        });
+      });
+    }
+
+    function drawHalfAdder() {
+      const { sum, carry } = evalHalfAdder(inputA, inputB);
+      const c = document.getElementById("canvasLogic");
+      const { ctx } = fitCanvas(c, 500, 220);
+
+      drawWire(ctx, [[56, 58], [218, 58]], inputA);
+      drawWire(ctx, [[122, 58], [122, 142], [210, 142]], inputA);
+      drawJunction(ctx, 122, 58, inputA);
+
+      drawWire(ctx, [[56, 86], [218, 86]], inputB);
+      drawWire(ctx, [[96, 86], [96, 170], [210, 170]], inputB);
+      drawJunction(ctx, 96, 86, inputB);
+
+      drawWire(ctx, [[292, 72], [418, 72]], sum, true);
+      drawWire(ctx, [[292, 156], [418, 156]], carry, true);
+
+      drawGateSymbol(ctx, "XOR", 210, 46, 82, 52, sum || inputA || inputB);
+      drawGateSymbol(ctx, "AND", 210, 130, 82, 52, carry);
+
+      drawSignalNode(ctx, 48, 58, "A", inputA, false);
+      drawSignalNode(ctx, 48, 86, "B", inputB, false);
+      drawSignalNode(ctx, 426, 72, "S", sum, true);
+      drawSignalNode(ctx, 426, 156, "C", carry, true);
+
+      setAdderBadge(document.getElementById("adderSumBadge"), sum);
+      document.getElementById("adderCarryLabel").textContent = "Carry (C) = ";
+      setAdderBadge(document.getElementById("adderCarryBadge"), carry);
+      document.getElementById("adderFormulaText").textContent = `S = A ⊕ B = ${sum}  ·  C = A · B = ${carry}`;
+
+      const rows = [];
+      for (let a = 0; a <= 1; a++) {
+        for (let b = 0; b <= 1; b++) {
+          const res = evalHalfAdder(a, b);
+          rows.push([a, b, res.sum, res.carry]);
+        }
+      }
+
+      document.getElementById("truthTableContainer").innerHTML = `
+        <table class="w-full text-xs font-mono text-center bg-white">
+          <thead class="bg-amberSoft/60 text-amberDeep"><tr><th class="py-2">A</th><th class="py-2">B</th><th class="py-2">Sum (S)</th><th class="py-2">Carry (C)</th></tr></thead>
+          <tbody>
+            ${rows.map((r, idx) => {
+              const active = r[0] === inputA && r[1] === inputB;
+              return `<tr data-row-idx="${idx}" title="Click to test A=${r[0]}, B=${r[1]}" class="cursor-pointer hover:bg-cream border-t border-warmBorder ${active ? 'bg-amberSoft font-bold' : ''}"><td class="py-2">${r[0]}</td><td class="py-2">${r[1]}</td><td class="py-2 ${r[2] ? 'text-emerald-700 font-semibold' : ''}">${r[2]}</td><td class="py-2 ${r[3] ? 'text-emerald-700 font-semibold' : ''}">${r[3]}</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      bindAdderTableRows(rows, false);
+    }
+
+    function drawFullAdder() {
+      const { s1, c1, c2, sum, cout } = evalFullAdder(inputA, inputB, inputCin);
+      const c = document.getElementById("canvasLogic");
+      const { ctx } = fitCanvas(c, 540, 250);
+
+      drawWire(ctx, [[52, 46], [134, 46]], inputA);
+      drawWire(ctx, [[96, 46], [96, 186], [126, 186]], inputA);
+      drawJunction(ctx, 96, 46, inputA);
+
+      drawWire(ctx, [[52, 72], [134, 72]], inputB);
+      drawWire(ctx, [[76, 72], [76, 212], [126, 212]], inputB);
+      drawJunction(ctx, 76, 72, inputB);
+
+      drawWire(ctx, [[198, 59], [278, 59]], s1);
+      drawWire(ctx, [[224, 59], [224, 124], [270, 124]], s1);
+      drawJunction(ctx, 224, 59, s1);
+
+      drawWire(ctx, [[52, 150], [270, 150]], inputCin);
+      drawWire(ctx, [[244, 150], [244, 85], [278, 85]], inputCin);
+      drawJunction(ctx, 244, 150, inputCin);
+
+      drawWire(ctx, [[342, 137], [368, 137], [368, 164], [398, 164]], c2);
+      drawWire(ctx, [[198, 199], [368, 199], [368, 190], [398, 190]], c1);
+
+      drawWire(ctx, [[342, 72], [474, 72]], sum, true);
+      drawWire(ctx, [[460, 177], [474, 177]], cout, true);
+
+      drawGateSymbol(ctx, "XOR", 126, 35, 72, 48, s1 || inputA || inputB);
+      drawGateSymbol(ctx, "AND", 126, 175, 72, 48, c1);
+      drawGateSymbol(ctx, "XOR", 270, 48, 72, 48, sum || s1 || inputCin);
+      drawGateSymbol(ctx, "AND", 270, 113, 72, 48, c2);
+      drawGateSymbol(ctx, "OR", 390, 153, 72, 48, cout);
+
+      drawSignalNode(ctx, 44, 46, "A", inputA, false);
+      drawSignalNode(ctx, 44, 72, "B", inputB, false);
+      drawSignalNode(ctx, 44, 150, "Cin", inputCin, false);
+      drawSignalNode(ctx, 482, 72, "Sum", sum, true);
+      drawSignalNode(ctx, 482, 177, "Cout", cout, true);
+
+      setAdderBadge(document.getElementById("adderSumBadge"), sum);
+      document.getElementById("adderCarryLabel").textContent = "Carry Out (Cout) = ";
+      setAdderBadge(document.getElementById("adderCarryBadge"), cout);
+      document.getElementById("adderFormulaText").textContent = `S = (A⊕B)⊕Cin = ${sum}  ·  Cout = (A·B) + Cin·(A⊕B) = ${cout}`;
+
+      const rows = [];
+      for (let a = 0; a <= 1; a++) {
+        for (let b = 0; b <= 1; b++) {
+          for (let cin = 0; cin <= 1; cin++) {
+            const res = evalFullAdder(a, b, cin);
+            rows.push([a, b, cin, res.sum, res.cout]);
+          }
+        }
+      }
+
+      document.getElementById("truthTableContainer").innerHTML = `
+        <table class="w-full text-xs font-mono text-center bg-white">
+          <thead class="bg-amberSoft/60 text-amberDeep"><tr><th class="py-2">A</th><th class="py-2">B</th><th class="py-2">Cin</th><th class="py-2">Sum</th><th class="py-2">Cout</th></tr></thead>
+          <tbody>
+            ${rows.map((r, idx) => {
+              const active = r[0] === inputA && r[1] === inputB && r[2] === inputCin;
+              return `<tr data-row-idx="${idx}" title="Click to test A=${r[0]}, B=${r[1]}, Cin=${r[2]}" class="cursor-pointer hover:bg-cream border-t border-warmBorder ${active ? 'bg-amberSoft font-bold' : ''}"><td class="py-1.5">${r[0]}</td><td class="py-1.5">${r[1]}</td><td class="py-1.5">${r[2]}</td><td class="py-1.5 ${r[3] ? 'text-emerald-700 font-semibold' : ''}">${r[3]}</td><td class="py-1.5 ${r[4] ? 'text-emerald-700 font-semibold' : ''}">${r[4]}</td></tr>`;
+            }).join("")}
+          </tbody>
+        </table>
+      `;
+      bindAdderTableRows(rows, true);
+    }
+
     function drawLogic() {
-      const gate = document.getElementById("gateSelect").value;
+      const gateSel = document.getElementById("gateSelect");
+      const singleWrap = document.getElementById("logicSingleOutWrap");
+      const adderWrap = document.getElementById("logicAdderOutWrap");
+      syncLogicInputButtons();
+
+      if (gateSel) gateSel.classList.toggle("hidden", logicMode !== "gates");
+      if (singleWrap) singleWrap.classList.toggle("hidden", logicMode !== "gates");
+      if (adderWrap) adderWrap.classList.toggle("hidden", logicMode === "gates");
+
+      if (logicMode === "half") {
+        drawHalfAdder();
+        return;
+      }
+      if (logicMode === "full") {
+        drawFullAdder();
+        return;
+      }
+
+      const gate = gateSel.value;
       const out = evalGate(gate, inputA, inputB);
       const c = document.getElementById("canvasLogic");
       const { ctx } = fitCanvas(c, 420, 190);
@@ -4257,17 +4553,30 @@
       `;
     }
 
-    document.getElementById("toggleA").addEventListener("click", (e) => {
+    document.getElementById("toggleA").addEventListener("click", () => {
       inputA = inputA ? 0 : 1;
-      e.target.textContent = `A = ${inputA}`;
-      e.target.className = inputA ? "px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-amberSoft border-amberMid text-amberDeep" : "px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted";
       drawLogic();
     });
-    document.getElementById("toggleB").addEventListener("click", (e) => {
+    document.getElementById("toggleB").addEventListener("click", () => {
       inputB = inputB ? 0 : 1;
-      e.target.textContent = `B = ${inputB}`;
-      e.target.className = inputB ? "px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-amberSoft border-amberMid text-amberDeep" : "px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted";
       drawLogic();
+    });
+    document.getElementById("toggleCin").addEventListener("click", () => {
+      inputCin = inputCin ? 0 : 1;
+      drawLogic();
+    });
+    document.querySelectorAll("#logicModeTabs [data-logic-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        logicMode = btn.getAttribute("data-logic-mode");
+        document.querySelectorAll("#logicModeTabs [data-logic-mode]").forEach((b) => {
+          const active = b.getAttribute("data-logic-mode") === logicMode;
+          b.setAttribute("aria-selected", active ? "true" : "false");
+          b.className = active
+            ? "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-amberDeep shadow-sm border border-amberLight transition"
+            : "px-3 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition";
+        });
+        drawLogic();
+      });
     });
     document.getElementById("gateSelect").addEventListener("change", drawLogic);
 
