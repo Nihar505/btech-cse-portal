@@ -318,6 +318,7 @@
       #notesDrawerBackdrop,
       #toast,
       #privacyModal,
+      #resetProgressModal,
       #view-syllabus,
       #view-animations,
       #view-gpa,
@@ -456,7 +457,10 @@
           <div class="mt-3 w-full h-2.5 bg-amberSoft/70 rounded-full overflow-hidden">
             <div id="statProgressBar" class="h-full bg-gradient-to-r from-amberMid to-amberDeep rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
-          <p id="statProgressText" class="mt-2 text-[11px] text-stoneMuted">0 of 0 units completed</p>
+          <div class="mt-2 flex items-center justify-between gap-2">
+            <p id="statProgressText" class="text-[11px] text-stoneMuted">0 of 0 units completed</p>
+            <button id="btnResetProgress" type="button" title="Reset all syllabus progress" class="text-[11px] font-medium text-stoneMuted hover:text-rose-600 underline underline-offset-2 decoration-warmBorder hover:decoration-rose-300 transition shrink-0">Reset</button>
+          </div>
         </div>
       </div>
 
@@ -1270,6 +1274,31 @@
             Close
           </button>
         </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ======================= RESET PROGRESS CONFIRMATION MODAL ======================= -->
+  <dialog id="resetProgressModal" role="dialog" aria-modal="true" closedby="any" aria-labelledby="resetProgressTitle" class="w-[92vw] max-w-md m-auto rounded-2xl border border-warmBorder bg-white p-0 text-charcoal shadow-2xl no-print">
+    <div class="flex flex-col">
+      <div class="p-5 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">RESET PROGRESS</span>
+          <h2 id="resetProgressTitle" class="font-serif text-xl font-semibold text-charcoal mt-1.5">Reset All Syllabus Progress?</h2>
+        </div>
+        <button id="btnCloseResetProgress" type="button" aria-label="Close reset confirmation" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs sm:text-sm">
+        <p id="resetProgressSummary" class="text-charcoal leading-relaxed">This will clear your completion status across all Semester I &amp; II units.</p>
+        <div class="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 text-emerald-800 text-xs leading-relaxed">
+          Your saved <strong>Markdown notes</strong>, starred units, and other workspace data will <strong>not</strong> be deleted.
+        </div>
+      </div>
+      <div class="px-5 py-3.5 border-t border-warmBorder bg-cream/60 flex items-center justify-end gap-2">
+        <button id="btnCancelResetProgress" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:bg-cream transition">Cancel</button>
+        <button id="btnConfirmResetProgress" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm">Reset All Progress</button>
       </div>
     </div>
   </dialog>
@@ -4370,6 +4399,60 @@
         privacyModal.addEventListener("pointerup", (e) => {
           if (pressedOutside && isOutsideModal(e)) privacyModal.close();
           pressedOutside = false;
+        });
+      }
+    }
+
+    // Reset All Syllabus Progress (with confirmation, preserving notesState)
+    const resetProgressModal = document.getElementById("resetProgressModal");
+    const btnResetProgress = document.getElementById("btnResetProgress");
+    const btnCloseResetProgress = document.getElementById("btnCloseResetProgress");
+    const btnCancelResetProgress = document.getElementById("btnCancelResetProgress");
+    const btnConfirmResetProgress = document.getElementById("btnConfirmResetProgress");
+    const resetProgressSummary = document.getElementById("resetProgressSummary");
+
+    function getSavedProgressCount() {
+      if (!progressState || typeof progressState !== "object") return 0;
+      return Object.values(progressState).filter((v) => v && v !== "none").length;
+    }
+
+    function resetAllProgress() {
+      progressState = {};
+      try {
+        localStorage.removeItem(STORAGE_PROGRESS);
+      } catch (_) {}
+      renderSyllabus();
+      if (typeof renderConceptGraph === "function") renderConceptGraph();
+      if (resetProgressModal && resetProgressModal.open) resetProgressModal.close();
+      showToast("Syllabus progress reset — your notes are safe");
+    }
+
+    if (btnResetProgress && resetProgressModal) {
+      btnResetProgress.addEventListener("click", () => {
+        const count = getSavedProgressCount();
+        if (count === 0) {
+          showToast("No syllabus progress to reset");
+          return;
+        }
+        if (resetProgressSummary) {
+          resetProgressSummary.textContent = `This will reset saved progress for ${count} unit${count === 1 ? "" : "s"} back to unstarted.`;
+        }
+        resetProgressModal.showModal();
+      });
+      const closeResetModal = () => resetProgressModal.close();
+      if (btnCloseResetProgress) btnCloseResetProgress.addEventListener("click", closeResetModal);
+      if (btnCancelResetProgress) btnCancelResetProgress.addEventListener("click", closeResetModal);
+      if (btnConfirmResetProgress) btnConfirmResetProgress.addEventListener("click", resetAllProgress);
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutsideReset = (e) => {
+          const r = resetProgressModal.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOut = false;
+        resetProgressModal.addEventListener("pointerdown", (e) => { pressedOut = isOutsideReset(e); });
+        resetProgressModal.addEventListener("pointerup", (e) => {
+          if (pressedOut && isOutsideReset(e)) resetProgressModal.close();
+          pressedOut = false;
         });
       }
     }
