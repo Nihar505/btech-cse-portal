@@ -1253,9 +1253,26 @@
         Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).
       </div>
     </div>
-    <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex gap-2 bg-cream/60">
-      <input id="aiTutorInput" type="text" placeholder="Ask a doubt..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
-      <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
+    <div id="aiTutorVoiceStatus" class="hidden px-3 py-1.5 bg-amberSoft/70 border-t border-amberLight text-[11px] text-amberDeep flex items-center justify-between gap-2" role="status" aria-live="polite">
+      <span class="flex items-center gap-2 min-w-0">
+        <span id="aiTutorVoiceDot" class="relative flex h-2 w-2 shrink-0">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+        </span>
+        <span id="aiTutorVoiceStatusText" class="truncate">Listening... speak your doubt</span>
+      </span>
+      <button id="aiTutorVoiceStopBtn" type="button" class="text-[10px] font-semibold text-amberDeep hover:underline shrink-0">Stop</button>
+    </div>
+    <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex items-center gap-2 bg-cream/60">
+      <input id="aiTutorInput" type="text" placeholder="Ask a doubt..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
+      <button id="aiTutorMicBtn" type="button" aria-label="Start voice input" aria-pressed="false" title="Voice input" class="p-2 rounded-xl bg-white border border-warmBorder text-stoneMuted hover:text-amberDeep hover:border-amberMid hover:bg-amberSoft/50 transition shrink-0 flex items-center justify-center">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+          <line x1="12" x2="12" y1="19" y2="22" />
+        </svg>
+      </button>
+      <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition shrink-0">Send</button>
     </form>
   </div>
 
@@ -2396,15 +2413,23 @@
 
     // Floating Ask AI Tutor Panel
     const aiPanel = document.getElementById("aiTutorPanel");
-    document.getElementById("fabAiTutor").addEventListener("click", () => aiPanel.classList.toggle("hidden"));
-    document.getElementById("closeAiTutorBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
+    document.getElementById("fabAiTutor").addEventListener("click", () => {
+      aiPanel.classList.toggle("hidden");
+      if (aiPanel.classList.contains("hidden")) stopVoiceInput();
+    });
+    document.getElementById("closeAiTutorBtn").addEventListener("click", () => {
+      stopVoiceInput();
+      aiPanel.classList.add("hidden");
+    });
 
     let aiTutorBusy = false;
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (aiTutorBusy) return;
+      stopVoiceInput();
       const input = document.getElementById("aiTutorInput");
       const submitBtn = document.getElementById("aiTutorSubmit");
+      const micBtn = document.getElementById("aiTutorMicBtn");
       const box = document.getElementById("aiTutorMessages");
       const q = input.value.trim();
       if (!q) return;
@@ -2413,6 +2438,7 @@
       input.value = "";
       input.disabled = true;
       submitBtn.disabled = true;
+      if (micBtn) micBtn.disabled = true;
       submitBtn.textContent = "Sending...";
       submitBtn.classList.add("opacity-60", "cursor-not-allowed");
 
@@ -2444,6 +2470,7 @@
       } finally {
         input.disabled = false;
         submitBtn.disabled = false;
+        if (micBtn) micBtn.disabled = false;
         submitBtn.textContent = "Send";
         submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
         aiTutorBusy = false;
@@ -2451,6 +2478,160 @@
       }
       box.scrollTop = box.scrollHeight;
     });
+
+    // Voice Input (Web Speech API) for Floating AI Tutor
+    const SpeechRecognitionAPI = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const micBtn = document.getElementById("aiTutorMicBtn");
+    const voiceInput = document.getElementById("aiTutorInput");
+    const voiceStatusEl = document.getElementById("aiTutorVoiceStatus");
+    const voiceDotEl = document.getElementById("aiTutorVoiceDot");
+    const voiceStatusText = document.getElementById("aiTutorVoiceStatusText");
+    const voiceStopBtn = document.getElementById("aiTutorVoiceStopBtn");
+    let voiceRecognition = null;
+    let isVoiceListening = false;
+    let hadVoiceError = false;
+    let voiceBaseText = "";
+    let voiceStatusTimer = null;
+
+    function stopVoiceInput() {
+      if (!voiceRecognition || !isVoiceListening) return;
+      try {
+        voiceRecognition.stop();
+      } catch (_) {}
+      isVoiceListening = false;
+      setMicListeningUI(false);
+      hideVoiceStatus();
+    }
+
+    function setMicListeningUI(active) {
+      if (!micBtn) return;
+      micBtn.setAttribute("aria-pressed", active ? "true" : "false");
+      micBtn.setAttribute("aria-label", active ? "Stop voice input" : "Start voice input");
+      micBtn.title = active ? "Stop listening" : "Voice input";
+      if (active) {
+        micBtn.classList.remove("bg-white", "border-warmBorder", "text-stoneMuted", "hover:text-amberDeep", "hover:border-amberMid", "hover:bg-amberSoft/50");
+        micBtn.classList.add("bg-rose-50", "border-rose-300", "text-rose-600", "ring-2", "ring-rose-200");
+      } else {
+        micBtn.classList.remove("bg-rose-50", "border-rose-300", "text-rose-600", "ring-2", "ring-rose-200");
+        micBtn.classList.add("bg-white", "border-warmBorder", "text-stoneMuted", "hover:text-amberDeep", "hover:border-amberMid", "hover:bg-amberSoft/50");
+      }
+    }
+
+    function hideVoiceStatus() {
+      if (voiceStatusTimer) {
+        clearTimeout(voiceStatusTimer);
+        voiceStatusTimer = null;
+      }
+      if (voiceStatusEl) voiceStatusEl.classList.add("hidden");
+    }
+
+    function showVoiceStatus(msg, { isError = false, autoHideMs = 0 } = {}) {
+      if (!voiceStatusEl || !voiceStatusText) return;
+      if (voiceStatusTimer) {
+        clearTimeout(voiceStatusTimer);
+        voiceStatusTimer = null;
+      }
+      voiceStatusText.textContent = msg;
+      voiceStatusEl.classList.remove("hidden", "bg-amberSoft/70", "border-amberLight", "text-amberDeep", "bg-rose-50", "border-rose-200", "text-rose-700");
+      if (isError) {
+        voiceStatusEl.classList.add("bg-rose-50", "border-rose-200", "text-rose-700");
+        if (voiceDotEl) voiceDotEl.classList.add("hidden");
+        if (voiceStopBtn) voiceStopBtn.classList.add("hidden");
+      } else {
+        voiceStatusEl.classList.add("bg-amberSoft/70", "border-amberLight", "text-amberDeep");
+        if (voiceDotEl) voiceDotEl.classList.remove("hidden");
+        if (voiceStopBtn) voiceStopBtn.classList.remove("hidden");
+      }
+      if (autoHideMs > 0) {
+        voiceStatusTimer = setTimeout(hideVoiceStatus, autoHideMs);
+      }
+    }
+
+    function getVoiceLang() {
+      const langSelect = aiPanel ? aiPanel.querySelector(".ai-language") : null;
+      return langSelect && langSelect.value === "hi" ? "hi-IN" : "en-IN";
+    }
+
+    function startVoiceInput() {
+      if (!SpeechRecognitionAPI || aiTutorBusy || isVoiceListening) return;
+      try {
+        voiceRecognition = new SpeechRecognitionAPI();
+      } catch (_) {
+        showVoiceStatus("Voice input could not be started.", { isError: true, autoHideMs: 4500 });
+        return;
+      }
+
+      voiceRecognition.lang = getVoiceLang();
+      voiceRecognition.continuous = false;
+      voiceRecognition.interimResults = true;
+      voiceRecognition.maxAlternatives = 1;
+      voiceBaseText = voiceInput ? voiceInput.value.trim() : "";
+
+      voiceRecognition.onstart = () => {
+        isVoiceListening = true;
+        hadVoiceError = false;
+        setMicListeningUI(true);
+        showVoiceStatus("Listening... speak your doubt");
+      };
+
+      voiceRecognition.onresult = (event) => {
+        let transcript = "";
+        for (let i = 0; i < event.results.length; i++) {
+          transcript += event.results[i][0].transcript;
+        }
+        const cleaned = transcript.trim();
+        if (cleaned && voiceInput) {
+          voiceInput.value = voiceBaseText ? `${voiceBaseText} ${cleaned}` : cleaned;
+        }
+      };
+
+      voiceRecognition.onerror = (event) => {
+        hadVoiceError = true;
+        const code = event && event.error ? event.error : "";
+        if (code === "aborted") {
+          hadVoiceError = false;
+          return;
+        }
+        const errorMessages = {
+          "not-allowed": "Microphone access denied. Allow mic permission to use voice input.", 
+          "service-not-allowed": "Microphone access denied. Allow mic permission to use voice input.", 
+          "no-speech": "No speech detected. Please try again.", 
+          "audio-capture": "No microphone found on this device.", 
+          "network": "Voice input needs an internet connection." 
+        };
+        const msg = errorMessages[code] || "Voice recognition failed. Please try again.";
+        showVoiceStatus(msg, { isError: true, autoHideMs: 4500 });
+      };
+
+      voiceRecognition.onend = () => {
+        isVoiceListening = false;
+        setMicListeningUI(false);
+        if (!hadVoiceError) hideVoiceStatus();
+        if (voiceInput && voiceInput.value.trim()) voiceInput.focus();
+      };
+
+      try {
+        voiceRecognition.start();
+      } catch (_) {
+        isVoiceListening = false;
+        setMicListeningUI(false);
+        showVoiceStatus("Voice input could not be started.", { isError: true, autoHideMs: 4500 });
+      }
+    }
+
+    if (!SpeechRecognitionAPI) {
+      if (micBtn) micBtn.classList.add("hidden");
+    } else {
+      if (micBtn) {
+        micBtn.addEventListener("click", () => {
+          if (isVoiceListening) stopVoiceInput();
+          else startVoiceInput();
+        });
+      }
+      if (voiceStopBtn) {
+        voiceStopBtn.addEventListener("click", stopVoiceInput);
+      }
+    }
 
     let notesSearchQuery = "";
     let notesSemFilter = "all";
