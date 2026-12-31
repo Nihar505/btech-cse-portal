@@ -318,6 +318,7 @@
       #notesDrawerBackdrop,
       #toast,
       #privacyModal,
+      #deleteNoteModal,
       #view-syllabus,
       #view-animations,
       #view-gpa,
@@ -1271,6 +1272,29 @@
             Close
           </button>
         </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ======================= DELETE NOTE CONFIRMATION MODAL ======================= -->
+  <dialog id="deleteNoteModal" role="dialog" aria-modal="true" closedby="any" aria-labelledby="deleteNoteModalTitle" class="w-[92vw] max-w-md m-auto rounded-2xl border border-warmBorder bg-white p-0 text-charcoal shadow-2xl no-print">
+    <div class="flex flex-col">
+      <div class="p-5 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200">DELETE NOTE</span>
+          <h2 id="deleteNoteModalTitle" class="font-serif text-xl font-semibold text-charcoal mt-1.5">Delete This Note?</h2>
+        </div>
+        <button id="closeDeleteNoteModalBtn" type="button" aria-label="Close delete note confirmation" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm">
+        <p id="deleteNoteModalText" class="text-charcoal leading-relaxed">This will permanently remove your saved Markdown note and tags for this unit.</p>
+        <p class="text-xs text-stoneMuted">This action cannot be undone.</p>
+      </div>
+      <div class="px-5 py-3.5 border-t border-warmBorder bg-cream/60 flex items-center justify-end gap-2">
+        <button id="cancelDeleteNoteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:bg-cream transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">Cancel</button>
+        <button id="confirmDeleteNoteBtn" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-rose-600 text-white hover:bg-rose-700 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400">Confirm Delete</button>
       </div>
     </div>
   </dialog>
@@ -2708,15 +2732,72 @@
       closeNotesDrawer();
     });
 
-    document.getElementById("deleteNoteBtn").addEventListener("click", () => {
+    const deleteNoteModal = document.getElementById("deleteNoteModal");
+    const deleteNoteBtn = document.getElementById("deleteNoteBtn");
+    const deleteNoteModalText = document.getElementById("deleteNoteModalText");
+    const cancelDeleteNoteBtn = document.getElementById("cancelDeleteNoteBtn");
+    const confirmDeleteNoteBtn = document.getElementById("confirmDeleteNoteBtn");
+    const closeDeleteNoteModalBtn = document.getElementById("closeDeleteNoteModalBtn");
+
+    function executeDeleteActiveNote() {
       if (!activeUnitId) return;
       delete notesState[activeUnitId];
       saveState();
       renderSyllabus();
       renderAllNotes();
+      if (deleteNoteModal && deleteNoteModal.open) deleteNoteModal.close();
       closeNotesDrawer();
       showToast("Note deleted");
-    });
+    }
+
+    function closeDeleteNoteModal() {
+      if (deleteNoteModal && deleteNoteModal.open) deleteNoteModal.close();
+      if (deleteNoteBtn) deleteNoteBtn.focus();
+    }
+
+    if (deleteNoteBtn) {
+      deleteNoteBtn.addEventListener("click", () => {
+        if (!activeUnitId) return;
+        const hasSavedNote = Boolean(notesState[activeUnitId]);
+        const hasDraft = Boolean(
+          document.getElementById("noteTextarea").value.trim() ||
+          document.getElementById("noteTagsInput").value.trim()
+        );
+        if (!hasSavedNote && !hasDraft) {
+          showToast("No saved note to delete");
+          return;
+        }
+        const unitTitle = (document.getElementById("drawerUnitTitle").textContent || "this unit").trim();
+        if (deleteNoteModalText) {
+          deleteNoteModalText.textContent = `This will permanently delete your saved Markdown note and tags for "${unitTitle}".`;
+        }
+        if (deleteNoteModal && typeof deleteNoteModal.showModal === "function") {
+          deleteNoteModal.showModal();
+          if (cancelDeleteNoteBtn) cancelDeleteNoteBtn.focus();
+        }
+      });
+    }
+    if (cancelDeleteNoteBtn) cancelDeleteNoteBtn.addEventListener("click", closeDeleteNoteModal);
+    if (closeDeleteNoteModalBtn) closeDeleteNoteModalBtn.addEventListener("click", closeDeleteNoteModal);
+    if (confirmDeleteNoteBtn) confirmDeleteNoteBtn.addEventListener("click", executeDeleteActiveNote);
+    if (deleteNoteModal) {
+      deleteNoteModal.addEventListener("cancel", (e) => {
+        e.preventDefault();
+        closeDeleteNoteModal();
+      });
+      if (!("closedBy" in HTMLDialogElement.prototype)) {
+        const isOutsideDeleteModal = (e) => {
+          const r = deleteNoteModal.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        let pressedOut = false;
+        deleteNoteModal.addEventListener("pointerdown", (e) => { pressedOut = isOutsideDeleteModal(e); });
+        deleteNoteModal.addEventListener("pointerup", (e) => {
+          if (pressedOut && isOutsideDeleteModal(e)) closeDeleteNoteModal();
+          pressedOut = false;
+        });
+      }
+    }
 
     // AI Assistant buttons inside Notes Drawer
     let drawerAiBusy = false;
