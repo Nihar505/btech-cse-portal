@@ -1030,6 +1030,8 @@
         </div>
       </div>
 
+      <div id="notesTagFilters" class="hidden flex-wrap items-center gap-1.5 mb-4" role="group" aria-label="Filter notes by tag"></div>
+
       <div id="allNotesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -2866,10 +2868,63 @@
 
     let notesSearchQuery = "";
     let notesSemFilter = "all";
+    let notesTagFilter = "";
+
+    // Tags are matched case-insensitively and without a leading "#", so "Exam", "exam" and "#exam" are one tag.
+    function normalizeTag(t) {
+      return String(t == null ? "" : t).trim().replace(/^#+/, "").trim().toLowerCase();
+    }
+
+    // Unique tags across all saved notes: normalized key -> label shown on the chip.
+    function collectNoteTags() {
+      const tags = new Map();
+      Object.values(notesState).forEach(n => {
+        (n && Array.isArray(n.tags) ? n.tags : []).forEach(t => {
+          const key = normalizeTag(t);
+          if (key && !tags.has(key)) tags.set(key, String(t).trim().replace(/^#+/, "").trim());
+        });
+      });
+      return [...tags.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
+    function renderNotesTagChips() {
+      const row = document.getElementById("notesTagFilters");
+      const tags = collectNoteTags();
+      if (notesTagFilter && !tags.some(([key]) => key === notesTagFilter)) notesTagFilter = "";
+      row.innerHTML = "";
+      row.classList.toggle("hidden", !tags.length);
+      row.classList.toggle("flex", !!tags.length);
+      if (!tags.length) return;
+      const label = document.createElement("span");
+      label.className = "text-[11px] font-medium text-stoneMuted mr-1";
+      label.textContent = "Tags:";
+      row.appendChild(label);
+      tags.forEach(([key, text]) => {
+        const active = key === notesTagFilter;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.dataset.tag = key;
+        chip.setAttribute("aria-pressed", active ? "true" : "false");
+        chip.className = "notes-tag-chip px-2.5 py-1 rounded-full text-[11px] font-medium border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amberMid " +
+          (active ? "bg-amberDeep text-white border-amberDeep" : "bg-cream text-stoneMuted border-warmBorder hover:border-amberMid hover:text-charcoal");
+        chip.textContent = "#" + text;
+        row.appendChild(chip);
+      });
+    }
+
+    document.getElementById("notesTagFilters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".notes-tag-chip");
+      if (!chip) return;
+      notesTagFilter = notesTagFilter === chip.dataset.tag ? "" : chip.dataset.tag;
+      renderAllNotes();
+      const again = [...document.querySelectorAll("#notesTagFilters .notes-tag-chip")].find(c => c.dataset.tag === chip.dataset.tag);
+      if (again) again.focus();
+    });
 
     window.resetNotesFilters = function() {
       notesSearchQuery = "";
       notesSemFilter = "all";
+      notesTagFilter = "";
       const input = document.getElementById("notesSearch");
       if (input) input.value = "";
       const clearBtn = document.getElementById("clearNotesSearch");
@@ -2913,7 +2968,8 @@
       const container = document.getElementById("allNotesContainer");
       const unitMap = Object.fromEntries(getAllUnits().map(u => [u.id, u]));
       const keys = Object.keys(notesState);
-      if (!keys.length && !notesSearchQuery && notesSemFilter === "all") {
+      renderNotesTagChips();
+      if (!keys.length && !notesSearchQuery && notesSemFilter === "all" && !notesTagFilter) {
         container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-warmBorder p-12 text-center text-stoneMuted">No notes yet. Open any unit in the Syllabus view and click <strong>+ Add Note</strong>.</div>`;
         return;
       }
@@ -2923,6 +2979,7 @@
         const u = unitMap[id] || { title: id, courseCode: "UNIT", courseName: "", topics: "", sem: "", semKey: "" };
         const n = notesState[id];
         if (notesSemFilter !== "all" && u.semKey !== notesSemFilter) return false;
+        if (notesTagFilter && !(Array.isArray(n.tags) ? n.tags : []).some(t => normalizeTag(t) === notesTagFilter)) return false;
         if (!q) return true;
         const haystack = [
           u.title,
@@ -2940,7 +2997,7 @@
         container.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl border border-warmBorder p-12 text-center">
             <p class="font-serif text-lg font-medium text-charcoal">No topics found</p>
-            <p class="text-xs text-stoneMuted mt-1">No saved notes match your current search or semester filter.</p>
+            <p class="text-xs text-stoneMuted mt-1">No saved notes match your current search, semester or tag filter.</p>
             <button type="button" onclick="resetNotesFilters()" class="mt-4 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Clear filters</button>
           </div>
         `;
