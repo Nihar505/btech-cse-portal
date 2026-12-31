@@ -290,6 +290,15 @@
       color: #57534E;
       border-radius: 0 0.375rem 0.375rem 0;
     }
+    .md-content a {
+      color: #D97706;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      font-weight: 500;
+    }
+    .md-content a:hover {
+      color: #B45309;
+    }
 
     /* Accessible modal backdrop & scroll containment */
     dialog:modal {
@@ -1536,6 +1545,33 @@
         <label class="text-xs font-medium text-stoneMuted block mb-1.5">Tags (comma separated)</label>
         <input id="noteTagsInput" type="text" aria-label="Note tags (comma separated)" placeholder="exam, important, formula" class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
       </div>
+
+      <!-- Community Notes (Read-Only Verified Archive) -->
+      <section aria-labelledby="communityNotesHeading" class="pt-4 border-t border-warmBorder space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="min-w-0">
+            <h4 id="communityNotesHeading" class="text-xs font-semibold text-charcoal flex items-center gap-1.5">
+              <span>Community Notes</span>
+              <span class="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-mono text-[10px] font-medium">Verified</span>
+            </h4>
+            <p class="text-[11px] text-stoneMuted">Read-only · never overwrites your personal notes</p>
+          </div>
+          <button
+            id="btnLoadCommunityNotes"
+            type="button"
+            aria-expanded="false"
+            aria-controls="communityNotesPanel"
+            class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            Load Community Notes
+          </button>
+        </div>
+
+        <div id="communityNotesPanel" class="hidden space-y-3" aria-busy="false">
+          <div id="communityNotesStatus" role="status" aria-live="polite" class="text-xs text-stoneMuted"></div>
+          <div id="communityNotesContent" class="space-y-3"></div>
+        </div>
+      </section>
     </div>
 
     <div class="p-4 border-t border-warmBorder bg-cream/60 flex items-center justify-between gap-2">
@@ -2199,16 +2235,49 @@
         return token;
       };
 
+      const toSafeHttpUrl = (escapedUrl) => {
+        const candidate = String(escapedUrl || "")
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">")
+          .trim();
+        if (!/^https?:\/\//i.test(candidate)) return null;
+        try {
+          const parsed = new URL(candidate);
+          if (parsed.protocol !== "http:" && parsed.protocol !== "https:") return null;
+          return parsed.href;
+        } catch {
+          return null;
+        }
+      };
+
       const formatInline = (text) => {
         const inlineCodes = [];
+        const inlineLinks = [];
         let out = text.replace(/`([^`\n]+)`/g, (_, code) => {
           const tok = `@@MDINLINE_${inlineCodes.length}@@`;
           inlineCodes.push(`<code class="px-1.5 py-0.5 rounded bg-amberSoft font-mono text-xs text-amberDeep">${code}</code>`);
           return tok;
         });
+        out = out.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (full, label, rawUrl) => {
+          const safeUrl = toSafeHttpUrl(rawUrl);
+          if (!safeUrl) return full;
+          const anchor = document.createElement("a");
+          anchor.href = safeUrl;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.textContent = label
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">");
+          const tok = `@@MDLINK_${inlineLinks.length}@@`;
+          inlineLinks.push(anchor.outerHTML);
+          return tok;
+        });
         out = out
           .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
           .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+        out = out.replace(/@@MDLINK_(\d+)@@/g, (_, idx) => inlineLinks[Number(idx)]);
         return out.replace(/@@MDINLINE_(\d+)@@/g, (_, idx) => inlineCodes[Number(idx)]);
       };
 
@@ -2682,6 +2751,7 @@
         errBox.textContent = "";
         errBox.classList.add("hidden");
       }
+      resetCommunityNotesUI();
       document.getElementById("togglePreviewBtn").textContent = "Preview";
       highlightStatusBtns(progressState[unitId] || "none");
       drawerBackdrop.classList.remove("hidden");
@@ -2690,12 +2760,186 @@
     };
 
     function closeNotesDrawer() {
+      resetCommunityNotesUI();
       drawerBackdrop.classList.add("hidden");
       drawer.classList.add("translate-x-full");
       if (lastFocusedBeforeDrawer && typeof lastFocusedBeforeDrawer.focus === "function") {
         lastFocusedBeforeDrawer.focus();
       }
       lastFocusedBeforeDrawer = null;
+    }
+
+    // Read-only Community Notes loader (never writes to localStorage)
+    let communityNotesRequestSeq = 0;
+    let communityNotesAbort = null;
+
+    function escapeCommunityText(value) {
+      return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function isSafeRelativeNotePath(notePath) {
+      if (typeof notePath !== "string") return false;
+      const trimmed = notePath.trim();
+      if (!trimmed || trimmed.startsWith("/") || trimmed.includes("\\")) return false;
+      if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)) return false;
+      const parts = trimmed.split("/");
+      return parts[0] === "notes" && !parts.some(p => p === "" || p === "." || p === "..") && trimmed.endsWith(".md");
+    }
+
+    function resetCommunityNotesUI() {
+      communityNotesRequestSeq++;
+      if (communityNotesAbort) {
+        communityNotesAbort.abort();
+        communityNotesAbort = null;
+      }
+      const btn = document.getElementById("btnLoadCommunityNotes");
+      const panel = document.getElementById("communityNotesPanel");
+      const status = document.getElementById("communityNotesStatus");
+      const content = document.getElementById("communityNotesContent");
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "Load Community Notes";
+        btn.setAttribute("aria-expanded", "false");
+      }
+      if (panel) {
+        panel.classList.add("hidden");
+        panel.setAttribute("aria-busy", "false");
+      }
+      if (status) {
+        status.textContent = "";
+        status.setAttribute("role", "status");
+        status.className = "text-xs text-stoneMuted";
+      }
+      if (content) content.innerHTML = "";
+    }
+
+    async function loadCommunityNotesForActiveUnit() {
+      const targetUnitId = activeUnitId;
+      if (!targetUnitId) return;
+
+      const btn = document.getElementById("btnLoadCommunityNotes");
+      const panel = document.getElementById("communityNotesPanel");
+      const status = document.getElementById("communityNotesStatus");
+      const content = document.getElementById("communityNotesContent");
+      if (!btn || !panel || !status || !content) return;
+
+      if (communityNotesAbort) communityNotesAbort.abort();
+      const controller = new AbortController();
+      communityNotesAbort = controller;
+      const requestId = ++communityNotesRequestSeq;
+
+      panel.classList.remove("hidden");
+      panel.setAttribute("aria-busy", "true");
+      btn.disabled = true;
+      btn.setAttribute("aria-expanded", "true");
+      content.innerHTML = "";
+      status.setAttribute("role", "status");
+      status.className = "text-xs text-amberDeep flex items-center gap-2";
+      status.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin shrink-0" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg><span>Loading verified community notes...</span>';
+
+      if (window.location.protocol === "file:") {
+        panel.setAttribute("aria-busy", "false");
+        btn.disabled = false;
+        btn.textContent = "Retry Loading Notes";
+        status.setAttribute("role", "alert");
+        status.className = "text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2 leading-relaxed";
+        status.innerHTML = 'Community notes cannot be fetched over <code class="font-mono">file://</code>. Start a local HTTP server (for example, <code class="font-mono">python -m http.server 8000</code>) and open <code class="font-mono">http://localhost:8000</code>.';
+        communityNotesAbort = null;
+        return;
+      }
+
+      try {
+        const indexRes = await fetch("./notes/index.json", {
+          signal: controller.signal,
+          cache: "no-store"
+        });
+        if (!indexRes.ok) {
+          throw new Error(`Could not load notes manifest (HTTP ${indexRes.status}).`);
+        }
+        const manifest = await indexRes.json();
+        if (requestId !== communityNotesRequestSeq || activeUnitId !== targetUnitId) return;
+
+        const entries = Array.isArray(manifest?.notes) ? manifest.notes : [];
+        const matches = entries.filter(
+          (entry) =>
+            entry &&
+            entry.unitId === targetUnitId &&
+            entry.verified === true &&
+            isSafeRelativeNotePath(entry.path)
+        );
+
+        if (!matches.length) {
+          status.setAttribute("role", "status");
+          status.className = "text-xs text-stoneMuted bg-cream border border-warmBorder rounded-lg px-3 py-2.5";
+          status.textContent = "No verified community notes yet for this unit.";
+          btn.textContent = "Reload Community Notes";
+          return;
+        }
+
+        const loadedNotes = await Promise.all(
+          matches.map(async (entry) => {
+            const mdRes = await fetch(`./${entry.path}`, {
+              signal: controller.signal,
+              cache: "no-store"
+            });
+            if (!mdRes.ok) {
+              throw new Error(`Could not load "${entry.path}" (HTTP ${mdRes.status}).`);
+            }
+            const markdown = await mdRes.text();
+            return { entry, markdown };
+          })
+        );
+        if (requestId !== communityNotesRequestSeq || activeUnitId !== targetUnitId) return;
+
+        content.innerHTML = loadedNotes.map(({ entry, markdown }) => {
+          const contributors = Array.isArray(entry.contributors) && entry.contributors.length
+            ? entry.contributors.map(escapeCommunityText).join(", ")
+            : "Community";
+          const updated = entry.updated ? escapeCommunityText(entry.updated) : "—";
+          const title = escapeCommunityText(entry.title || entry.unitId);
+          return `
+            <article class="rounded-xl border border-warmBorder bg-cream overflow-hidden">
+              <header class="px-3 py-2.5 bg-amberSoft/40 border-b border-warmBorder flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <h5 class="font-serif text-sm font-semibold text-charcoal truncate">${title}</h5>
+                  <p class="text-[10px] font-mono text-stoneMuted mt-0.5">Contributors: ${contributors} · Updated: ${updated}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-mono font-medium bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0">Verified · Read-only</span>
+              </header>
+              <div class="p-3 text-xs leading-relaxed text-charcoal md-content min-w-0">${renderMarkdown(markdown)}</div>
+            </article>
+          `;
+        }).join("");
+
+        status.setAttribute("role", "status");
+        status.className = "text-[11px] text-emerald-700 font-medium";
+        status.textContent = `Showing ${loadedNotes.length} verified community note${loadedNotes.length === 1 ? "" : "s"} (read-only).`;
+        btn.textContent = "Reload Community Notes";
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        if (requestId !== communityNotesRequestSeq || activeUnitId !== targetUnitId) return;
+        const msg = (err && err.message) ? err.message : "Could not load community notes right now.";
+        status.setAttribute("role", "alert");
+        status.className = "text-[11px] text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-2.5 py-2 leading-relaxed";
+        status.textContent = `${msg} If you opened this file directly via file://, run a local server such as "python -m http.server 8000".`;
+        btn.textContent = "Retry Loading Notes";
+      } finally {
+        if (requestId === communityNotesRequestSeq) {
+          panel.setAttribute("aria-busy", "false");
+          btn.disabled = false;
+          communityNotesAbort = null;
+        }
+      }
+    }
+
+    const loadCommunityNotesBtn = document.getElementById("btnLoadCommunityNotes");
+    if (loadCommunityNotesBtn) {
+      loadCommunityNotesBtn.addEventListener("click", loadCommunityNotesForActiveUnit);
     }
 
     function highlightStatusBtns(st) {
