@@ -136,7 +136,7 @@
     var cards = loadCards(storage);
     var subject = 'All subjects';
     var flipped = window.location.hash === '#flashcards-demo';
-    var reviewed = 0;
+    var reviewed = 0; var sessionAgain = {};
 
     root.innerHTML =
       '<div class="fc-head">' +
@@ -171,8 +171,8 @@
     function queue() {
       return cards
         .filter(function (card) { return subject === 'All subjects' || card.subject === subject; })
-        .filter(function (card) { return isDue(card); })
-        .sort(function (a, b) { return a.due < b.due ? -1 : 1; });
+        .filter(function (card) { return isDue(card) && !sessionAgain[card.id]; })
+        .sort(function (a, b) { return a.due < b.due ? -1 : (a.due > b.due ? 1 : 0); });
     }
 
     function renderSubjects() {
