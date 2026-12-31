@@ -338,6 +338,34 @@
       }
     }
   </style>
+<style>
+/* Flashcards view. Amber carries the accent so the deck feels like its own space. */
+#view-flashcards .fc-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}
+#view-flashcards h2{font-size:1.9rem;font-weight:700;color:#1c1917}
+#view-flashcards .fc-head p{color:#57534e;max-width:36rem;margin-top:.35rem}
+#view-flashcards .fc-counter{background:#fef3c7;border:1px solid #f59e0b;border-radius:1rem;padding:.8rem 1.1rem;text-align:center;min-width:7.5rem}
+#view-flashcards .fc-counter strong{display:block;font-size:1.9rem;line-height:1;color:#d97706}
+#view-flashcards .fc-counter span{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#92400e}
+#view-flashcards .fc-tools{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.1rem 0;color:#44403c}
+#view-flashcards select,#view-flashcards input{background:#fff;border:1px solid #fcd34d;border-radius:.6rem;color:#1c1917;padding:.45rem .6rem;margin-left:.4rem}
+#view-flashcards .fc-progress{color:#b45309;font-size:.85rem;font-weight:600}
+#view-flashcards .fc-card{background:linear-gradient(160deg,#fffbeb,#fef3c7);border:1px solid #f59e0b;border-radius:1.25rem;padding:2rem;min-height:15rem;box-shadow:0 18px 40px rgba(217,119,6,.16)}
+#view-flashcards .fc-subject{color:#d97706;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+#view-flashcards .fc-front{font-size:1.45rem;font-weight:700;color:#1c1917;margin:1rem 0;line-height:1.45}
+#view-flashcards .fc-back{color:#44403c;background:#fff;border-left:3px solid #f59e0b;border-radius:.5rem;padding:.9rem 1rem;margin:1rem 0}
+#view-flashcards .fc-primary{background:#d97706;color:#fff;font-weight:700;border-radius:.7rem;padding:.6rem 1.1rem;border:0;cursor:pointer}
+#view-flashcards .fc-primary:hover{background:#b45309}
+#view-flashcards .fc-ghost{background:#fff;color:#b45309;border:1px solid #fcd34d;border-radius:.7rem;padding:.5rem .9rem;cursor:pointer;font-weight:600}
+#view-flashcards .fc-grades{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-top:1.2rem}
+#view-flashcards .fc-grades button{background:#fff;color:#1c1917;border:1px solid #f59e0b;border-radius:.8rem;padding:.75rem .4rem;font-weight:700;cursor:pointer}
+#view-flashcards .fc-grades button:hover{background:#f59e0b;color:#fff}
+#view-flashcards .fc-grades small{display:block;font-weight:500;opacity:.75;margin-top:.2rem}
+#view-flashcards .fc-add{margin-top:1.4rem;display:grid;gap:.7rem;background:#fff;border:1px solid #fde68a;border-radius:1rem;padding:1.2rem}
+#view-flashcards .fc-add h3{color:#b45309;font-weight:700}
+#view-flashcards .fc-add label{display:grid;gap:.3rem;color:#44403c;font-size:.85rem}
+#view-flashcards .fc-add input{margin-left:0}
+@media(max-width:640px){#view-flashcards .fc-grades{grid-template-columns:repeat(2,1fr)}#view-flashcards .fc-card{padding:1.2rem}}
+</style>
 </head>
 <body class="antialiased selection:bg-amberSoft selection:text-charcoal">
   <!-- Subtle ambient warm gradients -->
@@ -1137,6 +1165,11 @@
       </div>
     </section>
 
+  <!-- ======================= VIEW 5: FLASHCARDS ======================= -->
+<section id="view-flashcards" class="hidden animate-fade-slide">
+  <div id="flashcards-root"></div>
+</section>
+</main>
     <!-- ======================= VIEW 5: GPA / SGPA CALCULATOR ======================= -->
     <section id="view-gpa" class="hidden animate-fade-slide">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
@@ -1244,7 +1277,7 @@
           <p class="text-xs">The following keys stay strictly inside your browser and are never uploaded automatically:</p>
           <ul class="space-y-1.5 text-xs list-disc pl-4">
             <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_progress_v1</code> — Your unit completion and study status (<span class="text-charcoal">completed, in-progress, revision, none</span>).</li>
-            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li>
+            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li><li>Flashcard scheduling: <code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-amberDeep">btechFlashcardsV1</code></li>
           </ul>
           <p class="text-[11px]">You can export or import a JSON backup anytime in <strong>Notes Workspace</strong>, or clear this data from your browser settings.</p>
           <p class="text-xs">Question papers you upload in <strong>PYQ</strong> are kept in this browser&apos;s <code class="font-mono text-[11px] text-charcoal">IndexedDB</code> (<code class="font-mono text-[11px] text-charcoal">btech_cse_pyq_v1</code>). They are never uploaded anywhere and are not part of the JSON backup.</p>
@@ -3561,6 +3594,7 @@
         document.getElementById("view-pyq").classList.toggle("hidden", view !== "pyq");
         document.getElementById("view-graph").classList.toggle("hidden", view !== "graph");
         document.getElementById("view-notes").classList.toggle("hidden", view !== "notes");
+      document.getElementById("view-flashcards").classList.toggle("hidden", view !== "flashcards");
         document.getElementById("view-gpa").classList.toggle("hidden", view !== "gpa");
         if (view === "notes") renderAllNotes();
         if (view === "animations") initActiveSim();
@@ -3720,6 +3754,7 @@
       document.getElementById("view-pyq").classList.add("hidden");
       document.getElementById("view-graph").classList.add("hidden");
       document.getElementById("view-notes").classList.add("hidden");
+    document.getElementById("view-flashcards").classList.add("hidden");
       document.getElementById("view-gpa").classList.add("hidden");
       document.getElementById("view-animations").classList.remove("hidden");
       const targetTab = document.querySelector(`.sim-tab[data-sim="${simId}"]`);
@@ -6614,5 +6649,6 @@
       renderSyllabus();
     });
   </script>
+<script src="flashcards.js"></script>
 </body>
 </html>
