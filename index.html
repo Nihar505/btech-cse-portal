@@ -174,14 +174,29 @@
     }
 
     /* Canvas responsive container */
+    .sim-canvas-scroll {
+      width: 100%;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
+    }
     canvas.sim-canvas {
       display: block;
       width: 100%;
-      max-width: 100%;
       height: auto;
       border-radius: 0.75rem;
       background: #FFFDF8;
       border: 1px solid #E7E5E4;
+    }
+    canvas.sim-canvas-wide {
+      min-width: 580px;
+    }
+    canvas.sim-canvas-med {
+      min-width: 440px;
+    }
+    canvas.sim-canvas-sm {
+      min-width: 300px;
     }
 
     /* Markdown notes formatting & mobile overflow containment */
@@ -590,7 +605,10 @@
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#BAE6FD] border border-[#0284C7] inline-block"></span>Sorted</span>
             <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm bg-[#10B981] inline-block"></span>Found</span>
           </div>
-          <canvas id="canvasAlgo" class="sim-canvas" width="900" height="280"></canvas>
+          <div class="sim-canvas-scroll">
+            <canvas id="canvasAlgo" class="sim-canvas sim-canvas-wide" width="900" height="280"></canvas>
+          </div>
+          <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
 
         <!-- SIM 2: Logic Gates -->
@@ -611,11 +629,13 @@
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
             <div class="bg-cream rounded-xl p-4 sm:p-6 border border-warmBorder flex flex-col items-center min-w-0">
-              <div class="flex items-center gap-6 mb-5">
+              <div class="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mb-5">
                 <button id="toggleA" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">A = 0</button>
                 <button id="toggleB" class="px-4 py-2 rounded-xl font-mono text-sm font-semibold border transition-all bg-white border-warmBorder text-stoneMuted">B = 0</button>
               </div>
-              <canvas id="canvasLogic" class="sim-canvas" width="420" height="190"></canvas>
+              <div class="sim-canvas-scroll">
+                <canvas id="canvasLogic" class="sim-canvas sim-canvas-sm" width="420" height="190"></canvas>
+              </div>
               <div class="mt-4 text-center">
                 <span class="text-xs text-stoneMuted">Output Y = </span>
                 <span id="logicOutputBadge" class="inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-stone-200 text-charcoal">0</span>
@@ -636,7 +656,7 @@
               <h3 class="font-serif text-xl font-semibold">Optical Fiber Total Internal Reflection</h3>
               <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem II · BCB2T06 Essentials of Physics (Unit II)</p>
             </div>
-            <div id="tirBadge" class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Total Internal Reflection</div>
+            <div id="tirBadge" class="self-start sm:self-auto px-3 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Total Internal Reflection</div>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 text-xs bg-cream p-4 rounded-xl border border-warmBorder">
@@ -660,7 +680,10 @@
             <span class="px-2.5 py-1 rounded-lg bg-amberSoft/70 border border-amberLight">Acceptance Angle: <strong id="outAccept">--</strong></span>
           </div>
 
-          <canvas id="canvasFiber" class="sim-canvas" width="900" height="260"></canvas>
+          <div class="sim-canvas-scroll">
+            <canvas id="canvasFiber" class="sim-canvas sim-canvas-wide" width="900" height="260"></canvas>
+          </div>
+          <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
 
         <!-- SIM 4: CPU Instruction Cycle & Cache -->
@@ -670,7 +693,7 @@
               <h3 class="font-serif text-xl font-semibold">CPU Instruction Cycle & Cache Hit/Miss</h3>
               <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem II · BCB2T08 Computer Architecture & Organization (Unit I & III)</p>
             </div>
-            <div class="flex gap-2">
+            <div class="flex flex-wrap gap-2">
               <button id="btnStepCpu" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition">Step Cycle</button>
               <button id="btnAutoCpu" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Auto Play</button>
               <button id="btnResetCpu" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white border border-warmBorder text-charcoal hover:bg-cream transition">Reset</button>
@@ -681,7 +704,10 @@
             Stage: Idle — Click <strong>Step Cycle</strong> or <strong>Auto Play</strong> to trace Fetch → Decode → Execute → Memory Access.
           </div>
 
-          <canvas id="canvasCpu" class="sim-canvas" width="900" height="280"></canvas>
+          <div class="sim-canvas-scroll">
+            <canvas id="canvasCpu" class="sim-canvas sim-canvas-wide" width="900" height="280"></canvas>
+          </div>
+          <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
 
         <!-- SIM 5: Matrix Transformation / Eigenvalue Explorer -->
@@ -691,7 +717,7 @@
               <h3 class="font-serif text-xl font-semibold">2D Matrix Transformation & Eigenvalue Explorer</h3>
               <p class="text-xs text-stoneMuted font-mono mt-0.5">Sem I · BCB1T02 Applied Algebra (Unit I & II)</p>
             </div>
-            <button id="btnResetMatrix" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-warmBorder hover:bg-cream">Reset Matrix</button>
+            <button id="btnResetMatrix" class="self-start sm:self-auto px-3 py-1.5 rounded-lg text-xs font-medium bg-white border border-warmBorder hover:bg-cream">Reset Matrix</button>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
@@ -709,8 +735,11 @@
                 <div>Eigenvalues (λ): <strong id="matEigen" class="text-amberDeep">2.00, 1.00</strong></div>
               </div>
             </div>
-            <div class="lg:col-span-2">
-              <canvas id="canvasMatrix" class="sim-canvas" width="580" height="300"></canvas>
+            <div class="lg:col-span-2 min-w-0">
+              <div class="sim-canvas-scroll">
+                <canvas id="canvasMatrix" class="sim-canvas sim-canvas-med" width="580" height="300"></canvas>
+              </div>
+              <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
             </div>
           </div>
         </div>
@@ -741,7 +770,10 @@
             <span class="px-2.5 py-1 rounded-lg bg-amberSoft border border-amberLight">Absorbance (A = εcl): <strong id="outAbs">0.60</strong></span>
             <span class="px-2.5 py-1 rounded-lg bg-amberSoft border border-amberLight">Transmittance (T): <strong id="outTrans">25.1%</strong></span>
           </div>
-          <canvas id="canvasChem" class="sim-canvas" width="900" height="220"></canvas>
+          <div class="sim-canvas-scroll">
+            <canvas id="canvasChem" class="sim-canvas sim-canvas-wide" width="900" height="220"></canvas>
+          </div>
+          <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
 
         <!-- SIM 7: Web Design - Flexbox & Box Model Playground -->
@@ -808,7 +840,10 @@
             <label>Peak (b): <span id="valFb" class="font-mono text-amberDeep">5</span><input id="sliderFb" type="range" min="3" max="7" step="0.5" value="5" class="w-full accent-amber-600 mt-1" /></label>
             <label>End (c): <span id="valFc" class="font-mono text-amberDeep">8</span><input id="sliderFc" type="range" min="6" max="10" step="0.5" value="8" class="w-full accent-amber-600 mt-1" /></label>
           </div>
-          <canvas id="canvasFuzzy" class="sim-canvas" width="900" height="220"></canvas>
+          <div class="sim-canvas-scroll">
+            <canvas id="canvasFuzzy" class="sim-canvas sim-canvas-wide" width="900" height="220"></canvas>
+          </div>
+          <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
 
         <!-- SIM 10: Python - List Slicing Visualizer -->
@@ -909,8 +944,11 @@
                 <div class="flex justify-between"><span class="text-stoneMuted">Result:</span><strong id="recResult" class="text-emerald-700">--</strong></div>
               </div>
             </div>
-            <div class="lg:col-span-2">
-              <canvas id="canvasRecursion" class="sim-canvas" width="600" height="320"></canvas>
+            <div class="lg:col-span-2 min-w-0">
+              <div class="sim-canvas-scroll">
+                <canvas id="canvasRecursion" class="sim-canvas sim-canvas-med" width="600" height="320"></canvas>
+              </div>
+              <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
             </div>
           </div>
         </div>
@@ -936,7 +974,10 @@
           <div id="ptrStatus" class="text-xs font-medium text-stoneMuted mb-3 px-3 py-2 rounded-lg bg-cream border border-warmBorder font-mono">
             p points to &amp;arr[0] (0x1000). *p = 10.
           </div>
-          <canvas id="canvasPointers" class="sim-canvas" width="900" height="300"></canvas>
+          <div class="sim-canvas-scroll">
+            <canvas id="canvasPointers" class="sim-canvas sim-canvas-wide" width="900" height="300"></canvas>
+          </div>
+          <p class="sm:hidden text-[11px] text-stoneMuted mt-1.5 text-right">Swipe horizontally to pan diagram →</p>
         </div>
       </div>
     </section>
@@ -3348,7 +3389,7 @@
     }
 
     let resizeRaf = null;
-    window.addEventListener("resize", () => {
+    function scheduleSimRedraw() {
       if (resizeRaf) cancelAnimationFrame(resizeRaf);
       resizeRaf = requestAnimationFrame(() => {
         const viewAnim = document.getElementById("view-animations");
@@ -3356,7 +3397,9 @@
           initActiveSim();
         }
       });
-    });
+    }
+    window.addEventListener("resize", scheduleSimRedraw);
+    window.addEventListener("orientationchange", scheduleSimRedraw);
 
     // --- SIM 6: Beer-Lambert Law ---
     function drawChem() {
@@ -5139,13 +5182,12 @@
     function drawPointers() {
       const c = document.getElementById("canvasPointers");
       if (!c) return;
-      const ctx = c.getContext("2d");
-      ctx.clearRect(0, 0, c.width, c.height);
+      const { ctx, w } = fitCanvas(c, 900, 300);
 
       const n = ptrArr.length;
       const padX = 50;
       const gap = 16;
-      const cellW = (c.width - padX * 2 - gap * (n - 1)) / n;
+      const cellW = (w - padX * 2 - gap * (n - 1)) / n;
       const cellH = 84;
       const cellY = 48;
 
@@ -5178,7 +5220,7 @@
 
       const pBoxW = 240;
       const pBoxH = 64;
-      const pBoxX = (c.width - pBoxW) / 2;
+      const pBoxX = (w - pBoxW) / 2;
       const pBoxY = 205;
 
       ctx.fillStyle = "#1C1917";
@@ -5221,7 +5263,7 @@
         ctx.strokeStyle = "#D97706";
         ctx.lineWidth = 1;
         const bw = 180;
-        const bx = c.width - bw - 30;
+        const bx = w - bw - 30;
         const by = 220;
         ctx.beginPath();
         ctx.roundRect(bx, by, bw, 32, 8);
