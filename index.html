@@ -252,6 +252,34 @@
       overflow: hidden;
       overscroll-behavior: contain;
     }
+    @media print {
+      body {
+        background: #FFFFFF !important;
+        color: #1C1917 !important;
+      }
+      header,
+      footer,
+      nav,
+      .no-print,
+      #fabAiTutor,
+      #aiTutorPanel,
+      #notesDrawer,
+      #notesDrawerBackdrop,
+      #toast,
+      #privacyModal,
+      #view-syllabus,
+      #view-animations,
+      #view-notes {
+        display: none !important;
+      }
+      #printNotesBooklet {
+        display: block !important;
+      }
+      .print-unit-card {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
   </style>
 </head>
 <body class="antialiased selection:bg-amberSoft selection:text-charcoal">
@@ -877,6 +905,7 @@
           <p class="mt-2 text-sm text-stoneMuted">All notes created inside syllabus units appear here. Export as JSON backup anytime.</p>
         </div>
         <div class="flex flex-wrap gap-2">
+          <button id="exportPdfNotesBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Export PDF / Print Notes</button>
           <button id="exportNotesBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder hover:border-amberMid transition shadow-sm">Export JSON</button>
           <label class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition cursor-pointer shadow-sm">
             Import JSON
@@ -1220,6 +1249,9 @@
       <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
     </form>
   </div>
+
+  <!-- Printable Notes Booklet (visible only in @media print) -->
+  <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
 
   <!-- ======================= APPLICATION SCRIPT ======================= -->
   <script>
@@ -2517,6 +2549,63 @@
     }
 
     // Export / Import JSON
+    document.getElementById("exportPdfNotesBtn").addEventListener("click", () => {
+      const noteKeys = Object.keys(notesState).filter(k => notesState[k] && (notesState[k].content || "").trim());
+      if (!noteKeys.length) {
+        showToast("No saved notes to export yet.");
+        return;
+      }
+
+      const booklet = document.getElementById("printNotesBooklet");
+      const dateStr = new Date().toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+      let html = `
+        <div class="border-b-2 border-amberDeep pb-4 mb-6">
+          <h1 class="font-serif text-3xl font-bold text-charcoal">B.Tech CSE Study Notes Booklet</h1>
+          <p class="text-xs text-stoneMuted font-mono mt-1">Exported on ${dateStr} · ${noteKeys.length} unit${noteKeys.length === 1 ? "" : "s"}</p>
+        </div>
+      `;
+
+      Object.values(SYLLABUS).forEach(sem => {
+        let semHtml = "";
+        sem.courses.forEach(course => {
+          let courseHtml = "";
+          course.units.forEach(unit => {
+            const note = notesState[unit.id];
+            if (!note || !(note.content || "").trim()) return;
+            const tags = Array.isArray(note.tags) && note.tags.length
+              ? `<div class="flex flex-wrap gap-1.5 mt-2">${note.tags.map(t => `<span class="px-2 py-0.5 rounded-full bg-amberSoft border border-amberLight text-amberDeep text-[10px] font-mono">#${t.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>`).join("")}</div>`
+              : "";
+            courseHtml += `
+              <div class="print-unit-card mb-4 p-4 rounded-xl border border-warmBorder bg-white">
+                <h4 class="font-serif text-base font-semibold text-charcoal">${unit.title}</h4>
+                ${tags}
+                <div class="mt-2.5 text-sm leading-relaxed text-charcoal">${renderMarkdown(note.content)}</div>
+              </div>
+            `;
+          });
+          if (courseHtml) {
+            semHtml += `
+              <div class="mb-6">
+                <h3 class="font-serif text-lg font-semibold text-amberDeep border-b border-warmBorder pb-1 mb-3">${course.code} · ${course.name}</h3>
+                ${courseHtml}
+              </div>
+            `;
+          }
+        });
+        if (semHtml) {
+          html += `
+            <section class="mb-8">
+              <h2 class="font-serif text-2xl font-bold text-charcoal mb-4">${sem.label}</h2>
+              ${semHtml}
+            </section>
+          `;
+        }
+      });
+
+      booklet.innerHTML = html;
+      window.print();
+    });
+
     document.getElementById("exportNotesBtn").addEventListener("click", () => {
       const data = JSON.stringify({ progress: progressState, notes: notesState, exportedAt: new Date().toISOString() }, null, 2);
       const blob = new Blob([data], { type: "application/json" });
