@@ -2001,6 +2001,26 @@
       }
     }
 
+    const COURSE_LAB_MAP = {
+      BCB1T01: "chem",
+      BCB1T02: "matrix",
+      BCB1T03: "algo",
+      BCB1T04: "logic",
+      BVS1P01: "web",
+      BAE1T01: "comm",
+      BCB2T05: "fuzzy",
+      BCB2T06: "fiber",
+      BCB2T07: "python",
+      BCB2T08: "cpu",
+      BSE2P01: "linux",
+      BIK2T01: "iks"
+    };
+
+    function getCourseLabKey(courseCode) {
+      const primary = (courseCode || "").split(" / ")[0].trim();
+      return COURSE_LAB_MAP[primary] || null;
+    }
+
     function renderCourseCard(course) {
       if (currentCat !== "ALL" && course.category !== currentCat) return "";
       const matchSearch = (text) => !searchQuery || text.toLowerCase().includes(searchQuery.toLowerCase());
@@ -2015,6 +2035,10 @@
 
       const completedCount = course.units.filter(u => progressState[u.id] === "completed").length;
       const unitPct = course.units.length ? Math.round((completedCount / course.units.length) * 100) : 0;
+      const labKey = getCourseLabKey(course.code);
+      const labLinkHtml = labKey
+        ? `<button type="button" onclick="openSimulation('${labKey}')" aria-label="Open Visual Lab for ${course.name.replace(/"/g, "&quot;")}" class="no-print inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-amberSoft/80 hover:bg-amberSoft text-amberDeep border border-amberLight transition">Visual Lab →</button>`
+        : "";
 
       const unitsHtml = units.map(u => {
         const starred = starredUnits.has(u.id);
@@ -2069,6 +2093,7 @@
                 <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amberSoft text-amberDeep border border-amberLight">${course.code}</span>
                 <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-cream border border-warmBorder text-stoneMuted">${course.category}</span>
                 <span class="text-[11px] font-mono text-stoneMuted">${course.credits} Credits</span>
+                ${labLinkHtml}
               </div>
               <h3 class="font-serif text-xl font-semibold text-charcoal">${course.name}</h3>
               <p class="text-xs text-stoneMuted mt-1">${course.hours} · ${course.marks} · Min Pass: ${course.passing}</p>
@@ -2122,21 +2147,6 @@
                 </h2>
                 <div class="space-y-4">${sem2Cards || '<div class="bg-white rounded-2xl border border-warmBorder p-8 text-center text-xs text-stoneMuted">No topics found in Semester II.</div>'}</div>
               </div>
-        html = `
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div>
-              <h2 class="font-serif text-2xl font-semibold mb-4 flex items-center justify-between">
-                <span>Semester I</span>
-                <span class="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-amberSoft text-amberDeep">20 Credits</span>
-              </h2>
-              <div class="space-y-4">${renderCourses(SYLLABUS.sem1)}</div>
-            </div>
-            <div>
-              <h2 class="font-serif text-2xl font-semibold mb-4 flex items-center justify-between">
-                <span>Semester II</span>
-                <span class="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-amberSoft text-amberDeep">20 Credits</span>
-              </h2>
-              <div class="space-y-4">${renderCourses(SYLLABUS.sem2)}</div>
             </div>
           `;
         }
@@ -2831,6 +2841,7 @@
     }
 
     window.openSimulation = function(simId) {
+      if (!simId || !document.getElementById(`sim-${simId}`)) return;
       document.querySelectorAll(".nav-btn").forEach(b => {
         const isAnim = b.dataset.view === "animations";
         b.classList.toggle("bg-amberSoft", isAnim);
