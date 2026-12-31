@@ -150,6 +150,32 @@
       transform: rotate(180deg);
     }
 
+    /* Temporary accessible destination highlight for fuzzy-search jumps */
+    @keyframes searchJumpPulse {
+      0% {
+        box-shadow: 0 0 0 0 rgba(217, 119, 6, 0.45);
+      }
+      45% {
+        box-shadow: 0 0 0 8px rgba(217, 119, 6, 0.22);
+      }
+      100% {
+        box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.14);
+      }
+    }
+    .search-jump-highlight {
+      outline: 3px solid #D97706 !important;
+      outline-offset: 2px;
+      border-radius: 0.75rem;
+      background-color: rgba(254, 243, 199, 0.45) !important;
+      box-shadow: 0 0 0 4px rgba(217, 119, 6, 0.14);
+      animation: searchJumpPulse 0.9s ease-out 2;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .search-jump-highlight {
+        animation: none;
+      }
+    }
+
     /* Custom subtle scrollbar */
     ::-webkit-scrollbar {
       width: 7px;
@@ -329,6 +355,7 @@
       #privacyModal,
       #resetProgressModal,
       #deleteNoteModal,
+      #fuzzySearchBackdrop,
       #view-syllabus,
       #view-animations,
       #view-gpa,
@@ -413,7 +440,27 @@
       </nav>
 
       <!-- Spacer for balanced header -->
-      <div class="hidden sm:block w-9"></div>
+      <!-- Global Fuzzy Search Trigger -->
+      <div class="flex items-center justify-end shrink-0">
+        <button
+          id="openFuzzySearchBtn"
+          type="button"
+          aria-haspopup="dialog"
+          aria-expanded="false"
+          aria-controls="fuzzySearchModal"
+          aria-label="Open global fuzzy search"
+          aria-keyshortcuts="/ Control+K Meta+K"
+          title="Search Units, Practicals, Visual Labs &amp; Notes (Ctrl+K or /)"
+          class="inline-flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white border border-warmBorder text-xs font-medium text-stoneMuted hover:text-charcoal hover:border-amberMid hover:bg-amberSoft/30 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/50"
+        >
+          <svg class="w-4 h-4 text-amberDeep shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <span>Search</span>
+          <kbd aria-hidden="true" class="hidden lg:inline-flex items-center px-1.5 py-0.5 rounded-md border border-warmBorder bg-cream text-[10px] font-mono text-stoneMuted">Ctrl K</kbd>
+        </button>
+      </div>
     </div>
 
     <!-- Mobile View Navigation (merged: keeps ARIA nav attributes + horizontal scroll for 5 tabs) -->
@@ -1795,6 +1842,58 @@
     </div>
   </div>
 
+  <!-- ======================= FUZZY SEARCH POPUP MODAL ======================= -->
+  <div id="fuzzySearchBackdrop" class="fixed inset-0 z-[60] hidden bg-charcoal/40 backdrop-blur-[2px] flex items-start justify-center p-3 sm:p-6 pt-10 sm:pt-20 no-print">
+    <div id="fuzzySearchModal" role="dialog" aria-modal="true" aria-labelledby="fuzzySearchModalTitle" aria-describedby="fuzzySearchHintText" class="w-full max-w-2xl bg-white rounded-2xl border border-warmBorder shadow-2xl overflow-hidden flex flex-col max-h-[82vh]">
+      <h2 id="fuzzySearchModalTitle" class="sr-only">Search across Units, Practicals, Visual Labs, and My Notes</h2>
+
+      <div class="p-3 sm:p-4 border-b border-warmBorder bg-cream/70 flex items-center gap-2.5 shrink-0">
+        <svg class="w-4 h-4 text-amberDeep shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="fuzzySearchInput"
+          type="text"
+          role="combobox"
+          aria-label="Search Units, Practicals, Visual Labs, and My Notes"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="fuzzySearchResults"
+          aria-activedescendant=""
+          autocomplete="off"
+          spellcheck="false"
+          placeholder="Search units, practicals, visual labs, notes (typos ok)..."
+          class="flex-1 min-w-0 bg-transparent text-sm text-charcoal placeholder:text-stoneMuted focus:outline-none"
+        />
+        <button id="clearFuzzySearchBtn" type="button" aria-label="Clear search query" title="Clear" class="hidden p-1.5 rounded-lg text-stoneMuted hover:text-charcoal hover:bg-warmBorder/50 transition">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+        <button id="closeFuzzySearchBtn" type="button" aria-label="Close search popup" class="px-2 py-1 rounded-lg border border-warmBorder bg-white text-[11px] font-mono text-stoneMuted hover:text-charcoal hover:border-amberMid transition">
+          Esc
+        </button>
+      </div>
+
+      <div id="fuzzySearchMetaBar" class="hidden px-4 py-2 bg-cream/40 border-b border-warmBorder flex items-center justify-between gap-2 text-[11px] shrink-0">
+        <div id="fuzzySearchStatus" role="status" aria-live="polite" class="text-stoneMuted font-medium"></div>
+        <span id="fuzzySearchFallbackBadge" class="hidden px-2 py-0.5 rounded-full bg-amberSoft text-amberDeep border border-amberLight font-medium">Closest matches</span>
+      </div>
+
+      <div id="fuzzySearchResults" role="listbox" aria-label="Search results" class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-4"></div>
+
+      <div id="fuzzySearchHintText" class="px-4 py-2.5 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-between gap-2 text-[11px] text-stoneMuted shrink-0">
+        <div class="flex flex-wrap items-center gap-3">
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-warmBorder font-mono text-[10px] text-charcoal">↑</kbd> <kbd class="px-1.5 py-0.5 rounded bg-white border border-warmBorder font-mono text-[10px] text-charcoal">↓</kbd> Navigate</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-warmBorder font-mono text-[10px] text-charcoal">Enter</kbd> Select</span>
+          <span><kbd class="px-1.5 py-0.5 rounded bg-white border border-warmBorder font-mono text-[10px] text-charcoal">Esc</kbd> Close</span>
+        </div>
+        <span class="font-mono text-[10px]">Units · Practicals · Visual Labs · My Notes</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="searchJumpAnnounce" role="status" aria-live="polite" class="sr-only no-print"></div>
+
   <!-- Printable Notes Booklet (visible only in @media print) -->
   <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
 
@@ -2590,7 +2689,7 @@
         const st = progressState[u.id] || "none";
         const hasNote = !!notesState[u.id];
         return `
-          <div class="accordion-item border-t border-warmBorder">
+          <div class="accordion-item border-t border-warmBorder" data-unit-id="${escapeSearchHtml(u.id)}">
             <div role="button" tabindex="0" aria-expanded="false" class="accordion-header flex items-start justify-between gap-3 py-3 px-4 cursor-pointer hover:bg-cream/60 transition" onclick="toggleAccordion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAccordion(this);}">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
@@ -2625,7 +2724,7 @@
         <div class="border-t border-warmBorder bg-amberSoft/20 px-4 py-3">
           <p class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amberDeep mb-2">Lab / Practicals</p>
           <ul class="grid grid-cols-1 md:grid-cols-2 gap-1 text-xs text-stoneMuted">
-            ${course.labs.map(l => `<li class="flex items-start gap-1.5"><span class="text-amberDeep">•</span><span>${l}</span></li>`).join("")}
+            ${course.labs.map((l, lIdx) => `<li data-practical-course="${escapeSearchHtml(course.code)}" data-practical-index="${lIdx}" class="flex items-start gap-1.5"><span class="text-amberDeep">•</span><span>${l}</span></li>`).join("")}
           </ul>
         </div>
       ` : "";
@@ -3761,7 +3860,7 @@
         const u = unitMap[id] || { title: id, courseCode: "UNIT", sem: "" };
         const n = notesState[id];
         return `
-          <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-amberMid transition min-w-0 overflow-hidden">
+          <div data-note-unit-id="${escapeSearchHtml(id)}" class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-amberMid transition min-w-0 overflow-hidden">
             <div class="min-w-0">
               <div class="flex items-center justify-between gap-2 mb-2">
                 <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${u.courseCode}</span>
@@ -6686,7 +6785,10 @@
     });
     document.addEventListener("keydown", (e) => {
       if (e.key !== "Escape") return;
-      if (!document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
+      if (typeof isFuzzySearchOpen === "function" && isFuzzySearchOpen()) {
+        e.preventDefault();
+        closeFuzzySearchModal();
+      } else if (!document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
         closeQuizModal();
       } else if (!drawer.classList.contains("translate-x-full")) {
         closeNotesDrawer();
@@ -6705,7 +6807,8 @@
       }
       if (e.defaultPrevented || e.isComposing) return;
       const overlayOpen = !drawer.classList.contains("translate-x-full") ||
-        !document.getElementById("quizModalBackdrop").classList.contains("hidden");
+        !document.getElementById("quizModalBackdrop").classList.contains("hidden") ||
+        Boolean(document.querySelector("dialog[open]"));
       if (overlayOpen) return;
       const isSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey;
       const isCtrlK = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
@@ -6716,6 +6819,10 @@
         if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
       }
       e.preventDefault();
+      if (typeof openFuzzySearchModal === "function") {
+        openFuzzySearchModal();
+        return;
+      }
       search.focus();
       search.select();
     });
@@ -7279,6 +7386,1068 @@
 
       render();
     })();
+
+    // ======================= DYNAMIC FUZZY SEARCH INDEX & SCORER =======================
+    const SEARCH_CATEGORY_DEFS = [
+      { key: "units", label: "Units" },
+      { key: "practicals", label: "Practicals" },
+      { key: "labs", label: "Visual Labs" },
+      { key: "notes", label: "My Notes" }
+    ];
+
+    // Narrow course-specific search aliases (without mutating SYLLABUS) for queries using
+    // phrasing like "C programming" where the syllabus title uses "Problem Solving using 'C'".
+    const COURSE_SEARCH_ALIASES = {
+      BCB1T03: "C programming"
+    };
+
+    /**
+     * Tokenize text into normalized lowercase alphanumeric words.
+     * Strips possessive "'s" before splitting so "'C'" -> ["c"] and "Crout's" -> ["crout"].
+     */
+    function tokenizeSearchText(text) {
+      if (typeof text !== "string" || !text) return [];
+      const cleaned = text.toLowerCase().replace(/([a-z0-9])['’]s\b/g, "$1");
+      return cleaned.match(/[a-z0-9]+/g) || [];
+    }
+
+    /**
+     * Compute Optimal String Alignment (restricted Damerau-Levenshtein) distance
+     * with early bailout when length difference or adjacent-row minimum exceeds maxEdits.
+     */
+    function getBoundedEditDistance(a, b, maxEdits) {
+      const m = a.length;
+      const n = b.length;
+      if (Math.abs(m - n) > maxEdits) return Infinity;
+      if (a === b) return 0;
+
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+
+      for (let i = 1; i <= m; i++) {
+        let rowMin = Infinity;
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          let val = Math.min(
+            dp[i - 1][j] + 1,
+            dp[i][j - 1] + 1,
+            dp[i - 1][j - 1] + cost
+          );
+          if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+            val = Math.min(val, dp[i - 2][j - 2] + 1);
+          }
+          dp[i][j] = val;
+          if (val < rowMin) rowMin = val;
+        }
+        if (i > 1) {
+          let prevRowMin = Infinity;
+          for (let j = 0; j <= n; j++) {
+            if (dp[i - 1][j] < prevRowMin) prevRowMin = dp[i - 1][j];
+          }
+          if (rowMin > maxEdits && prevRowMin > maxEdits) return Infinity;
+        }
+      }
+      return dp[m][n] <= maxEdits ? dp[m][n] : Infinity;
+    }
+
+    /**
+     * Return max allowed typos for a query word:
+     * 1-3 chars: 0, 4-7 chars: 1, 8+ chars: 2. Words containing digits get 0.
+     */
+    function getMaxTypoEdits(queryWord) {
+      if (!queryWord || /\d/.test(queryWord)) return 0;
+      const len = queryWord.length;
+      if (len <= 3) return 0;
+      if (len <= 7) return 1;
+      return 2;
+    }
+
+    /**
+     * Score a single query word against an array of normalized target tokens.
+     * Priority: 1. Exact word, 2. Prefix (len >= 2), 3. Substring (len >= 3),
+     * 4. Typo match against whole words within length-based edit limits.
+     */
+    function matchWordAgainstTokens(qWord, targetTokens) {
+      if (!qWord || !Array.isArray(targetTokens) || !targetTokens.length) return null;
+      const qLen = qWord.length;
+
+      // Single-letter queries match whole words only.
+      if (qLen === 1) {
+        for (let i = 0; i < targetTokens.length; i++) {
+          if (targetTokens[i] === qWord) {
+            return { matchType: "exact", quality: 400, edits: 0 };
+          }
+        }
+        return null;
+      }
+
+      let best = null;
+      const maxEdits = getMaxTypoEdits(qWord);
+
+      for (let i = 0; i < targetTokens.length; i++) {
+        const tWord = targetTokens[i];
+        if (!tWord) continue;
+
+        if (tWord === qWord) {
+          return { matchType: "exact", quality: 400, edits: 0 };
+        }
+        if (tWord.startsWith(qWord)) {
+          if (!best || best.quality < 300) {
+            best = { matchType: "prefix", quality: 300, edits: 0 };
+          }
+          continue;
+        }
+        if (qLen >= 3 && tWord.includes(qWord)) {
+          if (!best || best.quality < 200) {
+            best = { matchType: "substring", quality: 200, edits: 0 };
+          }
+          continue;
+        }
+        if (maxEdits > 0 && !/\d/.test(tWord)) {
+          const dist = getBoundedEditDistance(qWord, tWord, maxEdits);
+          if (dist <= maxEdits) {
+            const quality = dist === 1 ? 100 : 50;
+            if (!best || best.quality < quality) {
+              best = { matchType: "typo", quality, edits: dist };
+            }
+          }
+        }
+      }
+      return best;
+    }
+
+    /**
+     * Build a fresh search index at query time from live SYLLABUS, .sim-tab DOM, and notesState.
+     * Never caches stale state and never mutates source data.
+     */
+    function buildPortalSearchIndex() {
+      const items = [];
+      const unitLookup = new Map();
+      const unitOrderMap = new Map();
+      let order = 0;
+
+      const syllabusEntries = SYLLABUS && typeof SYLLABUS === "object"
+        ? Object.entries(SYLLABUS)
+        : [];
+
+      // 1. Units & 2. Practicals from live SYLLABUS
+      for (let sIdx = 0; sIdx < syllabusEntries.length; sIdx++) {
+        const [semKey, semObj] = syllabusEntries[sIdx];
+        if (!semObj || typeof semObj !== "object") continue;
+        const semLabel = typeof semObj.label === "string" && semObj.label.trim()
+          ? semObj.label.trim()
+          : semKey;
+        const courses = Array.isArray(semObj.courses) ? semObj.courses : [];
+
+        for (let cIdx = 0; cIdx < courses.length; cIdx++) {
+          const course = courses[cIdx];
+          if (!course || typeof course !== "object") continue;
+          const courseCode = typeof course.code === "string" ? course.code.trim() : "";
+          const courseName = typeof course.name === "string" ? course.name.trim() : "";
+          const courseCategory = typeof course.category === "string" ? course.category.trim() : "";
+          const primaryCode = courseCode.split(" / ")[0].trim();
+          const courseAlias = Object.prototype.hasOwnProperty.call(COURSE_SEARCH_ALIASES, primaryCode)
+            ? COURSE_SEARCH_ALIASES[primaryCode]
+            : "";
+
+          const units = Array.isArray(course.units) ? course.units : [];
+          for (let uIdx = 0; uIdx < units.length; uIdx++) {
+            const unit = units[uIdx];
+            if (!unit || typeof unit !== "object") continue;
+            const unitId = typeof unit.id === "string" ? unit.id.trim() : "";
+            const unitTitle = typeof unit.title === "string" ? unit.title.trim() : "";
+            const topics = typeof unit.topics === "string" ? unit.topics.trim() : "";
+            if (!unitId) continue;
+
+            const unitMeta = {
+              unitId,
+              semKey,
+              semLabel,
+              courseCode,
+              courseName,
+              courseCategory,
+              unitTitle,
+              topics
+            };
+            unitLookup.set(unitId, unitMeta);
+            unitOrderMap.set(unitId, order);
+
+            const unitFields = [
+              { key: "unitTitle", tier: 1, tokens: tokenizeSearchText(unitTitle), text: unitTitle.toLowerCase() },
+              { key: "courseName", tier: 1, tokens: tokenizeSearchText(courseName), text: courseName.toLowerCase() },
+              { key: "courseCode", tier: 1, tokens: tokenizeSearchText(courseCode), text: courseCode.toLowerCase() },
+              { key: "topics", tier: 2, tokens: tokenizeSearchText(topics), text: topics.toLowerCase() },
+              { key: "semLabel", tier: 2, tokens: tokenizeSearchText(`${semLabel} ${courseCategory}`), text: `${semLabel} ${courseCategory}`.toLowerCase() }
+            ];
+            if (courseAlias) {
+              unitFields.push({ key: "courseAlias", tier: 2, tokens: tokenizeSearchText(courseAlias), text: courseAlias.toLowerCase() });
+            }
+
+            items.push({
+              categoryKey: "units",
+              category: "Units",
+              order: order++,
+              sortKey: `${semKey}|${courseCode}|${unitId}`,
+              ...unitMeta,
+              fields: unitFields
+            });
+          }
+
+          const labs = Array.isArray(course.labs) ? course.labs : [];
+          for (let lIdx = 0; lIdx < labs.length; lIdx++) {
+            const rawLab = labs[lIdx];
+            if (typeof rawLab !== "string") continue;
+            const practicalText = rawLab.trim();
+            if (!practicalText) continue;
+
+            const labFields = [
+              { key: "practicalText", tier: 1, tokens: tokenizeSearchText(practicalText), text: practicalText.toLowerCase() },
+              { key: "courseName", tier: 1, tokens: tokenizeSearchText(courseName), text: courseName.toLowerCase() },
+              { key: "courseCode", tier: 1, tokens: tokenizeSearchText(courseCode), text: courseCode.toLowerCase() },
+              { key: "semLabel", tier: 2, tokens: tokenizeSearchText(`${semLabel} ${courseCategory}`), text: `${semLabel} ${courseCategory}`.toLowerCase() }
+            ];
+            if (courseAlias) {
+              labFields.push({ key: "courseAlias", tier: 2, tokens: tokenizeSearchText(courseAlias), text: courseAlias.toLowerCase() });
+            }
+
+            items.push({
+              categoryKey: "practicals",
+              category: "Practicals",
+              order: order++,
+              sortKey: `${semKey}|${courseCode}|${String(lIdx).padStart(4, "0")}`,
+              semKey,
+              semLabel,
+              courseCode,
+              courseName,
+              labIndex: lIdx,
+              practicalText,
+              fields: labFields
+            });
+          }
+        }
+      }
+
+      // 3. Visual Labs from live .sim-tab DOM elements
+      const simTabs = typeof document !== "undefined" && typeof document.querySelectorAll === "function"
+        ? document.querySelectorAll(".sim-tab")
+        : [];
+      for (let i = 0; i < simTabs.length; i++) {
+        const el = simTabs[i];
+        if (!el || typeof el.getAttribute !== "function") continue;
+        const simId = (el.getAttribute("data-sim") || "").trim();
+        if (!simId) continue;
+        const title = (el.textContent || "").trim();
+        const keywords = (el.getAttribute("data-keywords") || "").trim();
+        const semAttr = (el.getAttribute("data-sem") || "").trim();
+        const semKeys = semAttr ? semAttr.split(/\s+/).filter(Boolean) : [];
+        const semLabel = semKeys
+          .map(k => (SYLLABUS && SYLLABUS[k] && typeof SYLLABUS[k].label === "string" ? SYLLABUS[k].label : k))
+          .join(" & ");
+
+        items.push({
+          categoryKey: "labs",
+          category: "Visual Labs",
+          order: order++,
+          sortKey: `${simId}|${title}`,
+          simId,
+          title,
+          keywords,
+          sem: semAttr,
+          semKeys,
+          semLabel,
+          fields: [
+            { key: "title", tier: 1, tokens: tokenizeSearchText(title), text: title.toLowerCase() },
+            { key: "keywords", tier: 2, tokens: tokenizeSearchText(keywords), text: keywords.toLowerCase() },
+            { key: "semLabel", tier: 2, tokens: tokenizeSearchText(`${semAttr} ${semLabel}`), text: `${semAttr} ${semLabel}`.toLowerCase() }
+          ]
+        });
+      }
+
+      // 4. My Notes from live notesState (defensive against malformed/unknown records)
+      if (notesState && typeof notesState === "object" && !Array.isArray(notesState)) {
+        const noteEntries = Object.entries(notesState).sort((a, b) => {
+          const ordA = unitOrderMap.has(a[0]) ? unitOrderMap.get(a[0]) : Number.MAX_SAFE_INTEGER;
+          const ordB = unitOrderMap.has(b[0]) ? unitOrderMap.get(b[0]) : Number.MAX_SAFE_INTEGER;
+          if (ordA !== ordB) return ordA - ordB;
+          return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0;
+        });
+
+        for (let i = 0; i < noteEntries.length; i++) {
+          const [rawId, rawNote] = noteEntries[i];
+          const unitId = typeof rawId === "string" ? rawId.trim() : "";
+          if (!unitId) continue;
+          if (!rawNote || typeof rawNote !== "object" || Array.isArray(rawNote)) continue;
+
+          const safeContent = typeof rawNote.content === "string" ? rawNote.content : "";
+          const safeTags = Array.isArray(rawNote.tags)
+            ? rawNote.tags
+                .filter(t => typeof t === "string")
+                .map(t => t.trim())
+                .filter(Boolean)
+            : [];
+          const normalizedTagsText = safeTags
+            .map(t => t.replace(/^#+/, "").trim())
+            .filter(Boolean)
+            .join(" ");
+
+          // Skip completely empty/malformed entries that carry neither valid content nor valid tags.
+          if (!safeContent.trim() && !normalizedTagsText) continue;
+
+          const unitMeta = unitLookup.get(unitId) || null;
+          const semKey = unitMeta ? unitMeta.semKey : "";
+          const semLabel = unitMeta ? unitMeta.semLabel : "";
+          const courseCode = unitMeta ? unitMeta.courseCode : "";
+          const courseName = unitMeta ? unitMeta.courseName : "";
+          const unitTitle = unitMeta ? unitMeta.unitTitle : "";
+          const topics = unitMeta ? unitMeta.topics : "";
+          const updatedAt = typeof rawNote.updatedAt === "string" ? rawNote.updatedAt : "";
+
+          const fields = [];
+          if (unitTitle) fields.push({ key: "unitTitle", tier: 1, tokens: tokenizeSearchText(unitTitle), text: unitTitle.toLowerCase() });
+          if (courseName) fields.push({ key: "courseName", tier: 1, tokens: tokenizeSearchText(courseName), text: courseName.toLowerCase() });
+          if (courseCode) fields.push({ key: "courseCode", tier: 1, tokens: tokenizeSearchText(courseCode), text: courseCode.toLowerCase() });
+          if (normalizedTagsText) fields.push({ key: "tags", tier: 2, tokens: tokenizeSearchText(normalizedTagsText), text: normalizedTagsText.toLowerCase() });
+          if (topics) fields.push({ key: "topics", tier: 2, tokens: tokenizeSearchText(topics), text: topics.toLowerCase() });
+          if (semLabel) fields.push({ key: "semLabel", tier: 2, tokens: tokenizeSearchText(semLabel), text: semLabel.toLowerCase() });
+          if (safeContent.trim()) fields.push({ key: "content", tier: 3, tokens: tokenizeSearchText(safeContent), text: safeContent.toLowerCase() });
+
+          items.push({
+            categoryKey: "notes",
+            category: "My Notes",
+            order: order++,
+            sortKey: `${courseCode}|${unitId}`,
+            noteId: unitId,
+            unitId,
+            semKey,
+            semLabel,
+            courseCode,
+            courseName,
+            unitTitle,
+            topics,
+            content: safeContent,
+            tags: safeTags,
+            updatedAt,
+            fields
+          });
+        }
+      }
+
+      return items;
+    }
+
+    /**
+     * Score one indexed item against the list of query word tokens.
+     * Field priority: Tier 1 (titles/codes) > Tier 2 (topics/keywords/tags) > Tier 3 (note text).
+     */
+    function scoreSearchItem(item, queryTokens, normalizedQuery) {
+      const TIER_BASE = { 1: 10000, 2: 1000, 3: 100 };
+      const matchedTokens = [];
+      let totalScore = 0;
+      let bestTier = 4;
+      let bestQuality = 0;
+
+      for (let qIdx = 0; qIdx < queryTokens.length; qIdx++) {
+        const qWord = queryTokens[qIdx];
+        let wordBest = null;
+
+        for (let fIdx = 0; fIdx < item.fields.length; fIdx++) {
+          const field = item.fields[fIdx];
+          const match = matchWordAgainstTokens(qWord, field.tokens);
+          if (!match) continue;
+
+          const candidateScore = (TIER_BASE[field.tier] || 100) + match.quality;
+          if (
+            !wordBest ||
+            candidateScore > wordBest.score ||
+            (candidateScore === wordBest.score && field.tier < wordBest.tier)
+          ) {
+            wordBest = {
+              token: qWord,
+              fieldKey: field.key,
+              tier: field.tier,
+              matchType: match.matchType,
+              quality: match.quality,
+              edits: match.edits,
+              score: candidateScore
+            };
+          }
+        }
+
+        if (wordBest) {
+          matchedTokens.push(wordBest);
+          totalScore += wordBest.score;
+          if (wordBest.tier < bestTier) bestTier = wordBest.tier;
+          if (wordBest.quality > bestQuality) bestQuality = wordBest.quality;
+        }
+      }
+
+      if (!matchedTokens.length) return null;
+
+      // Small tie-breaking phrase bonus within the same tier when contiguous multiword phrase matches.
+      if (queryTokens.length > 1 && normalizedQuery) {
+        for (let fIdx = 0; fIdx < item.fields.length; fIdx++) {
+          const field = item.fields[fIdx];
+          if (field.text && field.text.includes(normalizedQuery)) {
+            totalScore += field.tier === 1 ? 20 : field.tier === 2 ? 10 : 5;
+            break;
+          }
+        }
+      }
+
+      return {
+        matchedWordCount: matchedTokens.length,
+        totalQueryWords: queryTokens.length,
+        allMatched: matchedTokens.length === queryTokens.length,
+        score: totalScore,
+        bestTier,
+        bestQuality,
+        matchedTokens
+      };
+    }
+
+    function compareScoredItems(a, b) {
+      if (a.matchedWordCount !== b.matchedWordCount) {
+        return b.matchedWordCount - a.matchedWordCount;
+      }
+      if (a.score !== b.score) {
+        return b.score - a.score;
+      }
+      if (a.bestTier !== b.bestTier) {
+        return a.bestTier - b.bestTier;
+      }
+      if (a.bestQuality !== b.bestQuality) {
+        return b.bestQuality - a.bestQuality;
+      }
+      if (a.item.order !== b.item.order) {
+        return a.item.order - b.item.order;
+      }
+      return a.item.sortKey < b.item.sortKey ? -1 : a.item.sortKey > b.item.sortKey ? 1 : 0;
+    }
+
+    function formatScoredResult(entry) {
+      const { fields, order, sortKey, ...metadata } = entry.item;
+      return {
+        ...metadata,
+        score: entry.score,
+        matchedWordCount: entry.matchedWordCount,
+        totalQueryWords: entry.totalQueryWords,
+        bestTier: entry.bestTier,
+        bestQuality: entry.bestQuality,
+        matchedTokens: entry.matchedTokens
+      };
+    }
+
+    /**
+     * Search across Units, Practicals, Visual Labs, and My Notes using fresh index + fuzzy scorer.
+     */
+    function searchPortal(rawQuery) {
+      const query = typeof rawQuery === "string" ? rawQuery.trim() : "";
+      const queryTokens = tokenizeSearchText(query);
+      const emptyGroups = { units: [], practicals: [], labs: [], notes: [] };
+
+      if (!queryTokens.length) {
+        return {
+          query,
+          tokens: [],
+          isFallback: false,
+          totalCount: 0,
+          groups: emptyGroups,
+          categories: SEARCH_CATEGORY_DEFS.map(def => ({ ...def, items: [] }))
+        };
+      }
+
+      const normalizedQuery = queryTokens.join(" ");
+      const index = buildPortalSearchIndex();
+      const exactAllMatches = [];
+      const partialMatches = [];
+
+      for (let i = 0; i < index.length; i++) {
+        const item = index[i];
+        const scored = scoreSearchItem(item, queryTokens, normalizedQuery);
+        if (!scored) continue;
+        const entry = { item, ...scored };
+        if (scored.allMatched) {
+          exactAllMatches.push(entry);
+        } else {
+          partialMatches.push(entry);
+        }
+      }
+
+      const isFallback = exactAllMatches.length === 0 && partialMatches.length > 0;
+      const chosen = isFallback ? partialMatches : exactAllMatches;
+      chosen.sort(compareScoredItems);
+
+      const groups = { units: [], practicals: [], labs: [], notes: [] };
+      for (let i = 0; i < chosen.length; i++) {
+        const formatted = formatScoredResult(chosen[i]);
+        groups[formatted.categoryKey].push(formatted);
+      }
+
+      return {
+        query,
+        tokens: queryTokens,
+        isFallback,
+        totalCount: chosen.length,
+        groups,
+        categories: SEARCH_CATEGORY_DEFS.map(def => ({
+          key: def.key,
+          label: def.label,
+          items: groups[def.key]
+        }))
+      };
+    }
+
+    window.portalSearch = {
+      buildIndex: buildPortalSearchIndex,
+      search: searchPortal,
+      tokenize: tokenizeSearchText,
+      matchWord: matchWordAgainstTokens,
+      editDistance: getBoundedEditDistance,
+      getMaxEdits: getMaxTypoEdits
+    };
+
+    // ======================= FUZZY SEARCH POPUP UI & KEYBOARD UX =======================
+    const MAX_RESULTS_PER_CATEGORY = 8;
+    const SEARCH_DEBOUNCE_MS = 120;
+
+    function escapeSearchHtml(str) {
+      return String(str == null ? "" : str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    const fuzzyBackdrop = document.getElementById("fuzzySearchBackdrop");
+    const fuzzyModal = document.getElementById("fuzzySearchModal");
+    const fuzzyTriggerBtn = document.getElementById("openFuzzySearchBtn");
+    const fuzzyInput = document.getElementById("fuzzySearchInput");
+    const fuzzyClearBtn = document.getElementById("clearFuzzySearchBtn");
+    const fuzzyCloseBtn = document.getElementById("closeFuzzySearchBtn");
+    const fuzzyMetaBar = document.getElementById("fuzzySearchMetaBar");
+    const fuzzyStatusEl = document.getElementById("fuzzySearchStatus");
+    const fuzzyFallbackBadge = document.getElementById("fuzzySearchFallbackBadge");
+    const fuzzyResultsEl = document.getElementById("fuzzySearchResults");
+
+    let fuzzyDebounceTimer = null;
+    let fuzzyFlatResults = [];
+    let fuzzyActiveIndex = -1;
+    let lastFocusedBeforeFuzzySearch = null;
+    let lastActivatedSearchResult = null;
+
+    function isBlockingOverlayOpen() {
+      const notesOpen = typeof drawer !== "undefined" && drawer && !drawer.classList.contains("translate-x-full");
+      const quizBackdrop = document.getElementById("quizModalBackdrop");
+      const quizOpen = Boolean(quizBackdrop && !quizBackdrop.classList.contains("hidden"));
+      const modalOpen = Boolean(document.querySelector("dialog[open]"));
+      return notesOpen || quizOpen || modalOpen;
+    }
+
+    function isFuzzySearchOpen() {
+      return Boolean(fuzzyBackdrop && !fuzzyBackdrop.classList.contains("hidden"));
+    }
+
+    function updateActiveSearchOption(nextIndex) {
+      const optionEls = fuzzyResultsEl ? fuzzyResultsEl.querySelectorAll('[role="option"]') : [];
+      if (!fuzzyFlatResults.length || !optionEls.length) {
+        fuzzyActiveIndex = -1;
+        if (fuzzyInput) {
+          fuzzyInput.setAttribute("aria-activedescendant", "");
+          fuzzyInput.setAttribute("aria-expanded", "false");
+        }
+        return;
+      }
+
+      const clamped = ((nextIndex % fuzzyFlatResults.length) + fuzzyFlatResults.length) % fuzzyFlatResults.length;
+      fuzzyActiveIndex = clamped;
+
+      for (let i = 0; i < optionEls.length; i++) {
+        const el = optionEls[i];
+        const isSelected = i === clamped;
+        el.setAttribute("aria-selected", isSelected ? "true" : "false");
+        el.classList.toggle("bg-amberSoft/80", isSelected);
+        el.classList.toggle("border-amberMid", isSelected);
+        el.classList.toggle("bg-white", !isSelected);
+        el.classList.toggle("border-warmBorder", !isSelected);
+        if (isSelected) {
+          if (fuzzyInput) {
+            fuzzyInput.setAttribute("aria-activedescendant", el.id || "");
+            fuzzyInput.setAttribute("aria-expanded", "true");
+          }
+          if (typeof el.scrollIntoView === "function") {
+            el.scrollIntoView({ block: "nearest" });
+          }
+        }
+      }
+    }
+
+    function buildResultItemMarkup(item, flatIdx) {
+      const semText = item.semLabel || "";
+      const courseMeta = [item.courseCode, item.courseName].filter(Boolean).join(" · ");
+      let titleText = "";
+      let detailText = "";
+      let subMetaText = "";
+      let tagsHtml = "";
+
+      if (item.categoryKey === "units") {
+        titleText = item.unitTitle || item.unitId || "";
+        detailText = item.topics || "";
+        subMetaText = [semText, courseMeta].filter(Boolean).join(" · ");
+      } else if (item.categoryKey === "practicals") {
+        titleText = item.practicalText || "";
+        detailText = `Lab #${Number(item.labIndex) + 1}`;
+        subMetaText = [semText, courseMeta].filter(Boolean).join(" · ");
+      } else if (item.categoryKey === "labs") {
+        titleText = item.title || item.simId || "";
+        detailText = item.keywords || "";
+        subMetaText = semText || "Visual Lab";
+      } else if (item.categoryKey === "notes") {
+        titleText = item.unitTitle || (item.unitId ? `Note (${item.unitId})` : "Personal Note");
+        detailText = item.content || "";
+        subMetaText = [semText, courseMeta].filter(Boolean).join(" · ") || "Saved Note";
+        if (Array.isArray(item.tags) && item.tags.length) {
+          const shownTags = item.tags.slice(0, 4).map(t => {
+            const cleanTag = String(t).replace(/^#+/, "");
+            return `<span class="px-1.5 py-0.5 rounded bg-cream border border-warmBorder text-[10px] font-mono text-stoneMuted">#${escapeSearchHtml(cleanTag)}</span>`;
+          }).join("");
+          tagsHtml = `<div class="mt-1.5 flex flex-wrap gap-1">${shownTags}</div>`;
+        }
+      }
+
+      const escapedTitle = escapeSearchHtml(titleText);
+      const escapedDetail = escapeSearchHtml(detailText);
+      const escapedSubMeta = escapeSearchHtml(subMetaText);
+
+      return `
+        <button
+          type="button"
+          role="option"
+          id="fuzzySearchOption-${flatIdx}"
+          data-result-index="${flatIdx}"
+          aria-selected="false"
+          tabindex="-1"
+          class="w-full text-left px-3.5 py-2.5 rounded-xl border border-warmBorder bg-white hover:border-amberMid hover:bg-amberSoft/40 transition flex flex-col gap-0.5 focus:outline-none"
+        >
+          <div class="flex items-start justify-between gap-2 min-w-0">
+            <span class="text-xs sm:text-sm font-medium text-charcoal leading-snug">${escapedTitle}</span>
+          </div>
+          ${escapedSubMeta ? `<span class="text-[11px] font-mono text-amberDeep truncate">${escapedSubMeta}</span>` : ""}
+          ${escapedDetail ? `<span class="text-xs text-stoneMuted line-clamp-1">${escapedDetail}</span>` : ""}
+          ${tagsHtml}
+        </button>
+      `;
+    }
+
+    function renderFuzzySearchResults(rawQuery) {
+      if (!fuzzyResultsEl || !fuzzyMetaBar || !fuzzyStatusEl || !fuzzyFallbackBadge) return;
+      const trimmed = typeof rawQuery === "string" ? rawQuery.trim() : "";
+      if (fuzzyClearBtn) fuzzyClearBtn.classList.toggle("hidden", trimmed.length === 0);
+
+      if (!trimmed) {
+        fuzzyFlatResults = [];
+        fuzzyActiveIndex = -1;
+        fuzzyMetaBar.classList.add("hidden");
+        fuzzyFallbackBadge.classList.add("hidden");
+        fuzzyStatusEl.textContent = "";
+        if (fuzzyInput) {
+          fuzzyInput.setAttribute("aria-activedescendant", "");
+          fuzzyInput.setAttribute("aria-expanded", "false");
+        }
+        fuzzyResultsEl.innerHTML = `
+          <div class="py-8 px-4 text-center space-y-3">
+            <p class="font-serif text-base font-medium text-charcoal">Search across the entire portal</p>
+            <p class="text-xs text-stoneMuted max-w-md mx-auto">
+              Type keywords, course codes, or even minor typos to search <strong class="text-charcoal">Units</strong>, <strong class="text-charcoal">Practicals</strong>, <strong class="text-charcoal">Visual Labs</strong>, and <strong class="text-charcoal">My Notes</strong>.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-1.5 pt-1 text-[11px] font-mono text-amberDeep">
+              <span class="px-2 py-1 rounded-lg bg-amberSoft/70 border border-amberLight">C programming</span>
+              <span class="px-2 py-1 rounded-lg bg-amberSoft/70 border border-amberLight">srot</span>
+              <span class="px-2 py-1 rounded-lg bg-amberSoft/70 border border-amberLight">spectroscopy</span>
+              <span class="px-2 py-1 rounded-lg bg-amberSoft/70 border border-amberLight">BCB2T07</span>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const res = window.portalSearch.search(trimmed);
+      fuzzyFlatResults = [];
+      fuzzyMetaBar.classList.remove("hidden");
+      fuzzyFallbackBadge.classList.toggle("hidden", !res.isFallback);
+
+      if (!res.totalCount) {
+        fuzzyActiveIndex = -1;
+        fuzzyStatusEl.textContent = "0 results";
+        if (fuzzyInput) {
+          fuzzyInput.setAttribute("aria-activedescendant", "");
+          fuzzyInput.setAttribute("aria-expanded", "false");
+        }
+        fuzzyResultsEl.innerHTML = `
+          <div class="py-10 px-4 text-center space-y-2">
+            <p class="font-serif text-base font-medium text-charcoal">No results found for "${escapeSearchHtml(trimmed)}"</p>
+            <p class="text-xs text-stoneMuted">Try different keywords, fewer words, or a course code like BCB1T03.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const countWord = res.totalCount === 1 ? "result" : "results";
+      fuzzyStatusEl.textContent = res.isFallback
+        ? `${res.totalCount} partial ${countWord}`
+        : `${res.totalCount} ${countWord}`;
+
+      const sectionsHtml = [];
+      for (let cIdx = 0; cIdx < res.categories.length; cIdx++) {
+        const cat = res.categories[cIdx];
+        if (!cat.items || !cat.items.length) continue;
+
+        const visibleItems = cat.items.slice(0, MAX_RESULTS_PER_CATEGORY);
+        const groupHeadingId = `fuzzyGroupHeading-${cat.key}`;
+        const countLabel = cat.items.length > MAX_RESULTS_PER_CATEGORY
+          ? `Showing ${visibleItems.length} of ${cat.items.length}`
+          : `${cat.items.length}`;
+
+        const optionsHtml = visibleItems.map(item => {
+          const flatIdx = fuzzyFlatResults.length;
+          fuzzyFlatResults.push(item);
+          return buildResultItemMarkup(item, flatIdx);
+        }).join("");
+
+        sectionsHtml.push(`
+          <div role="group" aria-labelledby="${groupHeadingId}" class="space-y-2">
+            <div id="${groupHeadingId}" role="presentation" class="flex items-center justify-between px-1">
+              <span class="text-[11px] font-mono font-semibold uppercase tracking-wider text-amberDeep">${escapeSearchHtml(cat.label)}</span>
+              <span class="text-[11px] font-mono text-stoneMuted">${escapeSearchHtml(countLabel)}</span>
+            </div>
+            <div class="space-y-1.5">
+              ${optionsHtml}
+            </div>
+          </div>
+        `);
+      }
+
+      fuzzyResultsEl.innerHTML = sectionsHtml.join("");
+      updateActiveSearchOption(0);
+    }
+
+    const SEARCH_HIGHLIGHT_DURATION_MS = 2400;
+    const activeSearchHighlights = new Set();
+    let searchHighlightTimer = null;
+
+    function clearSearchHighlights() {
+      if (searchHighlightTimer) {
+        clearTimeout(searchHighlightTimer);
+        searchHighlightTimer = null;
+      }
+      activeSearchHighlights.forEach(el => {
+        if (!el || !el.classList) return;
+        el.classList.remove("search-jump-highlight");
+        el.removeAttribute("data-search-highlighted");
+      });
+      activeSearchHighlights.clear();
+    }
+
+    function applyTemporarySearchHighlight(targets, announcementText) {
+      clearSearchHighlights();
+      const list = (Array.isArray(targets) ? targets : [targets]).filter(el => el && el.classList);
+      if (!list.length) return;
+      list.forEach(el => {
+        el.classList.add("search-jump-highlight");
+        el.setAttribute("data-search-highlighted", "true");
+        activeSearchHighlights.add(el);
+      });
+      const liveEl = document.getElementById("searchJumpAnnounce");
+      if (liveEl && announcementText) {
+        liveEl.textContent = announcementText;
+      }
+      searchHighlightTimer = setTimeout(clearSearchHighlights, SEARCH_HIGHLIGHT_DURATION_MS);
+    }
+
+    function findElementByDataAttr(root, selector, attrName, attrValue) {
+      if (!root || typeof root.querySelectorAll !== "function") return null;
+      const expected = String(attrValue == null ? "" : attrValue);
+      const nodes = root.querySelectorAll(selector);
+      for (let i = 0; i < nodes.length; i++) {
+        if (nodes[i].getAttribute(attrName) === expected) return nodes[i];
+      }
+      return null;
+    }
+
+    function switchPortalView(viewName) {
+      const navBtn = document.querySelector(`.nav-btn[data-view="${viewName}"]`);
+      if (navBtn) navBtn.click();
+    }
+
+    function ensureSyllabusItemVisible(semKey, courseCategory, findTargetFn) {
+      switchPortalView("syllabus");
+
+      if ((semKey === "sem1" || semKey === "sem2") && currentSem !== semKey && currentSem !== "compare") {
+        const semBtn = document.querySelector(`.sem-tab[data-sem="${semKey}"]`);
+        if (semBtn) semBtn.click();
+      }
+
+      let target = findTargetFn();
+      if (target) return target;
+
+      if (currentCat !== "ALL" && (!courseCategory || currentCat !== courseCategory)) {
+        const allCatBtn = document.querySelector('.cat-chip[data-cat="ALL"]');
+        if (allCatBtn) allCatBtn.click();
+        target = findTargetFn();
+        if (target) return target;
+      }
+
+      if (typeof starredOnly !== "undefined" && starredOnly && starredOnly.getAttribute("aria-pressed") === "true") {
+        starredOnly.setAttribute("aria-pressed", "false");
+        renderSyllabus();
+        target = findTargetFn();
+        if (target) return target;
+      }
+
+      if (typeof searchQuery === "string" && searchQuery) {
+        searchQuery = "";
+        const gs = document.getElementById("globalSearch");
+        if (gs) gs.value = "";
+        const clearGs = document.getElementById("clearGlobalSearch");
+        if (clearGs) clearGs.classList.add("hidden");
+        renderSyllabus();
+        target = findTargetFn();
+      }
+
+      return target;
+    }
+
+    function navigateToUnitResult(item) {
+      if (!item || !item.unitId) return;
+      const syllabusContainer = document.getElementById("syllabusContainer");
+      const findUnit = () => findElementByDataAttr(syllabusContainer, ".accordion-item[data-unit-id]", "data-unit-id", item.unitId);
+      const unitEl = ensureSyllabusItemVisible(item.semKey, item.courseCategory, findUnit);
+      if (!unitEl) {
+        if (typeof showToast === "function") showToast("Could not locate that unit in the syllabus.");
+        return;
+      }
+      unitEl.classList.add("open");
+      const header = unitEl.querySelector(".accordion-header");
+      if (header) header.setAttribute("aria-expanded", "true");
+      if (typeof unitEl.scrollIntoView === "function") {
+        unitEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      applyTemporarySearchHighlight(unitEl, `Navigated to unit ${item.unitTitle || item.unitId}`);
+      if (header && typeof header.focus === "function") {
+        header.focus({ preventScroll: true });
+      }
+    }
+
+    function navigateToPracticalResult(item) {
+      if (!item || !item.courseCode || item.labIndex == null) return;
+      const syllabusContainer = document.getElementById("syllabusContainer");
+      const findLab = () => {
+        const nodes = syllabusContainer ? syllabusContainer.querySelectorAll("li[data-practical-course][data-practical-index]") : [];
+        for (let i = 0; i < nodes.length; i++) {
+          if (
+            nodes[i].getAttribute("data-practical-course") === String(item.courseCode) &&
+            nodes[i].getAttribute("data-practical-index") === String(item.labIndex)
+          ) {
+            return nodes[i];
+          }
+        }
+        return null;
+      };
+      const labEl = ensureSyllabusItemVisible(item.semKey, null, findLab);
+      if (!labEl) {
+        if (typeof showToast === "function") showToast("Could not locate that practical in the syllabus.");
+        return;
+      }
+      if (typeof labEl.scrollIntoView === "function") {
+        labEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      applyTemporarySearchHighlight(labEl, `Navigated to practical ${item.practicalText || ""}`);
+    }
+
+    function navigateToVisualLabResult(item) {
+      if (!item || !item.simId || !document.getElementById(`sim-${item.simId}`)) {
+        if (typeof showToast === "function") showToast("Visual Lab is unavailable.");
+        return;
+      }
+      if (typeof window.openSimulation === "function") {
+        window.openSimulation(item.simId);
+      }
+      const panelEl = document.getElementById(`sim-${item.simId}`);
+      const tabEl = findElementByDataAttr(document, ".sim-tab[data-sim]", "data-sim", item.simId);
+      if (panelEl && typeof panelEl.scrollIntoView === "function") {
+        panelEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      applyTemporarySearchHighlight([panelEl, tabEl], `Navigated to Visual Lab ${item.title || item.simId}`);
+      if (tabEl && typeof tabEl.focus === "function") {
+        tabEl.focus({ preventScroll: true });
+      }
+    }
+
+    function navigateToNoteResult(item) {
+      if (!item || !item.unitId) return;
+      const hasNote = notesState && typeof notesState === "object" && Object.prototype.hasOwnProperty.call(notesState, item.unitId);
+      if (!hasNote) {
+        if (typeof showToast === "function") showToast("Saved note is no longer available.");
+        return;
+      }
+      switchPortalView("notes");
+      const notesContainer = document.getElementById("allNotesContainer");
+      let noteCard = findElementByDataAttr(notesContainer, "[data-note-unit-id]", "data-note-unit-id", item.unitId);
+      if (!noteCard && typeof window.resetNotesFilters === "function") {
+        window.resetNotesFilters();
+        noteCard = findElementByDataAttr(notesContainer, "[data-note-unit-id]", "data-note-unit-id", item.unitId);
+      }
+      if (noteCard && typeof noteCard.scrollIntoView === "function") {
+        noteCard.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      if (typeof window.openNotesDrawer === "function") {
+        window.openNotesDrawer(
+          item.unitId,
+          item.courseCode || "UNIT",
+          item.unitTitle || item.unitId,
+          item.topics || ""
+        );
+      }
+      const noteTextarea = document.getElementById("noteTextarea");
+      applyTemporarySearchHighlight([noteCard, noteTextarea], `Opened note for ${item.unitTitle || item.unitId}`);
+    }
+
+    function activateFuzzySearchResult(item) {
+      if (!item) return;
+      lastActivatedSearchResult = item;
+      closeFuzzySearchModal({ restoreFocus: false });
+
+      if (item.categoryKey === "units") {
+        navigateToUnitResult(item);
+      } else if (item.categoryKey === "practicals") {
+        navigateToPracticalResult(item);
+      } else if (item.categoryKey === "labs") {
+        navigateToVisualLabResult(item);
+      } else if (item.categoryKey === "notes") {
+        navigateToNoteResult(item);
+      }
+    }
+
+    function openFuzzySearchModal() {
+      if (!fuzzyBackdrop || !fuzzyInput) return;
+      if (isBlockingOverlayOpen()) return;
+      if (!isFuzzySearchOpen()) {
+        const active = document.activeElement;
+        lastFocusedBeforeFuzzySearch = active && active !== document.body ? active : fuzzyTriggerBtn;
+      }
+      fuzzyBackdrop.classList.remove("hidden");
+      if (fuzzyTriggerBtn) fuzzyTriggerBtn.setAttribute("aria-expanded", "true");
+      renderFuzzySearchResults(fuzzyInput.value);
+      fuzzyInput.focus();
+      fuzzyInput.select();
+    }
+
+    function closeFuzzySearchModal(options = {}) {
+      if (!fuzzyBackdrop) return;
+      if (fuzzyDebounceTimer) {
+        clearTimeout(fuzzyDebounceTimer);
+        fuzzyDebounceTimer = null;
+      }
+      fuzzyBackdrop.classList.add("hidden");
+      if (fuzzyTriggerBtn) fuzzyTriggerBtn.setAttribute("aria-expanded", "false");
+      if (fuzzyInput) {
+        fuzzyInput.setAttribute("aria-activedescendant", "");
+        fuzzyInput.setAttribute("aria-expanded", "false");
+      }
+      const returnTarget = lastFocusedBeforeFuzzySearch && document.contains(lastFocusedBeforeFuzzySearch)
+        ? lastFocusedBeforeFuzzySearch
+        : fuzzyTriggerBtn;
+      lastFocusedBeforeFuzzySearch = null;
+      if (options.restoreFocus !== false && returnTarget && typeof returnTarget.focus === "function") {
+        returnTarget.focus();
+      }
+    }
+
+    if (fuzzyTriggerBtn) {
+      fuzzyTriggerBtn.addEventListener("click", openFuzzySearchModal);
+    }
+    if (fuzzyCloseBtn) {
+      fuzzyCloseBtn.addEventListener("click", closeFuzzySearchModal);
+    }
+    if (fuzzyBackdrop) {
+      fuzzyBackdrop.addEventListener("click", (e) => {
+        if (e.target === fuzzyBackdrop) closeFuzzySearchModal();
+      });
+    }
+    if (fuzzyClearBtn && fuzzyInput) {
+      fuzzyClearBtn.addEventListener("click", () => {
+        if (fuzzyDebounceTimer) {
+          clearTimeout(fuzzyDebounceTimer);
+          fuzzyDebounceTimer = null;
+        }
+        fuzzyInput.value = "";
+        renderFuzzySearchResults("");
+        fuzzyInput.focus();
+      });
+    }
+    if (fuzzyInput) {
+      fuzzyInput.addEventListener("input", () => {
+        const val = fuzzyInput.value;
+        if (fuzzyClearBtn) fuzzyClearBtn.classList.toggle("hidden", val.trim().length === 0);
+        if (fuzzyDebounceTimer) clearTimeout(fuzzyDebounceTimer);
+        fuzzyDebounceTimer = setTimeout(() => {
+          fuzzyDebounceTimer = null;
+          renderFuzzySearchResults(fuzzyInput.value);
+        }, SEARCH_DEBOUNCE_MS);
+      });
+    }
+    if (fuzzyResultsEl) {
+      fuzzyResultsEl.addEventListener("click", (e) => {
+        const option = e.target.closest('[role="option"]');
+        if (!option) return;
+        const idx = Number(option.getAttribute("data-result-index"));
+        if (!Number.isInteger(idx) || idx < 0 || idx >= fuzzyFlatResults.length) return;
+        updateActiveSearchOption(idx);
+        activateFuzzySearchResult(fuzzyFlatResults[idx]);
+      });
+    }
+    if (fuzzyModal) {
+      fuzzyModal.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowDown") {
+          e.preventDefault();
+          if (fuzzyFlatResults.length) {
+            updateActiveSearchOption(fuzzyActiveIndex < 0 ? 0 : fuzzyActiveIndex + 1);
+          }
+        } else if (e.key === "ArrowUp") {
+          e.preventDefault();
+          if (fuzzyFlatResults.length) {
+            updateActiveSearchOption(fuzzyActiveIndex < 0 ? fuzzyFlatResults.length - 1 : fuzzyActiveIndex - 1);
+          }
+        } else if (e.key === "Enter") {
+          if (fuzzyFlatResults.length && fuzzyActiveIndex >= 0 && fuzzyActiveIndex < fuzzyFlatResults.length) {
+            e.preventDefault();
+            activateFuzzySearchResult(fuzzyFlatResults[fuzzyActiveIndex]);
+          }
+        } else if (e.key === "Tab") {
+          const focusables = [fuzzyInput, fuzzyClearBtn, fuzzyCloseBtn]
+            .filter(el => el && !el.classList.contains("hidden") && !el.disabled);
+          if (!focusables.length) return;
+          const first = focusables[0];
+          const last = focusables[focusables.length - 1];
+          if (e.shiftKey && document.activeElement === first) {
+            e.preventDefault();
+            last.focus();
+          } else if (!e.shiftKey && document.activeElement === last) {
+            e.preventDefault();
+            first.focus();
+          }
+        }
+      });
+    }
+
+    window.portalSearchUI = {
+      open: openFuzzySearchModal,
+      close: closeFuzzySearchModal,
+      isOpen: isFuzzySearchOpen,
+      render: renderFuzzySearchResults,
+      getLastActivated: () => lastActivatedSearchResult
+    };
 
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
