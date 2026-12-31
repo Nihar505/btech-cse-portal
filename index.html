@@ -196,6 +196,12 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
+      body.printing-syllabus { background: #fff !important; }
+      body.printing-syllabus main { background: #fff !important; box-shadow: none !important; }
+      body.printing-syllabus #view-syllabus { display: block !important; visibility: visible !important; width: 100% !important; max-width: 100% !important; margin: 0 !important; padding: 0 !important; }
+      body.printing-syllabus #printNotesBooklet { display: none !important; }
+      body.printing-syllabus .accordion-content { grid-template-rows: 1fr !important; opacity: 1 !important; visibility: visible !important; }
+      body.printing-syllabus .accordion-item { break-inside: avoid !important; page-break-inside: avoid !important; }
 
       /* Hide floating UI and overlays */
       #fabAiTutor, #aiTutorPanel, #toast,
@@ -385,6 +391,9 @@
       #view-notes {
         display: none !important;
       }
+      body:not(.printing-syllabus) #view-syllabus {
+        display: none !important;
+      }
       #printNotesBooklet {
         display: block !important;
       }
@@ -524,7 +533,8 @@
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
             <kbd id="globalSearchHint" aria-hidden="true" class="hidden sm:block no-print absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded-md border border-warmBorder bg-cream text-[10px] font-mono text-stoneMuted">/</kbd>
-            <input id="globalSearch" type="text" aria-label="Search subjects, units, and topics" placeholder="Search subjects, units, topics..." aria-keyshortcuts="/ Control+K Meta+K" class="w-full pl-10 pr-4 sm:pr-16 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+                <button id="clearGlobalSearch" type="button" aria-label="Clear search" title="Clear search" class="hidden no-print absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream transition">x</button>
+                <input id="globalSearch" type="text" aria-label="Search subjects, units, and topics" placeholder="Search subjects, units, topics..." aria-keyshortcuts="/ Control+K Meta+K" class="w-full pl-10 pr-4 sm:pr-16 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
           </div>
         </div>
       </div>
@@ -616,7 +626,7 @@
           <button type="button" id="starredOnly" aria-pressed="false" class="px-3 py-1 rounded-full text-xs font-medium border border-amberLight text-amberDeep hover:border-amberMid aria-pressed:bg-amberDeep aria-pressed:text-white">
             <span aria-hidden="true">★</span> Starred Only
           </button>
-          <button type="button" onclick="window.print()" class="px-3 py-1 rounded-full text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition-all no-print">🖨 Print Syllabus</button>
+          <button type="button" id="printSyllabusBtn" class="px-3 py-1 rounded-full text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition-all no-print">🖨 Print Syllabus</button>
           <span class="no-print inline-flex items-center gap-1.5 sm:ml-2" role="group" aria-label="Expand or collapse all units">
             <button type="button" id="expandAllUnits" class="no-print px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid hover:text-amberDeep focus-visible:ring-2 focus-visible:ring-amberMid">Expand All</button>
             <button type="button" id="collapseAllUnits" class="no-print px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid hover:text-amberDeep focus-visible:ring-2 focus-visible:ring-amberMid">Collapse All</button>
@@ -4423,14 +4433,45 @@
     document.getElementById("expandAllUnits").addEventListener("click", () => setAllUnitsOpen(true));
     document.getElementById("collapseAllUnits").addEventListener("click", () => setAllUnitsOpen(false));
 
-    document.getElementById("globalSearch").addEventListener("input", (e) => {
+    const globalSearch = document.getElementById("globalSearch");
+    const clearGlobalSearch = document.getElementById("clearGlobalSearch");
+    const globalSearchHint = document.getElementById("globalSearchHint");
+
+    globalSearch.addEventListener("input", (e) => {
       searchQuery = e.target.value.trim();
+      const hasText = globalSearch.value.trim().length > 0;
+      clearGlobalSearch.classList.toggle("hidden", !hasText);
+      if (globalSearchHint) {
+        globalSearchHint.classList.toggle("sm:hidden", hasText);
+      }
 
       try {
         renderSyllabus();
       } catch (error) {
         console.error("Search rendering error:", error);
       }
+    });
+
+    clearGlobalSearch.addEventListener("click", () => {
+      searchQuery = "";
+      globalSearch.value = "";
+      clearGlobalSearch.classList.add("hidden");
+      if (globalSearchHint) {
+        globalSearchHint.classList.remove("sm:hidden");
+      }
+      renderSyllabus();
+      globalSearch.focus();
+    });
+
+    const printSyllabusBtn = document.getElementById("printSyllabusBtn");
+    if (printSyllabusBtn) {
+      printSyllabusBtn.addEventListener("click", () => {
+        document.body.classList.add("printing-syllabus");
+        window.print();
+      });
+    }
+    window.addEventListener("afterprint", () => {
+      document.body.classList.remove("printing-syllabus");
     });
 
 
