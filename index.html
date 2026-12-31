@@ -3073,6 +3073,21 @@
       });
     });
 
+    function formatRelativeTime(iso) {
+      const t = Date.parse(iso);
+      if (!iso || isNaN(t)) return "";
+      const diff = Math.max(0, Date.now() - t);
+      const min = Math.floor(diff / 60000);
+      if (min < 1) return "just now";
+      if (min < 60) return `${min} min ago`;
+      const hr = Math.floor(min / 60);
+      if (hr < 24) return `${hr} hour${hr === 1 ? "" : "s"} ago`;
+      const day = Math.floor(hr / 24);
+      if (day < 7) return `${day} day${day === 1 ? "" : "s"} ago`;
+      if (day < 30) { const w = Math.floor(day / 7); return `${w} week${w === 1 ? "" : "s"} ago`; }
+      return new Date(t).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" });
+    }
+
     function renderAllNotes() {
       const container = document.getElementById("allNotesContainer");
       const unitMap = Object.fromEntries(getAllUnits().map(u => [u.id, u]));
@@ -3125,6 +3140,7 @@
               </div>
               <h4 class="font-serif font-semibold text-base mb-2">${u.title}</h4>
               <div class="text-xs text-stoneMuted leading-relaxed line-clamp-4 md-content min-w-0">${renderMarkdown(n.content)}</div>
+              ${n.updatedAt && formatRelativeTime(n.updatedAt) ? `<p class="text-[11px] text-stoneMuted mt-2" title="${new Date(n.updatedAt).toLocaleString()}">Updated ${formatRelativeTime(n.updatedAt)}</p>` : ""}
             </div>
             <div class="pt-3 border-t border-warmBorder flex items-center justify-between gap-2">
               <div class="flex flex-wrap gap-1">${(n.tags || []).map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-cream border border-warmBorder">#${t}</span>`).join("")}</div>
