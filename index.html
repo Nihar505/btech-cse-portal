@@ -311,6 +311,10 @@
       #printNotesBooklet {
         display: block !important;
       }
+      /* Printing from the PYQ view prints the paper list, not an older notes booklet */
+      main:has(#view-pyq:not(.hidden)) ~ #printNotesBooklet {
+        display: none !important;
+      }
       .print-unit-card {
         break-inside: avoid;
         page-break-inside: avoid;
@@ -347,6 +351,7 @@
       <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
         <button data-view="syllabus" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-amberSoft text-amberDeep">Syllabus</button>
         <button data-view="animations" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
+        <button data-view="pyq" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">PYQ</button>
         <button data-view="graph" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
         <button data-view="notes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Notes Workspace</button>
       </nav>
@@ -359,6 +364,7 @@
     <div role="navigation" aria-label="Mobile navigation" class="md:hidden border-t border-warmBorder px-4 py-2 flex items-center gap-1 bg-cream/95">
       <button data-view="syllabus" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep">Syllabus</button>
       <button data-view="animations" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Visual Lab</button>
+      <button data-view="pyq" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">PYQ</button>
       <button data-view="graph" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Map</button>
       <button data-view="notes" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Notes</button>
     </div>
@@ -932,6 +938,54 @@
       </div>
     </section>
 
+    <!-- ======================= VIEW: PREVIOUS YEAR QUESTION PAPERS ======================= -->
+    <section id="view-pyq" class="hidden animate-fade-slide">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberSoft border border-amberLight text-amberDeep text-xs font-medium mb-3">
+            CIE &amp; SEE Exam Archive
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal">
+            Previous Year <span class="italic font-normal text-amberDeep">Question Papers</span>
+          </h2>
+          <p class="mt-2 text-sm text-stoneMuted max-w-2xl">Keep your question papers in one place, sorted by semester, subject and exam. Papers you upload are saved only in this browser.</p>
+        </div>
+        <button id="pyqOpenUploadBtn" type="button" class="no-print self-start sm:self-auto shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">+ Upload Paper</button>
+      </div>
+
+      <!-- Search & Filters (PYQ) -->
+      <div class="no-print flex flex-col lg:flex-row lg:items-center gap-3 mb-3">
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-stoneMuted absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="pyqSearch" type="search" aria-label="Search question papers" placeholder="Search by subject, code, year, notes or tag..." class="w-full pl-10 pr-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+        </div>
+        <div role="group" aria-label="Filter by semester" class="inline-flex items-center p-1 rounded-xl bg-white border border-warmBorder shadow-sm self-start">
+          <button type="button" data-pyq-sem="all" aria-pressed="true" class="pyq-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-amberSoft text-amberDeep">All</button>
+          <button type="button" data-pyq-sem="sem1" aria-pressed="false" class="pyq-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stoneMuted hover:text-charcoal">Semester I</button>
+          <button type="button" data-pyq-sem="sem2" aria-pressed="false" class="pyq-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stoneMuted hover:text-charcoal">Semester II</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 lg:flex">
+          <select id="pyqSubjectFilter" aria-label="Filter by subject" class="w-full min-w-0 lg:w-56 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amberMid/40 shadow-sm"></select>
+          <select id="pyqExamFilter" aria-label="Filter by exam type" class="w-full min-w-0 lg:w-40 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amberMid/40 shadow-sm"></select>
+        </div>
+      </div>
+      <p id="pyqCount" role="status" class="text-xs text-stoneMuted mb-4 min-h-[1rem]"></p>
+
+      <div id="pyqList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <details class="no-print mt-6 bg-white rounded-2xl border border-warmBorder shadow-sm p-4 sm:p-5 text-xs text-stoneMuted">
+        <summary class="cursor-pointer text-sm font-medium text-charcoal">Share a paper with everyone (optional)</summary>
+        <ol class="mt-3 space-y-1.5 list-decimal pl-5 leading-relaxed">
+          <li>Check that the paper is readable, and that no name or roll number is visible on it.</li>
+          <li>Press <strong>Download</strong> on its card, then <strong>Copy JSON</strong>. The JSON holds the paper&apos;s details, with your notes and tags, but not the file.</li>
+          <li>Open a pull request on <a href="https://github.com/rohan-kakde/btech-cse-portal" target="_blank" rel="noopener noreferrer" class="text-amberDeep underline underline-offset-2">the GitHub repository</a>, attach the file and paste the JSON into the description.</li>
+        </ol>
+      </details>
+    </section>
+
     <!-- ======================= VIEW 3: NOTES WORKSPACE ======================= -->
     <section id="view-notes" class="hidden animate-fade-slide">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
@@ -1077,6 +1131,7 @@
             <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li>
           </ul>
           <p class="text-[11px]">You can export or import a JSON backup anytime in <strong>Notes Workspace</strong>, or clear this data from your browser settings.</p>
+          <p class="text-xs">Question papers you upload in <strong>PYQ</strong> are kept in this browser&apos;s <code class="font-mono text-[11px] text-charcoal">IndexedDB</code> (<code class="font-mono text-[11px] text-charcoal">btech_cse_pyq_v1</code>). They are never uploaded anywhere and are not part of the JSON backup.</p>
         </div>
 
         <div class="p-4 rounded-xl bg-cream border border-warmBorder space-y-1.5">
@@ -1101,6 +1156,82 @@
             Close
           </button>
         </form>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- ======================= PYQ UPLOAD & PREVIEW MODALS ======================= -->
+  <dialog id="pyqUploadModal" aria-labelledby="pyqUploadTitle" class="w-[92vw] max-w-lg max-h-[90vh] m-auto rounded-2xl border border-warmBorder bg-white p-0 overflow-hidden text-charcoal shadow-2xl no-print">
+    <form id="pyqForm" novalidate class="flex flex-col max-h-[90vh]">
+      <div class="p-5 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h2 id="pyqUploadTitle" class="font-serif text-xl font-semibold">Upload a Question Paper</h2>
+          <p class="text-xs text-stoneMuted mt-0.5">Saved only in this browser.</p>
+        </div>
+        <button type="button" data-pyq-close aria-label="Close upload form" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label for="pyqFile" class="text-xs font-medium text-charcoal block mb-1">Question paper</label>
+          <input id="pyqFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" aria-describedby="pyqFileHelp pyqFileError" class="w-full text-xs text-stoneMuted rounded-xl border border-warmBorder bg-cream p-2 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amberSoft file:text-amberDeep file:text-xs file:font-medium file:cursor-pointer" />
+          <p id="pyqFileHelp" class="mt-1 text-[11px] text-stoneMuted">PDF, PNG, JPG or WebP, up to 10 MB.</p>
+          <p id="pyqFileError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqSemester" class="text-xs font-medium text-charcoal block mb-1">Semester</label>
+          <select id="pyqSemester" aria-describedby="pyqSemesterError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></select>
+          <p id="pyqSemesterError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqSubject" class="text-xs font-medium text-charcoal block mb-1">Subject</label>
+          <select id="pyqSubject" aria-describedby="pyqSubjectError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></select>
+          <p id="pyqSubjectError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqYear" class="text-xs font-medium text-charcoal block mb-1">Exam year</label>
+          <input id="pyqYear" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 2025" aria-describedby="pyqYearError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
+          <p id="pyqYearError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqExamType" class="text-xs font-medium text-charcoal block mb-1">Exam type</label>
+          <select id="pyqExamType" aria-describedby="pyqExamTypeError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></select>
+          <p id="pyqExamTypeError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="pyqTags" class="text-xs font-medium text-charcoal block mb-1">Tags <span class="text-stoneMuted font-normal">(optional, separate with commas)</span></label>
+          <input id="pyqTags" type="text" maxlength="120" autocomplete="off" placeholder="important, unit 3" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="pyqNotes" class="text-xs font-medium text-charcoal block mb-1">Notes <span class="text-stoneMuted font-normal">(optional)</span></label>
+          <textarea id="pyqNotes" rows="2" maxlength="300" placeholder="Anything worth remembering about this paper" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-warmBorder bg-cream/60 shrink-0">
+        <p id="pyqFormError" role="alert" class="hidden mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-pyq-close class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition">Cancel</button>
+          <button id="pyqSaveBtn" type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Save Paper</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pyqPreviewModal" aria-labelledby="pyqPreviewTitle" class="w-[96vw] max-w-4xl max-h-[92vh] m-auto rounded-2xl border border-warmBorder bg-white p-0 overflow-hidden text-charcoal shadow-2xl no-print">
+    <div class="flex flex-col h-[92vh]">
+      <div class="p-4 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3 shrink-0">
+        <h2 id="pyqPreviewTitle" class="font-serif text-lg font-semibold min-w-0 break-words"></h2>
+        <button type="button" data-pyq-close aria-label="Close preview" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="pyqPreviewBody" class="flex-1 min-h-0 overflow-auto bg-stone-100"></div>
+      <div class="px-4 py-3 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <a id="pyqPreviewOpen" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition">Open in New Tab</a>
+        <a id="pyqPreviewDownload" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Download</a>
       </div>
     </div>
   </dialog>
@@ -2875,10 +3006,12 @@
         stopAllSimTimers();
         document.getElementById("view-syllabus").classList.toggle("hidden", view !== "syllabus");
         document.getElementById("view-animations").classList.toggle("hidden", view !== "animations");
+        document.getElementById("view-pyq").classList.toggle("hidden", view !== "pyq");
         document.getElementById("view-graph").classList.toggle("hidden", view !== "graph");
         document.getElementById("view-notes").classList.toggle("hidden", view !== "notes");
         if (view === "notes") renderAllNotes();
         if (view === "animations") initActiveSim();
+        if (view === "pyq") loadPyqPapers();
         if (view === "graph") renderConceptGraph();
       });
     });
@@ -3030,6 +3163,7 @@
         b.classList.toggle("text-stoneMuted", !isAnim);
       });
       document.getElementById("view-syllabus").classList.add("hidden");
+      document.getElementById("view-pyq").classList.add("hidden");
       document.getElementById("view-graph").classList.add("hidden");
       document.getElementById("view-notes").classList.add("hidden");
       document.getElementById("view-animations").classList.remove("hidden");
@@ -4014,6 +4148,421 @@
         });
       }
     }
+
+    // ======================= PREVIOUS YEAR QUESTION PAPERS (PYQ) =======================
+    // Papers live in IndexedDB because localStorage only holds about 5 MB of text.
+    const PYQ_DB = "btech_cse_pyq_v1";
+    const PYQ_STORE = "papers";
+    const PYQ_MAX_MB = 10; // the upload form's help text says this too
+    const PYQ_MIN_YEAR = 2000;
+    const PYQ_EXAM_TYPES = ["CIE", "SEE", "Model / Practice"];
+    const PYQ_FILE_EXTENSIONS = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+    const pyqEl = (id) => document.getElementById(id);
+    const pyqFilters = { sem: "all", subject: "all", exam: "all", query: "" };
+    let pyqPapers = [];
+    let pyqDbPromise = null;
+    let pyqPreviewUrl = null;
+
+    function escapePyqHtml(value) {
+      const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return String(value).replace(/[&<>"']/g, ch => entities[ch]);
+    }
+
+    // ----- Storage -----
+    function openPyqDb() {
+      if (!pyqDbPromise) {
+        pyqDbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(PYQ_DB, 1);
+          request.onupgradeneeded = () => request.result.createObjectStore(PYQ_STORE, { keyPath: "id" });
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            db.onclose = () => { pyqDbPromise = null; };
+            db.onversionchange = () => { db.close(); pyqDbPromise = null; };
+            resolve(db);
+          };
+        });
+        // Forget a failed attempt so the next action can try again
+        pyqDbPromise.catch(() => { pyqDbPromise = null; });
+      }
+      return pyqDbPromise;
+    }
+
+    // Runs one request and settles only when the whole transaction is safely written
+    async function runPyqRequest(mode, makeRequest) {
+      const db = await openPyqDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PYQ_STORE, mode);
+        const request = makeRequest(tx.objectStore(PYQ_STORE));
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error || request.error);
+      });
+    }
+
+    async function loadPyqPapers() {
+      try {
+        pyqPapers = await runPyqRequest("readonly", store => store.getAll());
+      } catch {
+        pyqEl("pyqCount").textContent = "";
+        pyqEl("pyqList").innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-warmBorder p-8 sm:p-12 text-center">
+            <p class="font-serif text-lg font-medium text-charcoal">Saved papers can't be opened</p>
+            <p class="text-xs text-stoneMuted mt-1">This browser is blocking storage for this page. Leave private browsing or allow site data, then reload.</p>
+          </div>`;
+        return;
+      }
+      // Newest exam year first, then the latest upload
+      pyqPapers.sort((a, b) => b.year - a.year || b.addedAt - a.addedAt);
+      renderPyqPapers();
+    }
+
+    // ----- Subjects come from SYLLABUS, so the lists always match the Syllabus view -----
+    function getPyqSubjectName(paper) {
+      const course = SYLLABUS[paper.semester]?.courses.find(c => c.code === paper.subjectCode);
+      return course ? course.name : paper.subjectCode;
+    }
+
+    function pyqSubjectOptions(semKey) {
+      return SYLLABUS[semKey].courses
+        .map(c => `<option value="${escapePyqHtml(c.code)}">${escapePyqHtml(c.name)}</option>`).join("");
+    }
+
+    function fillPyqSubjectFilter() {
+      const semKeys = pyqFilters.sem === "all" ? ["sem1", "sem2"] : [pyqFilters.sem];
+      const select = pyqEl("pyqSubjectFilter");
+      select.innerHTML = `<option value="all">All subjects</option>` + semKeys
+        .map(key => `<optgroup label="${SYLLABUS[key].label}">${pyqSubjectOptions(key)}</optgroup>`).join("");
+      // Keep the chosen subject if it belongs to the chosen semester, otherwise go back to "All"
+      select.value = pyqFilters.subject;
+      if (!select.value) {
+        pyqFilters.subject = "all";
+        select.value = "all";
+      }
+    }
+
+    function fillPyqFormSubjects() {
+      const semKey = pyqEl("pyqSemester").value;
+      pyqEl("pyqSubject").innerHTML = `<option value="">${semKey ? "Choose a subject" : "Choose a semester first"}</option>` +
+        (semKey ? pyqSubjectOptions(semKey) : "");
+      pyqEl("pyqSubject").disabled = !semKey;
+    }
+
+    // ----- List -----
+    function setPyqFilters(changes) {
+      Object.assign(pyqFilters, changes);
+      document.querySelectorAll(".pyq-sem-btn").forEach(btn => {
+        const active = btn.dataset.pyqSem === pyqFilters.sem;
+        btn.classList.toggle("bg-amberSoft", active);
+        btn.classList.toggle("text-amberDeep", active);
+        btn.classList.toggle("text-stoneMuted", !active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      fillPyqSubjectFilter();
+      pyqEl("pyqExamFilter").value = pyqFilters.exam;
+      if (pyqEl("pyqSearch").value.trim() !== pyqFilters.query) pyqEl("pyqSearch").value = pyqFilters.query;
+      renderPyqPapers();
+    }
+
+    function matchesPyqFilters(paper) {
+      if (pyqFilters.sem !== "all" && paper.semester !== pyqFilters.sem) return false;
+      if (pyqFilters.subject !== "all" && paper.subjectCode !== pyqFilters.subject) return false;
+      if (pyqFilters.exam !== "all" && paper.examType !== pyqFilters.exam) return false;
+      const haystack = [
+        getPyqSubjectName(paper), paper.subjectCode, SYLLABUS[paper.semester]?.label, paper.year,
+        paper.examType, paper.notes, paper.tags.join(" "), paper.fileName
+      ].join(" ").toLowerCase();
+      // Every typed word must be found, in any order
+      return pyqFilters.query.toLowerCase().split(/\s+/).every(word => haystack.includes(word));
+    }
+
+    function formatPyqSize(bytes) {
+      return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    // e.g. BCB1T03-2025-SEE.pdf
+    function getPyqDownloadName(paper) {
+      const code = paper.subjectCode.split(" ")[0];
+      const exam = paper.examType.split(" ")[0];
+      return `${code}-${paper.year}-${exam}.${PYQ_FILE_EXTENSIONS[paper.fileType]}`;
+    }
+
+    function renderPyqCard(paper) {
+      const e = escapePyqHtml;
+      const name = getPyqSubjectName(paper);
+      const action = (key, label, style) =>
+        `<button type="button" data-pyq-action="${key}" data-pyq-id="${e(paper.id)}" aria-label="${label}: ${e(name)}, ${e(paper.examType)} ${paper.year}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${style}">${label}</button>`;
+      const plain = "bg-white border-warmBorder text-charcoal hover:border-amberMid";
+      return `
+        <article class="print-unit-card bg-white rounded-2xl border border-warmBorder p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-amberMid transition min-w-0">
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${e(paper.examType)} · ${paper.year}</span>
+              <span class="text-[11px] text-stoneMuted shrink-0">${e(SYLLABUS[paper.semester]?.label || "")}</span>
+            </div>
+            <h3 class="font-serif font-semibold text-base break-words">${e(name)}</h3>
+            <p class="font-mono text-[11px] text-stoneMuted mt-0.5 break-words">${e(paper.subjectCode)}</p>
+            <p class="text-[11px] text-stoneMuted mt-2 break-all">${PYQ_FILE_EXTENSIONS[paper.fileType].toUpperCase()} · ${formatPyqSize(paper.fileSize)} · ${e(paper.fileName)}</p>
+            ${paper.notes ? `<p class="text-xs text-charcoal mt-2 whitespace-pre-line break-words">${e(paper.notes)}</p>` : ""}
+            ${paper.tags.length ? `<div class="flex flex-wrap gap-1 mt-2">${paper.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-cream border border-warmBorder break-all">#${e(t)}</span>`).join("")}</div>` : ""}
+          </div>
+          <div class="no-print pt-3 border-t border-warmBorder flex flex-wrap items-center gap-1.5">
+            ${action("preview", "Preview", "bg-amberSoft border-amberLight text-amberDeep hover:bg-amberLight")}
+            ${action("download", "Download", plain)}
+            ${action("copy", "Copy JSON", plain)}
+            ${action("delete", "Delete", "bg-white border-warmBorder text-rose-700 hover:border-rose-400")}
+          </div>
+        </article>`;
+    }
+
+    function renderPyqPapers() {
+      const shown = pyqPapers.filter(matchesPyqFilters);
+      pyqEl("pyqCount").textContent = pyqPapers.length
+        ? `Showing ${shown.length} of ${pyqPapers.length} paper${pyqPapers.length === 1 ? "" : "s"}`
+        : "";
+      if (shown.length) {
+        pyqEl("pyqList").innerHTML = shown.map(renderPyqCard).join("");
+        return;
+      }
+      const [title, text, key, label] = pyqPapers.length
+        ? ["No papers match", "Try another word, or clear the filters to see every paper.", "clear", "Clear filters"]
+        : ["No papers yet", "Upload a CIE, SEE or model paper as a PDF or a photo, and it will show up here.", "upload", "Upload your first paper"];
+      pyqEl("pyqList").innerHTML = `
+        <div class="col-span-full bg-white rounded-2xl border border-warmBorder p-8 sm:p-12 text-center">
+          <p class="font-serif text-lg font-medium text-charcoal">${title}</p>
+          <p class="text-xs text-stoneMuted mt-1">${text}</p>
+          <button type="button" data-pyq-action="${key}" class="no-print mt-4 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">${label}</button>
+        </div>`;
+    }
+
+    // ----- Upload form -----
+    // Looks at the first bytes of the file, because a file name can claim anything
+    async function detectPyqFileType(file) {
+      const bytes = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      const text = String.fromCharCode(...bytes);
+      if (text.includes("%PDF-")) return "application/pdf";
+      if (text.startsWith("\x89PNG\r\n\x1a\n")) return "image/png";
+      if (text.startsWith("\xff\xd8\xff")) return "image/jpeg";
+      if (text.startsWith("RIFF") && text.slice(8, 12) === "WEBP") return "image/webp";
+      return null;
+    }
+
+    // Returns { type } for a good file and { error } for a bad one
+    async function checkPyqFile(file) {
+      if (!file) return { error: "Choose a PDF or an image of the paper." };
+      if (!file.size) return { error: "This file is empty. Choose another one." };
+      if (file.size > PYQ_MAX_MB * 1024 * 1024) {
+        return { error: `This file is over the ${PYQ_MAX_MB} MB limit (${formatPyqSize(file.size)}). Compress it or choose a smaller one.` };
+      }
+      try {
+        const type = await detectPyqFileType(file);
+        return type ? { type } : { error: "This isn't a PDF, PNG, JPG or WebP file. Choose one of those." };
+      } catch {
+        return { error: "This file couldn't be read. Choose it again." };
+      }
+    }
+
+    function setPyqFieldError(id, message) {
+      const errorEl = pyqEl(`${id}Error`);
+      errorEl.textContent = message || "";
+      errorEl.classList.toggle("hidden", !message);
+      pyqEl(id).setAttribute("aria-invalid", String(Boolean(message)));
+      pyqEl(id).classList.toggle("border-rose-400", Boolean(message));
+    }
+
+    function setPyqFormError(message) {
+      pyqEl("pyqFormError").textContent = message;
+      pyqEl("pyqFormError").classList.toggle("hidden", !message);
+    }
+
+    function openPyqUpload() {
+      pyqEl("pyqForm").reset();
+      ["pyqFile", "pyqSemester", "pyqSubject", "pyqYear", "pyqExamType"].forEach(id => setPyqFieldError(id, ""));
+      setPyqFormError("");
+      // Start from the filters already chosen on the page
+      pyqEl("pyqSemester").value = pyqFilters.sem === "all" ? "" : pyqFilters.sem;
+      fillPyqFormSubjects();
+      if (pyqFilters.sem !== "all" && pyqFilters.subject !== "all") pyqEl("pyqSubject").value = pyqFilters.subject;
+      pyqEl("pyqUploadModal").showModal();
+    }
+
+    async function savePyqPaper() {
+      const file = pyqEl("pyqFile").files[0];
+      const year = Number(pyqEl("pyqYear").value.trim());
+      const maxYear = new Date().getFullYear();
+      const checked = await checkPyqFile(file);
+      const errors = {
+        pyqFile: checked.error,
+        pyqSemester: pyqEl("pyqSemester").value ? "" : "Choose a semester.",
+        pyqSubject: pyqEl("pyqSubject").value ? "" : "Choose a subject.",
+        pyqYear: Number.isInteger(year) && year >= PYQ_MIN_YEAR && year <= maxYear ? "" : `Enter a year from ${PYQ_MIN_YEAR} to ${maxYear}.`,
+        pyqExamType: pyqEl("pyqExamType").value ? "" : "Choose an exam type."
+      };
+      Object.entries(errors).forEach(([id, message]) => setPyqFieldError(id, message));
+      const firstBad = Object.keys(errors).find(id => errors[id]);
+      if (firstBad) {
+        pyqEl(firstBad).focus();
+        return;
+      }
+
+      const paper = {
+        id: `pyq-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        semester: pyqEl("pyqSemester").value,
+        subjectCode: pyqEl("pyqSubject").value,
+        year,
+        examType: pyqEl("pyqExamType").value,
+        notes: pyqEl("pyqNotes").value.trim(),
+        tags: [...new Set(pyqEl("pyqTags").value.split(",").map(t => t.trim().replace(/^#+/, "")).filter(Boolean))],
+        fileName: file.name,
+        fileType: checked.type,
+        fileSize: file.size,
+        addedAt: Date.now()
+      };
+      try {
+        // The type comes from our own check, so a disguised file can never open as a web page
+        paper.file = new Blob([await file.arrayBuffer()], { type: checked.type });
+        await runPyqRequest("readwrite", store => store.add(paper));
+      } catch (err) {
+        setPyqFormError(err && err.name === "QuotaExceededError"
+          ? "There is no space left for this paper. Delete an older one or free some space on this device, then try again."
+          : "This browser couldn't save the paper. Leave private browsing or allow site data, then try again.");
+        return;
+      }
+      pyqEl("pyqUploadModal").close();
+      await loadPyqPapers();
+      // The new paper must be visible even if a filter was hiding it
+      if (!matchesPyqFilters(paper)) setPyqFilters({ sem: "all", subject: "all", exam: "all", query: "" });
+      showToast("Paper saved in this browser!");
+    }
+
+    // ----- Card actions -----
+    function downloadPyqPaper(paper) {
+      const url = URL.createObjectURL(paper.file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = getPyqDownloadName(paper);
+      a.click();
+      // Give slower phones time to start the download before the link stops working
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function previewPyqPaper(paper) {
+      const title = `${getPyqSubjectName(paper)} · ${paper.examType} ${paper.year}`;
+      const body = pyqEl("pyqPreviewBody");
+      const showMessage = (text) => {
+        body.innerHTML = `<p class="p-8 text-center text-sm text-stoneMuted">${text}</p>`;
+      };
+      pyqPreviewUrl = URL.createObjectURL(paper.file);
+      pyqEl("pyqPreviewTitle").textContent = title;
+      pyqEl("pyqPreviewOpen").href = pyqPreviewUrl;
+      pyqEl("pyqPreviewDownload").href = pyqPreviewUrl;
+      pyqEl("pyqPreviewDownload").download = getPyqDownloadName(paper);
+      if (paper.fileType !== "application/pdf") {
+        const img = document.createElement("img");
+        img.alt = title;
+        img.className = "block mx-auto max-w-full h-auto";
+        img.onerror = () => showMessage("This image looks damaged and can't be shown.");
+        img.src = pyqPreviewUrl;
+        body.replaceChildren(img);
+      } else if (navigator.pdfViewerEnabled === false) {
+        // Some phone browsers can't show a PDF inside a page
+        showMessage("This browser can't show PDFs inside the page. Use the buttons below to open or download it.");
+      } else {
+        const frame = document.createElement("iframe");
+        frame.title = title;
+        frame.className = "block w-full h-full border-0";
+        frame.src = pyqPreviewUrl;
+        body.replaceChildren(frame);
+      }
+      pyqEl("pyqPreviewModal").showModal();
+    }
+
+    async function copyPyqJson(paper) {
+      const entry = JSON.stringify({
+        semester: SYLLABUS[paper.semester]?.label || paper.semester,
+        subjectCode: paper.subjectCode,
+        subjectName: getPyqSubjectName(paper),
+        year: paper.year,
+        examType: paper.examType,
+        tags: paper.tags,
+        notes: paper.notes,
+        file: getPyqDownloadName(paper)
+      }, null, 2);
+      try {
+        await navigator.clipboard.writeText(entry);
+        showToast("Paper details copied as JSON!");
+      } catch {
+        // Copying is blocked: let the user copy the text by hand
+        window.prompt("Copy these paper details:", entry);
+      }
+    }
+
+    async function deletePyqPaper(paper) {
+      if (!window.confirm(`Delete ${getPyqSubjectName(paper)}, ${paper.examType} ${paper.year}? This can't be undone.`)) return;
+      try {
+        await runPyqRequest("readwrite", store => store.delete(paper.id));
+        showToast("Paper deleted.");
+      } catch {
+        showToast("Couldn't delete the paper. Please try again.");
+      }
+      await loadPyqPapers();
+      pyqEl("pyqOpenUploadBtn").focus({ preventScroll: true });
+    }
+
+    // ----- Wiring -----
+    pyqEl("pyqExamFilter").innerHTML = `<option value="all">All exams</option>` + PYQ_EXAM_TYPES.map(t => `<option>${t}</option>`).join("");
+    pyqEl("pyqExamType").innerHTML = `<option value="">Choose an exam type</option>` + PYQ_EXAM_TYPES.map(t => `<option>${t}</option>`).join("");
+    pyqEl("pyqSemester").innerHTML = `<option value="">Choose a semester</option>` + ["sem1", "sem2"].map(key => `<option value="${key}">${SYLLABUS[key].label}</option>`).join("");
+    fillPyqSubjectFilter();
+
+    document.querySelectorAll(".pyq-sem-btn").forEach(btn => {
+      btn.addEventListener("click", () => setPyqFilters({ sem: btn.dataset.pyqSem }));
+    });
+    pyqEl("pyqSubjectFilter").addEventListener("change", (e) => setPyqFilters({ subject: e.target.value }));
+    pyqEl("pyqExamFilter").addEventListener("change", (e) => setPyqFilters({ exam: e.target.value }));
+    pyqEl("pyqSearch").addEventListener("input", (e) => setPyqFilters({ query: e.target.value.trim() }));
+
+    pyqEl("pyqOpenUploadBtn").addEventListener("click", openPyqUpload);
+    pyqEl("pyqSemester").addEventListener("change", fillPyqFormSubjects);
+    pyqEl("pyqFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const { error } = await checkPyqFile(file);
+      // Ignore the answer if another file was chosen while this one was being checked
+      if (e.target.files[0] === file) setPyqFieldError("pyqFile", error);
+    });
+    pyqEl("pyqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = pyqEl("pyqSaveBtn");
+      if (saveBtn.disabled) return;
+      saveBtn.disabled = true;
+      setPyqFormError("");
+      try {
+        await savePyqPaper();
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll("[data-pyq-close]").forEach(btn => {
+      btn.addEventListener("click", () => btn.closest("dialog").close());
+    });
+    pyqEl("pyqPreviewModal").addEventListener("close", () => {
+      pyqEl("pyqPreviewBody").replaceChildren();
+      URL.revokeObjectURL(pyqPreviewUrl);
+    });
+
+    pyqEl("pyqList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pyq-action]");
+      if (!btn) return;
+      const action = btn.dataset.pyqAction;
+      if (action === "upload") return openPyqUpload();
+      if (action === "clear") return setPyqFilters({ sem: "all", subject: "all", exam: "all", query: "" });
+      const paper = pyqPapers.find(p => p.id === btn.dataset.pyqId);
+      if (!paper) return;
+      if (action === "preview") previewPyqPaper(paper);
+      if (action === "download") downloadPyqPaper(paper);
+      if (action === "copy") copyPyqJson(paper);
+      if (action === "delete") deletePyqPaper(paper);
+    });
 
     // ======================= CONCEPT DEPENDENCY GRAPH =======================
     const CONCEPT_GRAPH_NODES = [
