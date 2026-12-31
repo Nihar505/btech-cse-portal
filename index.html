@@ -1225,6 +1225,11 @@
   <!-- Toast Notification -->
   <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
 
+  <!-- Back to Top Button (stacked above the toast, bottom-right) -->
+  <button id="backToTop" type="button" aria-label="Back to top" title="Back to top" class="fixed bottom-20 right-5 z-40 w-11 h-11 inline-flex items-center justify-center rounded-full bg-amberDeep text-white shadow-lg hover:bg-amber-700 focus-visible:ring-2 focus-visible:ring-amberMid focus-visible:ring-offset-2 transition-all duration-300 opacity-0 pointer-events-none no-print">
+    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M10 15a1 1 0 0 1-1-1V7.414L6.707 9.707a1 1 0 1 1-1.414-1.414l4-4a1 1 0 0 1 1.414 0l4 4a1 1 0 0 1-1.414 1.414L11 7.414V14a1 1 0 0 1-1 1z" clip-rule="evenodd"/></svg>
+  </button>
+
   <!-- Floating Ask AI Tutor Button & Panel -->
   <button id="fabAiTutor" title="Ask Gemini AI Tutor" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amberDeep text-white text-xs font-semibold shadow-lg hover:bg-amber-700 transition-all no-print">
     <span>✨ Ask AI Tutor</span>
@@ -4718,6 +4723,21 @@
         closeQuizModal();
       }
     });
+
+    // Back to Top button: revealed after scrolling past 350px
+    (function () {
+      const backToTopBtn = document.getElementById("backToTop");
+      function updateBackToTop() {
+        const show = window.scrollY > 350;
+        backToTopBtn.classList.toggle("opacity-0", !show);
+        backToTopBtn.classList.toggle("pointer-events-none", !show);
+        backToTopBtn.tabIndex = show ? 0 : -1;
+        backToTopBtn.setAttribute("aria-hidden", show ? "false" : "true");
+      }
+      window.addEventListener("scroll", updateBackToTop, { passive: true });
+      backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
+      updateBackToTop();
+    })();
 
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
