@@ -2791,6 +2791,77 @@
         Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).
       </div>
     `;
+
+    // Copy-to-clipboard helpers for AI tutor replies
+    async function copyTextToClipboard(text) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) { /* fall through to legacy fallback */ }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const AI_COPY_ICON = '<svg class="w-3 h-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>';
+
+    // Builds an AI reply bubble: the markdown body plus a Copy button that sits outside the body,
+    // so re-rendering the streamed body never removes the button.
+    function createAiReplyBubble(rawText) {
+      const wrap = document.createElement("div");
+      wrap.className = "ai-reply relative mr-4";
+      const body = document.createElement("div");
+      body.className = "ai-reply-body p-3 pb-8 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal leading-relaxed md-content min-w-0";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ai-copy-btn no-print absolute bottom-1.5 right-2 flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[10px] font-semibold text-stoneMuted hover:text-amberDeep hover:bg-white/70 focus:outline-none focus-visible:ring-2 focus-visible:ring-amberMid transition";
+      btn.setAttribute("aria-label", "Copy AI answer to clipboard");
+      btn.innerHTML = AI_COPY_ICON + '<span class="ai-copy-label">Copy</span>';
+      wrap.appendChild(body);
+      wrap.appendChild(btn);
+      setAiReplyContent(wrap, rawText);
+      return wrap;
+    }
+
+    function setAiReplyContent(wrap, rawText) {
+      const body = wrap.querySelector(".ai-reply-body");
+      body.dataset.raw = rawText;
+      body.innerHTML = renderMarkdown(rawText);
+    }
+
+    let aiCopyTimer = null;
+    document.getElementById("aiTutorMessages").addEventListener("click", async (e) => {
+      const btn = e.target.closest(".ai-copy-btn");
+      if (!btn) return;
+      const body = btn.parentElement.querySelector(".ai-reply-body");
+      const raw = body ? (body.dataset.raw || body.innerText || "") : "";
+      if (!raw.trim()) return;
+      const label = btn.querySelector(".ai-copy-label");
+      const ok = await copyTextToClipboard(raw);
+      if (ok) {
+        label.textContent = "Copied!";
+        showToast("Copied to clipboard!");
+      } else {
+        label.textContent = "Copy failed";
+        showToast("Couldn't copy automatically. Select the text and press Ctrl+C.");
+      }
+      clearTimeout(btn._resetTimer);
+      btn._resetTimer = setTimeout(() => { label.textContent = "Copy"; }, 1500);
+    });
+
     let aiTutorBusy = false;
     let aiTutorSessionId = 0;
 
@@ -2871,20 +2942,17 @@
           if (reqSessionId !== aiTutorSessionId) return;
           if (!streamEl) {
             const loader = document.getElementById(loadingId);
-            streamEl = document.createElement("div");
-            streamEl.className = "p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed md-content min-w-0";
+            streamEl = createAiReplyBubble("");
             if (loader) loader.replaceWith(streamEl);
             else box.appendChild(streamEl);
           }
-          streamEl.innerHTML = renderMarkdown(fullText);
+          setAiReplyContent(streamEl, fullText);
           box.scrollTop = box.scrollHeight;
         });
         if (reqSessionId !== aiTutorSessionId) return;
         if (!streamEl) {
           const loader = document.getElementById(loadingId);
-          if (loader) {
-            loader.outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed md-content min-w-0">${renderMarkdown(reply)}</div>`;
-          }
+          if (loader) loader.replaceWith(createAiReplyBubble(reply));
         }
       } catch (err) {
         if (reqSessionId !== aiTutorSessionId) return;
