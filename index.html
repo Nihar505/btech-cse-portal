@@ -51,6 +51,16 @@
       font-family: 'Inter', system-ui, sans-serif;
     }
 
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid #D97706;
+      outline-offset: 2px;
+    }
+
     .ambient-glow {
       position: fixed;
       top: -120px;
@@ -308,7 +318,7 @@
       </div>
 
       <!-- Primary View Navigation -->
-      <nav class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
         <button data-view="syllabus" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-amberSoft text-amberDeep">Syllabus</button>
         <button data-view="animations" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
         <button data-view="graph" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
@@ -320,7 +330,7 @@
     </div>
 
     <!-- Mobile View Navigation -->
-    <div class="md:hidden border-t border-warmBorder px-4 py-2 flex items-center gap-1 bg-cream/95">
+    <div role="navigation" aria-label="Mobile navigation" class="md:hidden border-t border-warmBorder px-4 py-2 flex items-center gap-1 bg-cream/95">
       <button data-view="syllabus" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep">Syllabus</button>
       <button data-view="animations" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Visual Lab</button>
       <button data-view="graph" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Map</button>
@@ -354,7 +364,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="globalSearch" type="text" placeholder="Search subjects, units, topics..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+            <input id="globalSearch" type="text" aria-label="Search subjects, units, and topics" placeholder="Search subjects, units, topics..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
           </div>
         </div>
       </div>
@@ -475,8 +485,8 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="simSearch" type="text" placeholder="Search simulations by subject, topic, or code..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
-          <button id="clearSimSearch" type="button" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
+          <input id="simSearch" type="text" aria-label="Search simulations by subject, topic, or code" placeholder="Search simulations by subject, topic, or code..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+          <button id="clearSimSearch" type="button" aria-label="Clear simulation search" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -925,8 +935,8 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="notesSearch" type="text" placeholder="Search notes by subject, unit, content, or tag..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
-          <button id="clearNotesSearch" type="button" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
+          <input id="notesSearch" type="text" aria-label="Search notes by subject, unit, content, or tag" placeholder="Search notes by subject, unit, content, or tag..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+          <button id="clearNotesSearch" type="button" aria-label="Clear notes search" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -961,7 +971,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="graphSearch" type="text" placeholder="Find a unit or topic..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-warmBorder text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+            <input id="graphSearch" type="text" aria-label="Find a unit or topic in concept map" placeholder="Find a unit or topic..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-warmBorder text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
           </div>
           <button id="btnClearGraphSelect" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition shadow-sm">
             Clear Selection
@@ -1071,13 +1081,13 @@
 
   <!-- ======================= NOTES DRAWER ======================= -->
   <div id="notesDrawerBackdrop" class="fixed inset-0 bg-charcoal/25 backdrop-blur-[2px] z-40 hidden transition-opacity no-print"></div>
-  <aside id="notesDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-warmBorder shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col overflow-hidden no-print">
+  <aside id="notesDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerUnitTitle" class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-warmBorder shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col overflow-hidden no-print">
     <div class="p-5 border-b border-warmBorder flex items-start justify-between gap-3 bg-cream/60">
       <div class="min-w-0">
         <span id="drawerUnitCode" class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep">CODE</span>
         <h3 id="drawerUnitTitle" class="font-serif text-lg font-semibold mt-1 truncate">Unit Notes</h3>
       </div>
-      <button id="closeDrawerBtn" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal">
+      <button id="closeDrawerBtn" type="button" aria-label="Close notes drawer" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
@@ -1138,13 +1148,13 @@
       </div>
 
       <!-- Markdown Textarea & Live Preview -->
-      <textarea id="noteTextarea" rows="10" placeholder="Write your study notes here or click an AI button above..." class="w-full p-3 rounded-xl bg-cream border border-warmBorder text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid resize-y"></textarea>
+      <textarea id="noteTextarea" rows="10" aria-label="Study notes Markdown editor" placeholder="Write your study notes here or click an AI button above..." class="w-full p-3 rounded-xl bg-cream border border-warmBorder text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid resize-y"></textarea>
       <div id="notePreviewBox" class="hidden w-full min-h-[200px] p-3 rounded-xl bg-cream border border-warmBorder text-xs leading-relaxed overflow-y-auto md-content min-w-0"></div>
 
       <!-- Tags -->
       <div>
         <label class="text-xs font-medium text-stoneMuted block mb-1.5">Tags (comma separated)</label>
-        <input id="noteTagsInput" type="text" placeholder="exam, important, formula" class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
+        <input id="noteTagsInput" type="text" aria-label="Note tags (comma separated)" placeholder="exam, important, formula" class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
       </div>
     </div>
 
@@ -1223,7 +1233,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
 
   <!-- Back to Top Button (stacked above the toast, bottom-right) -->
   <button id="backToTop" type="button" aria-label="Back to top" title="Back to top" class="fixed bottom-20 right-5 z-40 w-11 h-11 inline-flex items-center justify-center rounded-full bg-amberDeep text-white shadow-lg hover:bg-amber-700 focus-visible:ring-2 focus-visible:ring-amberMid focus-visible:ring-offset-2 transition-all duration-300 opacity-0 pointer-events-none no-print">
@@ -1231,11 +1241,11 @@
   </button>
 
   <!-- Floating Ask AI Tutor Button & Panel -->
-  <button id="fabAiTutor" title="Ask Gemini AI Tutor" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amberDeep text-white text-xs font-semibold shadow-lg hover:bg-amber-700 transition-all no-print">
+  <button id="fabAiTutor" type="button" aria-label="Toggle AI Study Tutor" aria-expanded="false" aria-controls="aiTutorPanel" title="Ask Gemini AI Tutor" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amberDeep text-white text-xs font-semibold shadow-lg hover:bg-amber-700 transition-all no-print">
     <span>✨ Ask AI Tutor</span>
   </button>
 
-  <div id="aiTutorPanel" class="fixed bottom-20 left-5 z-50 w-[92vw] max-w-sm bg-white rounded-2xl border border-warmBorder shadow-2xl hidden flex flex-col overflow-hidden no-print">
+  <div id="aiTutorPanel" role="dialog" aria-label="AI Study Tutor" class="fixed bottom-20 left-5 z-50 w-[92vw] max-w-sm bg-white rounded-2xl border border-warmBorder shadow-2xl hidden flex flex-col overflow-hidden no-print">
     <div class="px-4 py-3 bg-cream border-b border-warmBorder flex items-center justify-between">
       <div>
         <h4 class="font-serif font-semibold text-sm text-charcoal">AI Study Tutor</h4>
@@ -1246,7 +1256,7 @@
         <option value="hinglish">Hinglish</option>
         <option value="hi">Hindi</option>
       </select>
-      <button id="closeAiTutorBtn" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
+      <button id="closeAiTutorBtn" type="button" aria-label="Close AI Study Tutor" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
     </div>
     <div id="aiTutorMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
@@ -1254,7 +1264,7 @@
       </div>
     </div>
     <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex gap-2 bg-cream/60">
-      <input id="aiTutorInput" type="text" placeholder="Ask a doubt..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
+      <input id="aiTutorInput" type="text" aria-label="Ask a study doubt" placeholder="Ask a doubt..." class="flex-1 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
       <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition">Send</button>
     </form>
   </div>
@@ -1998,7 +2008,7 @@
         const hasNote = !!notesState[u.id];
         return `
           <div class="accordion-item border-t border-warmBorder">
-            <div class="flex items-start justify-between gap-3 py-3 px-4 cursor-pointer hover:bg-cream/60 transition" onclick="this.parentElement.classList.toggle('open')">
+            <div role="button" tabindex="0" aria-expanded="false" class="accordion-header flex items-start justify-between gap-3 py-3 px-4 cursor-pointer hover:bg-cream/60 transition" onclick="toggleAccordion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAccordion(this);}">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-medium text-charcoal">${u.title}</span>
@@ -2136,8 +2146,16 @@
     // Drawer Logic
     const drawer = document.getElementById("notesDrawer");
     const drawerBackdrop = document.getElementById("notesDrawerBackdrop");
+    window.toggleAccordion = function(headerEl) {
+      if (!headerEl || !headerEl.parentElement) return;
+      const isOpen = headerEl.parentElement.classList.toggle("open");
+      headerEl.setAttribute("aria-expanded", String(isOpen));
+    };
+
     let previewMode = false;
+    let lastFocusedBeforeDrawer = null;
     window.openNotesDrawer = function(unitId, code, title, topics = "") {
+      lastFocusedBeforeDrawer = document.activeElement;
       activeUnitId = unitId;
       activeUnitMeta = { code, title, topics };
       document.getElementById("drawerUnitCode").textContent = code;
@@ -2158,11 +2176,16 @@
       highlightStatusBtns(progressState[unitId] || "none");
       drawerBackdrop.classList.remove("hidden");
       drawer.classList.remove("translate-x-full");
+      document.getElementById("closeDrawerBtn").focus();
     };
 
     function closeNotesDrawer() {
       drawerBackdrop.classList.add("hidden");
       drawer.classList.add("translate-x-full");
+      if (lastFocusedBeforeDrawer && typeof lastFocusedBeforeDrawer.focus === "function") {
+        lastFocusedBeforeDrawer.focus();
+      }
+      lastFocusedBeforeDrawer = null;
     }
 
     function highlightStatusBtns(st) {
@@ -2396,8 +2419,18 @@
 
     // Floating Ask AI Tutor Panel
     const aiPanel = document.getElementById("aiTutorPanel");
-    document.getElementById("fabAiTutor").addEventListener("click", () => aiPanel.classList.toggle("hidden"));
-    document.getElementById("closeAiTutorBtn").addEventListener("click", () => aiPanel.classList.add("hidden"));
+    const fabAiTutorBtn = document.getElementById("fabAiTutor");
+    function setAiTutorOpen(open) {
+      aiPanel.classList.toggle("hidden", !open);
+      fabAiTutorBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        document.getElementById("aiTutorInput").focus();
+      } else {
+        fabAiTutorBtn.focus();
+      }
+    }
+    fabAiTutorBtn.addEventListener("click", () => setAiTutorOpen(aiPanel.classList.contains("hidden")));
+    document.getElementById("closeAiTutorBtn").addEventListener("click", () => setAiTutorOpen(false));
 
     let aiTutorBusy = false;
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
@@ -2699,6 +2732,8 @@
     function setAllUnitsOpen(open) {
       document.querySelectorAll("#syllabusContainer .accordion-item").forEach(item => {
         item.classList.toggle("open", open);
+        const header = item.querySelector(".accordion-header");
+        if (header) header.setAttribute("aria-expanded", String(open));
       });
     }
     document.getElementById("expandAllUnits").addEventListener("click", () => setAllUnitsOpen(true));
@@ -4719,8 +4754,13 @@
       if (e.target === e.currentTarget) closeQuizModal();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
         closeQuizModal();
+      } else if (!drawer.classList.contains("translate-x-full")) {
+        closeNotesDrawer();
+      } else if (!aiPanel.classList.contains("hidden")) {
+        setAiTutorOpen(false);
       }
     });
 
