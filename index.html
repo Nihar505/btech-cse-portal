@@ -443,6 +443,10 @@
           <button type="button" id="starredOnly" aria-pressed="false" class="px-3 py-1 rounded-full text-xs font-medium border border-amberLight text-amberDeep hover:border-amberMid aria-pressed:bg-amberDeep aria-pressed:text-white">
             <span aria-hidden="true">★</span> Starred Only
           </button>
+          <span class="no-print inline-flex items-center gap-1.5 sm:ml-2" role="group" aria-label="Expand or collapse all units">
+            <button type="button" id="expandAllUnits" class="no-print px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid hover:text-amberDeep focus-visible:ring-2 focus-visible:ring-amberMid">Expand All</button>
+            <button type="button" id="collapseAllUnits" class="no-print px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid hover:text-amberDeep focus-visible:ring-2 focus-visible:ring-amberMid">Collapse All</button>
+          </span>
         </div>
       </div>
 
@@ -2685,6 +2689,15 @@
         renderSyllabus();
       });
     });
+
+    // Expand All / Collapse All: only the units currently rendered (i.e. matching the active filters)
+    function setAllUnitsOpen(open) {
+      document.querySelectorAll("#syllabusContainer .accordion-item").forEach(item => {
+        item.classList.toggle("open", open);
+      });
+    }
+    document.getElementById("expandAllUnits").addEventListener("click", () => setAllUnitsOpen(true));
+    document.getElementById("collapseAllUnits").addEventListener("click", () => setAllUnitsOpen(false));
 
     document.getElementById("globalSearch").addEventListener("input", (e) => {
       searchQuery = e.target.value.trim();
