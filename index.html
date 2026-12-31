@@ -2206,12 +2206,6 @@
         return token;
       };
 
-      const escapeHtmlAttr = (str) => String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/"/g, "&quot;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-
       const toSafeHttpUrl = (escapedUrl) => {
         const candidate = String(escapedUrl || "")
           .replace(/&amp;/g, "&")
@@ -2239,11 +2233,16 @@
         out = out.replace(/\[([^\]\n]+)\]\(([^)\s]+)\)/g, (full, label, rawUrl) => {
           const safeUrl = toSafeHttpUrl(rawUrl);
           if (!safeUrl) return full;
-          const formattedLabel = label
-            .replace(/\*\*([^*\n]+)\*\*/g, "<strong>$1</strong>")
-            .replace(/\*([^*\n]+)\*/g, "<em>$1</em>");
+          const anchor = document.createElement("a");
+          anchor.href = safeUrl;
+          anchor.target = "_blank";
+          anchor.rel = "noopener noreferrer";
+          anchor.textContent = label
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">");
           const tok = `@@MDLINK_${inlineLinks.length}@@`;
-          inlineLinks.push(`<a href="${escapeHtmlAttr(safeUrl)}" target="_blank" rel="noopener noreferrer">${formattedLabel}</a>`);
+          inlineLinks.push(anchor.outerHTML);
           return tok;
         });
         out = out
