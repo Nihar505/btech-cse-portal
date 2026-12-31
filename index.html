@@ -390,7 +390,8 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="globalSearch" type="text" aria-label="Search subjects, units, and topics" placeholder="Search subjects, units, topics..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+            <kbd id="globalSearchHint" aria-hidden="true" class="hidden sm:block no-print absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none px-1.5 py-0.5 rounded-md border border-warmBorder bg-cream text-[10px] font-mono text-stoneMuted">/</kbd>
+            <input id="globalSearch" type="text" aria-label="Search subjects, units, and topics" placeholder="Search subjects, units, topics..." aria-keyshortcuts="/ Control+K Meta+K" class="w-full pl-10 pr-4 sm:pr-16 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
           </div>
         </div>
       </div>
@@ -4943,6 +4944,31 @@
       } else if (!aiPanel.classList.contains("hidden")) {
         setAiTutorOpen(false);
       }
+    });
+
+    // Keyboard shortcuts for the global search: "/" or Ctrl/Cmd+K focuses it, Esc leaves it
+    document.addEventListener("keydown", (e) => {
+      const search = document.getElementById("globalSearch");
+      if (!search) return;
+      if (e.key === "Escape") {
+        if (document.activeElement === search) search.blur();
+        return;
+      }
+      if (e.defaultPrevented || e.isComposing) return;
+      const overlayOpen = !drawer.classList.contains("translate-x-full") ||
+        !document.getElementById("quizModalBackdrop").classList.contains("hidden");
+      if (overlayOpen) return;
+      const isSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey;
+      const isCtrlK = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === "k";
+      if (!isSlash && !isCtrlK) return;
+      if (isSlash) {
+        const t = e.target;
+        const tag = t && t.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || (t && t.isContentEditable)) return;
+      }
+      e.preventDefault();
+      search.focus();
+      search.select();
     });
 
     // Back to Top button: revealed after scrolling past 350px
