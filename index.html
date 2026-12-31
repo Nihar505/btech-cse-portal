@@ -1175,6 +1175,7 @@
 
       <!-- Markdown Textarea & Live Preview -->
       <textarea id="noteTextarea" rows="10" aria-label="Study notes Markdown editor" placeholder="Write your study notes here or click an AI button above..." class="w-full p-3 rounded-xl bg-cream border border-warmBorder text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid resize-y"></textarea>
+      <p id="noteCounter" class="text-[11px] text-stoneMuted -mt-2 mb-1 no-print">0 words · 0 chars</p>
       <div id="notePreviewBox" class="hidden w-full min-h-[200px] p-3 rounded-xl bg-cream border border-warmBorder text-xs leading-relaxed overflow-y-auto md-content min-w-0"></div>
 
       <!-- Tags -->
@@ -2278,6 +2279,18 @@
 
     let previewMode = false;
     let lastFocusedBeforeDrawer = null;
+    function updateNoteCounter() {
+      const el = document.getElementById("noteCounter");
+      const ta = document.getElementById("noteTextarea");
+      if (!el || !ta) return;
+      const text = ta.value || "";
+      const trimmed = text.trim();
+      const words = trimmed ? trimmed.split(/\s+/).length : 0;
+      const chars = text.length;
+      el.textContent = `${words} word${words === 1 ? "" : "s"} · ${chars} char${chars === 1 ? "" : "s"}`;
+    }
+    document.getElementById("noteTextarea").addEventListener("input", updateNoteCounter);
+
     window.openNotesDrawer = function(unitId, code, title, topics = "") {
       lastFocusedBeforeDrawer = document.activeElement;
       activeUnitId = unitId;
@@ -2286,6 +2299,7 @@
       document.getElementById("drawerUnitTitle").textContent = title;
       const note = notesState[unitId] || { content: "", tags: "" };
       document.getElementById("noteTextarea").value = note.content || "";
+      updateNoteCounter();
       document.getElementById("noteTagsInput").value = (note.tags || []).join(", ");
       previewMode = false;
       document.getElementById("noteMdToolbar").classList.remove("hidden");
@@ -2409,6 +2423,7 @@
       if (!ta || previewMode) return;
       const next = computeMarkdownEdit(ta.value, ta.selectionStart, ta.selectionEnd, action);
       ta.value = next.value;
+      updateNoteCounter();
       ta.focus();
       ta.setSelectionRange(next.selStart, next.selEnd);
     }
@@ -2505,6 +2520,7 @@
           } else {
             const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
             ta.value = prefix + (quizRes.text || "");
+            updateNoteCounter();
             showToast("Quiz added as Markdown notes! Click Save Note.");
           }
         } else {
@@ -2516,9 +2532,11 @@
           const prefix = ta.value ? `${ta.value}\n\n---\n\n` : "";
           const reply = await callGemini(prompt, (fullText) => {
             ta.value = prefix + fullText;
+            updateNoteCounter();
             ta.scrollTop = ta.scrollHeight;
           });
           ta.value = prefix + reply;
+          updateNoteCounter();
           showToast("AI content added to note! Click Save Note.");
         }
       } catch (err) {
@@ -4925,6 +4943,7 @@
       }).join("\n\n");
       const ta = document.getElementById("noteTextarea");
       ta.value = ta.value ? `${ta.value}\n\n---\n\n${md}` : md;
+      updateNoteCounter();
       closeQuizModal();
       showToast("Quiz saved to note editor! Click Save Note.");
     });
