@@ -4,6 +4,30 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>B.Tech CSE Study Portal · Sem I & II (NEP 2024-25)</title>
+  <!-- Favicon: inline amber book icon -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='7' y='9' width='50' height='46' rx='7' fill='%23D97706'/%3E%3Cpath d='M32 19c-7-5-14-4-19-2v25c6-2 13-3 19 2 6-5 13-4 19-2V17c-5-2-12-3-19 2Z' fill='%23FEF3C7'/%3E%3Cpath d='M32 19v25' stroke='%23D97706' stroke-width='2'/%3E%3C/svg%3E"
+  />
+
+  <!-- Basic SEO metadata -->
+  <meta
+    name="description"
+    content="A focused B.Tech CSE Study Portal offering study resources and learning materials for Semester I and II."
+  />
+
+  <!-- Open Graph metadata -->
+  <meta property="og:title" content="B.Tech CSE Study Portal | Semesters I &amp; II" />
+  <meta
+    property="og:description"
+    content="Explore study resources and learning materials for B.Tech Computer Science and Engineering Semester I and II."
+  />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://btech-cse-portal.vercel.app/" />
+
+  <!-- Twitter/X card metadata -->
+  <meta name="twitter:card" content="summary" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Vercel Web Analytics -->
@@ -49,6 +73,16 @@
       background-color: #FCFBF7;
       color: #1C1917;
       font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible,
+    a:focus-visible,
+    [role="button"]:focus-visible {
+      outline: 2px solid #D97706;
+      outline-offset: 2px;
     }
 
     .ambient-glow {
@@ -263,17 +297,24 @@
       .no-print,
       #fabAiTutor,
       #aiTutorPanel,
+      #fabPomodoro,
+      #pomodoroPanel,
       #notesDrawer,
       #notesDrawerBackdrop,
       #toast,
       #privacyModal,
       #view-syllabus,
       #view-animations,
+      #view-gpa,
       #view-notes {
         display: none !important;
       }
       #printNotesBooklet {
         display: block !important;
+      }
+      /* Printing from the PYQ view prints the paper list, not an older notes booklet */
+      main:has(#view-pyq:not(.hidden)) ~ #printNotesBooklet {
+        display: none !important;
       }
       .print-unit-card {
         break-inside: avoid;
@@ -308,23 +349,27 @@
       </div>
 
       <!-- Primary View Navigation -->
-      <nav class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
         <button data-view="syllabus" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-amberSoft text-amberDeep">Syllabus</button>
         <button data-view="animations" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
+        <button data-view="pyq" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">PYQ</button>
         <button data-view="graph" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
         <button data-view="notes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Notes Workspace</button>
+        <button data-view="gpa" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">GPA Calc</button>
       </nav>
 
       <!-- Spacer for balanced header -->
       <div class="hidden sm:block w-9"></div>
     </div>
 
-    <!-- Mobile View Navigation -->
-    <div class="md:hidden border-t border-warmBorder px-4 py-2 flex items-center gap-1 bg-cream/95">
+    <!-- Mobile View Navigation (merged: keeps ARIA nav attributes + horizontal scroll for 5 tabs) -->
+    <div role="navigation" aria-label="Mobile navigation" class="md:hidden border-t border-warmBorder px-3 py-2 flex items-center gap-1 bg-cream/95 overflow-x-auto">
       <button data-view="syllabus" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep">Syllabus</button>
       <button data-view="animations" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Visual Lab</button>
+      <button data-view="pyq" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">PYQ</button>
       <button data-view="graph" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Map</button>
       <button data-view="notes" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Notes</button>
+      <button data-view="gpa" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">GPA</button>
     </div>
   </header>
 
@@ -354,7 +399,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="globalSearch" type="text" placeholder="Search subjects, units, topics..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+            <input id="globalSearch" type="text" aria-label="Search subjects, units, and topics" placeholder="Search subjects, units, topics..." class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
           </div>
         </div>
       </div>
@@ -475,8 +520,8 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="simSearch" type="text" placeholder="Search simulations by subject, topic, or code..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
-          <button id="clearSimSearch" type="button" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
+          <input id="simSearch" type="text" aria-label="Search simulations by subject, topic, or code" placeholder="Search simulations by subject, topic, or code..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+          <button id="clearSimSearch" type="button" aria-label="Clear simulation search" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -487,7 +532,7 @@
         </div>
       </div>
 
-      <!-- Lab Tabs (All 12 Subjects) -->
+      <!-- Lab Tabs (All 12 Subjects + Recursion & Pointers) -->
       <div id="simTabsContainer" class="flex flex-wrap gap-2 mb-6">
         <button data-sim="algo" data-sem="sem1" data-keywords="c programming problem solving bubble sort selection sort binary search array bcb1t03" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight transition-all">Search & Sort (C)</button>
         <button data-sim="logic" data-sem="sem1" data-keywords="bee electronics digital logic gates and or not xor nand truth table bcb1t04" class="sim-tab px-3.5 py-2 rounded-xl text-xs font-medium bg-white text-stoneMuted border border-warmBorder hover:border-amberMid transition-all">Logic Gates (BEE)</button>
@@ -896,6 +941,54 @@
       </div>
     </section>
 
+    <!-- ======================= VIEW: PREVIOUS YEAR QUESTION PAPERS ======================= -->
+    <section id="view-pyq" class="hidden animate-fade-slide">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberSoft border border-amberLight text-amberDeep text-xs font-medium mb-3">
+            CIE &amp; SEE Exam Archive
+          </span>
+          <h2 class="font-serif text-3xl sm:text-4xl font-semibold tracking-tight text-charcoal">
+            Previous Year <span class="italic font-normal text-amberDeep">Question Papers</span>
+          </h2>
+          <p class="mt-2 text-sm text-stoneMuted max-w-2xl">Keep your question papers in one place, sorted by semester, subject and exam. Papers you upload are saved only in this browser.</p>
+        </div>
+        <button id="pyqOpenUploadBtn" type="button" class="no-print self-start sm:self-auto shrink-0 px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">+ Upload Paper</button>
+      </div>
+
+      <!-- Search & Filters (PYQ) -->
+      <div class="no-print flex flex-col lg:flex-row lg:items-center gap-3 mb-3">
+        <div class="relative flex-1 min-w-0">
+          <svg class="w-4 h-4 text-stoneMuted absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input id="pyqSearch" type="search" aria-label="Search question papers" placeholder="Search by subject, code, year, notes or tag..." class="w-full pl-10 pr-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+        </div>
+        <div role="group" aria-label="Filter by semester" class="inline-flex items-center p-1 rounded-xl bg-white border border-warmBorder shadow-sm self-start">
+          <button type="button" data-pyq-sem="all" aria-pressed="true" class="pyq-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all bg-amberSoft text-amberDeep">All</button>
+          <button type="button" data-pyq-sem="sem1" aria-pressed="false" class="pyq-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stoneMuted hover:text-charcoal">Semester I</button>
+          <button type="button" data-pyq-sem="sem2" aria-pressed="false" class="pyq-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stoneMuted hover:text-charcoal">Semester II</button>
+        </div>
+        <div class="grid grid-cols-2 gap-3 lg:flex">
+          <select id="pyqSubjectFilter" aria-label="Filter by subject" class="w-full min-w-0 lg:w-56 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amberMid/40 shadow-sm"></select>
+          <select id="pyqExamFilter" aria-label="Filter by exam type" class="w-full min-w-0 lg:w-40 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium focus:outline-none focus:ring-2 focus:ring-amberMid/40 shadow-sm"></select>
+        </div>
+      </div>
+      <p id="pyqCount" role="status" class="text-xs text-stoneMuted mb-4 min-h-[1rem]"></p>
+
+      <div id="pyqList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <details class="no-print mt-6 bg-white rounded-2xl border border-warmBorder shadow-sm p-4 sm:p-5 text-xs text-stoneMuted">
+        <summary class="cursor-pointer text-sm font-medium text-charcoal">Share a paper with everyone (optional)</summary>
+        <ol class="mt-3 space-y-1.5 list-decimal pl-5 leading-relaxed">
+          <li>Check that the paper is readable, and that no name or roll number is visible on it.</li>
+          <li>Press <strong>Download</strong> on its card, then <strong>Copy JSON</strong>. The JSON holds the paper&apos;s details, with your notes and tags, but not the file.</li>
+          <li>Open a pull request on <a href="https://github.com/rohan-kakde/btech-cse-portal" target="_blank" rel="noopener noreferrer" class="text-amberDeep underline underline-offset-2">the GitHub repository</a>, attach the file and paste the JSON into the description.</li>
+        </ol>
+      </details>
+    </section>
+
     <!-- ======================= VIEW 3: NOTES WORKSPACE ======================= -->
     <section id="view-notes" class="hidden animate-fade-slide">
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
@@ -925,8 +1018,8 @@
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
           </svg>
-          <input id="notesSearch" type="text" placeholder="Search notes by subject, unit, content, or tag..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
-          <button id="clearNotesSearch" type="button" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
+          <input id="notesSearch" type="text" aria-label="Search notes by subject, unit, content, or tag" placeholder="Search notes by subject, unit, content, or tag..." class="w-full pl-10 pr-9 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+          <button id="clearNotesSearch" type="button" aria-label="Clear notes search" title="Clear search" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 rounded-md text-stoneMuted hover:text-charcoal hover:bg-cream">
             <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
           </button>
         </div>
@@ -936,6 +1029,8 @@
           <button data-notes-sem="sem2" class="notes-sem-btn px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-stoneMuted hover:text-charcoal">Semester II</button>
         </div>
       </div>
+
+      <div id="notesTagFilters" class="hidden flex-wrap items-center gap-1.5 mb-4" role="group" aria-label="Filter notes by tag"></div>
 
       <div id="allNotesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
@@ -961,7 +1056,7 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input id="graphSearch" type="text" placeholder="Find a unit or topic..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-warmBorder text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
+            <input id="graphSearch" type="text" aria-label="Find a unit or topic in concept map" placeholder="Find a unit or topic..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-white border border-warmBorder text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid transition-all shadow-sm" />
           </div>
           <button id="btnClearGraphSelect" type="button" class="hidden px-3 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition shadow-sm">
             Clear Selection
@@ -996,6 +1091,74 @@
       <!-- Selected Unit Inspector -->
       <div id="graphInspector" class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
         <p class="text-xs sm:text-sm text-stoneMuted">Click or hover any unit node above to inspect its prerequisites, downstream Semester II topics, and completion status.</p>
+      </div>
+    </section>
+
+    <!-- ======================= VIEW 5: GPA / SGPA CALCULATOR ======================= -->
+    <section id="view-gpa" class="hidden animate-fade-slide">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="inline-block px-3 py-1 rounded-full bg-amberSoft border border-amberLight text-amberDeep text-xs font-medium mb-2">NEP 2024-25 · 20 Credits / Semester</span>
+          <h2 class="font-serif text-2xl sm:text-3xl font-bold text-charcoal">SGPA &amp; CGPA Calculator</h2>
+          <p class="text-sm text-stoneMuted mt-1">Select expected or earned grades for each course to calculate your weighted Semester SGPA and combined first-year CGPA.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <div id="gpaSemTabs" class="inline-flex bg-white p-1 rounded-xl border border-warmBorder shadow-sm" role="tablist" aria-label="Select semester">
+            <button type="button" data-gpa-sem="sem1" role="tab" aria-selected="true" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amberSoft text-amberDeep transition">Semester I (20 cr)</button>
+            <button type="button" data-gpa-sem="sem2" role="tab" aria-selected="false" class="px-3.5 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition">Semester II (20 cr)</button>
+          </div>
+          <button id="gpaResetSemBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium text-charcoal hover:border-amberMid transition shadow-sm">Reset Sem</button>
+          <button id="gpaResetAllBtn" type="button" class="px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs font-medium text-stoneMuted hover:text-charcoal hover:border-amberMid transition shadow-sm">Reset All</button>
+        </div>
+      </div>
+
+      <!-- Live Summary Cards -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+          <div id="gpaSemLabel" class="text-[11px] font-mono uppercase tracking-wider text-stoneMuted">Semester I SGPA</div>
+          <div id="gpaSgpaValue" class="font-mono text-3xl font-bold text-amberDeep mt-1 tabular-nums">0.00</div>
+          <p id="gpaSgpaMeta" class="text-xs text-stoneMuted mt-1">0 / 20 credits graded</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-stoneMuted">Credits Earned</div>
+          <div id="gpaCreditsEarned" class="font-mono text-3xl font-bold text-charcoal mt-1 tabular-nums">0 / 20</div>
+          <p id="gpaCreditsMeta" class="text-xs text-stoneMuted mt-1">Select grades below</p>
+        </div>
+        <div class="bg-white rounded-2xl border border-warmBorder p-5 shadow-sm">
+          <div class="text-[11px] font-mono uppercase tracking-wider text-stoneMuted">Combined First-Year CGPA</div>
+          <div id="gpaCgpaValue" class="font-mono text-3xl font-bold text-charcoal mt-1 tabular-nums">0.00</div>
+          <p id="gpaCgpaMeta" class="text-xs text-stoneMuted mt-1">0 / 40 credits earned across Sem I &amp; II</p>
+        </div>
+      </div>
+
+      <!-- Edge-Case Notice Banner -->
+      <div id="gpaEdgeNotice" class="hidden mb-5 px-4 py-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium" role="status" aria-live="polite"></div>
+
+      <!-- Course Grading Table -->
+      <div class="bg-white rounded-2xl border border-warmBorder shadow-sm overflow-hidden mb-5">
+        <div class="hidden sm:grid sm:grid-cols-12 gap-3 px-5 py-3 bg-cream/80 border-b border-warmBorder text-[11px] font-mono uppercase tracking-wider text-stoneMuted">
+          <div class="col-span-6">Course</div>
+          <div class="col-span-2 text-center">Credits</div>
+          <div class="col-span-2">Grade</div>
+          <div class="col-span-2 text-right">Credit Pts</div>
+        </div>
+        <div id="gpaCourseList" class="divide-y divide-warmBorder"></div>
+      </div>
+
+      <!-- Grade Scale Reference -->
+      <div class="bg-cream/70 rounded-2xl border border-warmBorder p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs text-stoneMuted">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="font-medium text-charcoal mr-1">Grade Scale:</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">O = 10</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">A+ = 9</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">A = 8</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">B+ = 7</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">B = 6</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">C = 5</span>
+          <span class="px-2 py-0.5 rounded-md bg-white border border-warmBorder font-mono text-[11px]">P = 4</span>
+          <span class="px-2 py-0.5 rounded-md bg-rose-50 border border-rose-200 text-rose-700 font-mono text-[11px]">F = 0 (0 cr)</span>
+        </div>
+        <div class="font-mono text-[11px] text-stoneMuted shrink-0">SGPA = &Sigma;(Credits &times; GP) / &Sigma;(Attempted Credits)</div>
       </div>
     </section>
 
@@ -1041,6 +1204,7 @@
             <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li>
           </ul>
           <p class="text-[11px]">You can export or import a JSON backup anytime in <strong>Notes Workspace</strong>, or clear this data from your browser settings.</p>
+          <p class="text-xs">Question papers you upload in <strong>PYQ</strong> are kept in this browser&apos;s <code class="font-mono text-[11px] text-charcoal">IndexedDB</code> (<code class="font-mono text-[11px] text-charcoal">btech_cse_pyq_v1</code>). They are never uploaded anywhere and are not part of the JSON backup.</p>
         </div>
 
         <div class="p-4 rounded-xl bg-cream border border-warmBorder space-y-1.5">
@@ -1069,15 +1233,91 @@
     </div>
   </dialog>
 
+  <!-- ======================= PYQ UPLOAD & PREVIEW MODALS ======================= -->
+  <dialog id="pyqUploadModal" aria-labelledby="pyqUploadTitle" class="w-[92vw] max-w-lg max-h-[90vh] m-auto rounded-2xl border border-warmBorder bg-white p-0 overflow-hidden text-charcoal shadow-2xl no-print">
+    <form id="pyqForm" novalidate class="flex flex-col max-h-[90vh]">
+      <div class="p-5 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3 shrink-0">
+        <div class="min-w-0">
+          <h2 id="pyqUploadTitle" class="font-serif text-xl font-semibold">Upload a Question Paper</h2>
+          <p class="text-xs text-stoneMuted mt-0.5">Saved only in this browser.</p>
+        </div>
+        <button type="button" data-pyq-close aria-label="Close upload form" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label for="pyqFile" class="text-xs font-medium text-charcoal block mb-1">Question paper</label>
+          <input id="pyqFile" type="file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" aria-describedby="pyqFileHelp pyqFileError" class="w-full text-xs text-stoneMuted rounded-xl border border-warmBorder bg-cream p-2 file:mr-3 file:px-3 file:py-1.5 file:rounded-lg file:border-0 file:bg-amberSoft file:text-amberDeep file:text-xs file:font-medium file:cursor-pointer" />
+          <p id="pyqFileHelp" class="mt-1 text-[11px] text-stoneMuted">PDF, PNG, JPG or WebP, up to 10 MB.</p>
+          <p id="pyqFileError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqSemester" class="text-xs font-medium text-charcoal block mb-1">Semester</label>
+          <select id="pyqSemester" aria-describedby="pyqSemesterError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></select>
+          <p id="pyqSemesterError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqSubject" class="text-xs font-medium text-charcoal block mb-1">Subject</label>
+          <select id="pyqSubject" aria-describedby="pyqSubjectError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></select>
+          <p id="pyqSubjectError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqYear" class="text-xs font-medium text-charcoal block mb-1">Exam year</label>
+          <input id="pyqYear" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="e.g. 2025" aria-describedby="pyqYearError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
+          <p id="pyqYearError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div>
+          <label for="pyqExamType" class="text-xs font-medium text-charcoal block mb-1">Exam type</label>
+          <select id="pyqExamType" aria-describedby="pyqExamTypeError" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></select>
+          <p id="pyqExamTypeError" class="hidden mt-1 text-[11px] font-medium text-rose-700"></p>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="pyqTags" class="text-xs font-medium text-charcoal block mb-1">Tags <span class="text-stoneMuted font-normal">(optional, separate with commas)</span></label>
+          <input id="pyqTags" type="text" maxlength="120" autocomplete="off" placeholder="important, unit 3" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="pyqNotes" class="text-xs font-medium text-charcoal block mb-1">Notes <span class="text-stoneMuted font-normal">(optional)</span></label>
+          <textarea id="pyqNotes" rows="2" maxlength="300" placeholder="Anything worth remembering about this paper" class="w-full px-3 py-2 rounded-xl bg-white border border-warmBorder text-sm focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid"></textarea>
+        </div>
+      </div>
+
+      <div class="px-5 py-3.5 border-t border-warmBorder bg-cream/60 shrink-0">
+        <p id="pyqFormError" role="alert" class="hidden mb-3 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700"></p>
+        <div class="flex items-center justify-end gap-2">
+          <button type="button" data-pyq-close class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition">Cancel</button>
+          <button id="pyqSaveBtn" type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm disabled:opacity-50 disabled:cursor-not-allowed">Save Paper</button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="pyqPreviewModal" aria-labelledby="pyqPreviewTitle" class="w-[96vw] max-w-4xl max-h-[92vh] m-auto rounded-2xl border border-warmBorder bg-white p-0 overflow-hidden text-charcoal shadow-2xl no-print">
+    <div class="flex flex-col h-[92vh]">
+      <div class="p-4 border-b border-warmBorder bg-cream/60 flex items-start justify-between gap-3 shrink-0">
+        <h2 id="pyqPreviewTitle" class="font-serif text-lg font-semibold min-w-0 break-words"></h2>
+        <button type="button" data-pyq-close aria-label="Close preview" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+      <div id="pyqPreviewBody" class="flex-1 min-h-0 overflow-auto bg-stone-100"></div>
+      <div class="px-4 py-3 border-t border-warmBorder bg-cream/60 flex flex-wrap items-center justify-end gap-2 shrink-0">
+        <a id="pyqPreviewOpen" target="_blank" rel="noopener" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder text-charcoal hover:border-amberMid transition">Open in New Tab</a>
+        <a id="pyqPreviewDownload" class="px-4 py-2 rounded-xl text-xs font-semibold bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Download</a>
+      </div>
+    </div>
+  </dialog>
+
   <!-- ======================= NOTES DRAWER ======================= -->
   <div id="notesDrawerBackdrop" class="fixed inset-0 bg-charcoal/25 backdrop-blur-[2px] z-40 hidden transition-opacity no-print"></div>
-  <aside id="notesDrawer" class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-warmBorder shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col overflow-hidden no-print">
+  <aside id="notesDrawer" role="dialog" aria-modal="true" aria-labelledby="drawerUnitTitle" class="fixed top-0 right-0 h-full w-full max-w-md bg-white border-l border-warmBorder shadow-2xl z-50 transform translate-x-full transition-transform duration-300 flex flex-col overflow-hidden no-print">
     <div class="p-5 border-b border-warmBorder flex items-start justify-between gap-3 bg-cream/60">
       <div class="min-w-0">
         <span id="drawerUnitCode" class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep">CODE</span>
         <h3 id="drawerUnitTitle" class="font-serif text-lg font-semibold mt-1 truncate">Unit Notes</h3>
       </div>
-      <button id="closeDrawerBtn" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal">
+      <button id="closeDrawerBtn" type="button" aria-label="Close notes drawer" class="p-1.5 rounded-lg hover:bg-warmBorder/50 text-stoneMuted hover:text-charcoal">
         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
       </button>
     </div>
@@ -1138,13 +1378,13 @@
       </div>
 
       <!-- Markdown Textarea & Live Preview -->
-      <textarea id="noteTextarea" rows="10" placeholder="Write your study notes here or click an AI button above..." class="w-full p-3 rounded-xl bg-cream border border-warmBorder text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid resize-y"></textarea>
+      <textarea id="noteTextarea" rows="10" aria-label="Study notes Markdown editor" placeholder="Write your study notes here or click an AI button above..." class="w-full p-3 rounded-xl bg-cream border border-warmBorder text-xs font-mono leading-relaxed focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid resize-y"></textarea>
       <div id="notePreviewBox" class="hidden w-full min-h-[200px] p-3 rounded-xl bg-cream border border-warmBorder text-xs leading-relaxed overflow-y-auto md-content min-w-0"></div>
 
       <!-- Tags -->
       <div>
         <label class="text-xs font-medium text-stoneMuted block mb-1.5">Tags (comma separated)</label>
-        <input id="noteTagsInput" type="text" placeholder="exam, important, formula" class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
+        <input id="noteTagsInput" type="text" aria-label="Note tags (comma separated)" placeholder="exam, important, formula" class="w-full px-3 py-2 rounded-xl bg-cream border border-warmBorder text-xs focus:outline-none focus:ring-2 focus:ring-amberMid/40 focus:border-amberMid" />
       </div>
     </div>
 
@@ -1223,7 +1463,7 @@
   </div>
 
   <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-charcoal text-white text-xs font-medium shadow-lg transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none no-print"></div>
 
   <!-- Back to Top Button (stacked above the toast, bottom-right) -->
   <button id="backToTop" type="button" aria-label="Back to top" title="Back to top" class="fixed bottom-20 right-5 z-40 w-11 h-11 inline-flex items-center justify-center rounded-full bg-amberDeep text-white shadow-lg hover:bg-amber-700 focus-visible:ring-2 focus-visible:ring-amberMid focus-visible:ring-offset-2 transition-all duration-300 opacity-0 pointer-events-none no-print">
@@ -1231,11 +1471,11 @@
   </button>
 
   <!-- Floating Ask AI Tutor Button & Panel -->
-  <button id="fabAiTutor" title="Ask Gemini AI Tutor" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amberDeep text-white text-xs font-semibold shadow-lg hover:bg-amber-700 transition-all no-print">
+  <button id="fabAiTutor" type="button" aria-label="Toggle AI Study Tutor" aria-expanded="false" aria-controls="aiTutorPanel" title="Ask Gemini AI Tutor" class="fixed bottom-5 left-5 z-40 inline-flex items-center gap-2 px-4 py-3 rounded-full bg-amberDeep text-white text-xs font-semibold shadow-lg hover:bg-amber-700 transition-all no-print">
     <span>✨ Ask AI Tutor</span>
   </button>
 
-  <div id="aiTutorPanel" class="fixed bottom-20 left-5 z-50 w-[92vw] max-w-sm bg-white rounded-2xl border border-warmBorder shadow-2xl hidden flex flex-col overflow-hidden no-print">
+  <div id="aiTutorPanel" role="dialog" aria-label="AI Study Tutor" class="fixed bottom-20 left-5 z-50 w-[92vw] max-w-sm bg-white rounded-2xl border border-warmBorder shadow-2xl hidden flex flex-col overflow-hidden no-print">
     <div class="px-4 py-3 bg-cream border-b border-warmBorder flex items-center justify-between">
       <div>
         <h4 class="font-serif font-semibold text-sm text-charcoal">AI Study Tutor</h4>
@@ -1246,7 +1486,25 @@
         <option value="hinglish">Hinglish</option>
         <option value="hi">Hindi</option>
       </select>
-      <button id="closeAiTutorBtn" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
+      <div class="flex items-center gap-1">
+        <button id="clearAiTutorBtn" type="button" title="Clear chat" aria-label="Clear chat" class="p-1.5 rounded-lg hover:bg-amberSoft text-stoneMuted hover:text-amberDeep transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/40">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="3 6 5 6 21 6"></polyline>
+            <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path>
+            <path d="M10 11v6"></path>
+            <path d="M14 11v6"></path>
+            <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path>
+          </svg>
+        </button>
+        <button id="closeAiTutorBtn" type="button" aria-label="Close AI Study Tutor" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
+      </div>
+    </div>
+    <div id="aiTutorClearConfirm" class="hidden px-4 py-2.5 bg-amberSoft/70 border-b border-amberLight flex items-center justify-between gap-2 text-xs">
+      <span class="text-charcoal font-medium">Clear this chat?</span>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="cancelClearAiTutorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-white border border-warmBorder text-stoneMuted hover:text-charcoal transition">Cancel</button>
+        <button id="confirmClearAiTutorBtn" type="button" class="px-2.5 py-1 rounded-lg bg-amberDeep text-white font-semibold hover:bg-amber-700 transition">Clear</button>
+      </div>
     </div>
     <div id="aiTutorMessages" class="p-4 h-64 overflow-y-auto space-y-3 text-xs">
       <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
@@ -1264,7 +1522,7 @@
       <button id="aiTutorVoiceStopBtn" type="button" class="text-[10px] font-semibold text-amberDeep hover:underline shrink-0">Stop</button>
     </div>
     <form id="aiTutorForm" class="p-3 border-t border-warmBorder flex items-center gap-2 bg-cream/60">
-      <input id="aiTutorInput" type="text" placeholder="Ask a doubt..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
+      <input id="aiTutorInput" type="text" aria-label="Ask a study doubt" placeholder="Ask a doubt..." class="flex-1 min-w-0 px-3 py-2 rounded-xl bg-white border border-warmBorder text-xs focus:outline-none focus:border-amberMid" required />
       <button id="aiTutorMicBtn" type="button" aria-label="Start voice input" aria-pressed="false" title="Voice input" class="p-2 rounded-xl bg-white border border-warmBorder text-stoneMuted hover:text-amberDeep hover:border-amberMid hover:bg-amberSoft/50 transition shrink-0 flex items-center justify-center">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
@@ -1274,6 +1532,76 @@
       </button>
       <button id="aiTutorSubmit" type="submit" class="px-3.5 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition shrink-0">Send</button>
     </form>
+  </div>
+
+  <!-- Floating Pomodoro Study Timer Button & Panel -->
+  <button id="fabPomodoro" type="button" aria-expanded="false" aria-controls="pomodoroPanel" aria-label="Toggle Pomodoro study timer" title="Pomodoro Study Timer" class="fixed bottom-5 right-4 sm:right-5 z-40 inline-flex items-center gap-2 px-3.5 py-2.5 rounded-full bg-white border border-warmBorder text-charcoal text-xs font-semibold shadow-lg hover:border-amberMid hover:bg-amberSoft/40 transition-all no-print">
+    <span id="pomodoroFabDot" class="hidden relative flex h-2 w-2 shrink-0">
+      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-amberMid opacity-75"></span>
+      <span class="relative inline-flex rounded-full h-2 w-2 bg-amberDeep"></span>
+    </span>
+    <svg class="w-4 h-4 text-amberDeep shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="13" r="8" />
+      <path d="M12 9v4l2 2" />
+      <path d="M9 2h6" />
+    </svg>
+    <span id="pomodoroFabTime" class="font-mono font-semibold tabular-nums">25:00</span>
+    <span id="pomodoroFabMode" class="text-[10px] font-medium text-stoneMuted">Focus</span>
+  </button>
+
+  <div id="pomodoroPanel" role="region" aria-label="Pomodoro study timer" class="fixed bottom-20 right-4 sm:right-5 z-50 w-[calc(100vw-2rem)] max-w-xs bg-white rounded-2xl border border-warmBorder shadow-2xl hidden flex flex-col overflow-hidden no-print">
+    <div class="px-4 py-3 bg-cream border-b border-warmBorder flex items-center justify-between gap-2">
+      <div>
+        <h4 class="font-serif font-semibold text-sm text-charcoal">Pomodoro Timer</h4>
+        <p class="text-[10px] text-stoneMuted font-mono">Focus &amp; break intervals</p>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button id="pomodoroSoundBtn" type="button" aria-pressed="true" title="Mute chime" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white border border-warmBorder text-[11px] font-medium text-charcoal hover:border-amberMid transition">
+          <svg id="pomodoroSoundIcon" class="w-3.5 h-3.5 text-amberDeep shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          </svg>
+          <span id="pomodoroSoundLabel">Chime</span>
+        </button>
+        <button id="closePomodoroBtn" type="button" aria-label="Collapse timer" title="Collapse" class="p-1 rounded-lg hover:bg-warmBorder/50 text-stoneMuted">✕</button>
+      </div>
+    </div>
+
+    <div class="p-4 space-y-3.5">
+      <div id="pomodoroModeTabs" class="bg-cream p-1 rounded-xl border border-warmBorder grid grid-cols-3 gap-1" role="tablist" aria-label="Timer mode">
+        <button type="button" data-pomo-mode="focus" role="tab" aria-selected="true" class="px-2 py-1.5 rounded-lg text-[11px] font-semibold transition bg-white text-amberDeep shadow-sm border border-amberLight">Focus 25m</button>
+        <button type="button" data-pomo-mode="short" role="tab" aria-selected="false" class="px-2 py-1.5 rounded-lg text-[11px] font-medium transition text-stoneMuted hover:text-charcoal">Short 5m</button>
+        <button type="button" data-pomo-mode="long" role="tab" aria-selected="false" class="px-2 py-1.5 rounded-lg text-[11px] font-medium transition text-stoneMuted hover:text-charcoal">Long 15m</button>
+      </div>
+
+      <div class="text-center py-1">
+        <div id="pomodoroDisplay" class="font-mono text-4xl font-semibold tracking-tight text-charcoal tabular-nums">25:00</div>
+        <p id="pomodoroStatusLabel" class="text-[11px] text-stoneMuted mt-1">Ready to focus</p>
+        <div class="mt-3 h-1.5 w-full bg-warmBorder/60 rounded-full overflow-hidden">
+          <div id="pomodoroProgressBar" class="h-full bg-amberDeep rounded-full transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div id="pomodoroBanner" class="hidden bg-amberSoft/70 border border-amberLight text-amberDeep text-[11px] rounded-xl px-3 py-2 text-center font-medium" role="status" aria-live="polite"></div>
+
+      <div class="flex items-center gap-2">
+        <button id="pomodoroToggleBtn" type="button" class="flex-1 px-4 py-2 rounded-xl bg-amberDeep text-white text-xs font-semibold hover:bg-amber-700 transition shadow-sm">Start</button>
+        <button id="pomodoroResetBtn" type="button" class="px-3.5 py-2 rounded-xl bg-cream border border-warmBorder text-charcoal text-xs font-medium hover:bg-warmBorder/40 transition">Reset</button>
+      </div>
+    </div>
+
+    <div class="px-4 py-2.5 bg-cream/70 border-t border-warmBorder flex items-center justify-between text-[11px] text-stoneMuted">
+      <div class="flex items-center gap-2">
+        <div id="pomodoroCycleDots" class="flex items-center gap-1" aria-label="Cycle progress">
+          <span class="w-2 h-2 rounded-full bg-warmBorder"></span>
+          <span class="w-2 h-2 rounded-full bg-warmBorder"></span>
+          <span class="w-2 h-2 rounded-full bg-warmBorder"></span>
+          <span class="w-2 h-2 rounded-full bg-warmBorder"></span>
+        </div>
+        <span><span id="pomodoroSessionsCount" class="font-mono font-semibold text-charcoal">0</span> sessions</span>
+      </div>
+      <button id="pomodoroClearSessionsBtn" type="button" class="hidden text-[11px] font-medium text-amberDeep hover:underline">Reset count</button>
+    </div>
   </div>
 
   <!-- Printable Notes Booklet (visible only in @media print) -->
@@ -1994,6 +2322,26 @@
       }
     }
 
+    const COURSE_LAB_MAP = {
+      BCB1T01: "chem",
+      BCB1T02: "matrix",
+      BCB1T03: "algo",
+      BCB1T04: "logic",
+      BVS1P01: "web",
+      BAE1T01: "comm",
+      BCB2T05: "fuzzy",
+      BCB2T06: "fiber",
+      BCB2T07: "python",
+      BCB2T08: "cpu",
+      BSE2P01: "linux",
+      BIK2T01: "iks"
+    };
+
+    function getCourseLabKey(courseCode) {
+      const primary = (courseCode || "").split(" / ")[0].trim();
+      return COURSE_LAB_MAP[primary] || null;
+    }
+
     function renderCourseCard(course) {
       if (currentCat !== "ALL" && course.category !== currentCat) return "";
       const matchSearch = (text) => !searchQuery || text.toLowerCase().includes(searchQuery.toLowerCase());
@@ -2008,6 +2356,10 @@
 
       const completedCount = course.units.filter(u => progressState[u.id] === "completed").length;
       const unitPct = course.units.length ? Math.round((completedCount / course.units.length) * 100) : 0;
+      const labKey = getCourseLabKey(course.code);
+      const labLinkHtml = labKey
+        ? `<button type="button" onclick="openSimulation('${labKey}')" aria-label="Open Visual Lab for ${course.name.replace(/"/g, "&quot;")}" class="no-print inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[11px] font-medium bg-amberSoft/80 hover:bg-amberSoft text-amberDeep border border-amberLight transition">Visual Lab →</button>`
+        : "";
 
       const unitsHtml = units.map(u => {
         const starred = starredUnits.has(u.id);
@@ -2015,7 +2367,7 @@
         const hasNote = !!notesState[u.id];
         return `
           <div class="accordion-item border-t border-warmBorder">
-            <div class="flex items-start justify-between gap-3 py-3 px-4 cursor-pointer hover:bg-cream/60 transition" onclick="this.parentElement.classList.toggle('open')">
+            <div role="button" tabindex="0" aria-expanded="false" class="accordion-header flex items-start justify-between gap-3 py-3 px-4 cursor-pointer hover:bg-cream/60 transition" onclick="toggleAccordion(this)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAccordion(this);}">
               <div class="min-w-0 flex-1">
                 <div class="flex flex-wrap items-center gap-2">
                   <span class="text-sm font-medium text-charcoal">${u.title}</span>
@@ -2062,6 +2414,7 @@
                 <span class="font-mono text-xs font-semibold px-2.5 py-0.5 rounded-md bg-amberSoft text-amberDeep border border-amberLight">${course.code}</span>
                 <span class="text-[11px] font-medium px-2 py-0.5 rounded-md bg-cream border border-warmBorder text-stoneMuted">${course.category}</span>
                 <span class="text-[11px] font-mono text-stoneMuted">${course.credits} Credits</span>
+                ${labLinkHtml}
               </div>
               <h3 class="font-serif text-xl font-semibold text-charcoal">${course.name}</h3>
               <p class="text-xs text-stoneMuted mt-1">${course.hours} · ${course.marks} · Min Pass: ${course.passing}</p>
@@ -2115,28 +2468,10 @@
                 </h2>
                 <div class="space-y-4">${sem2Cards || '<div class="bg-white rounded-2xl border border-warmBorder p-8 text-center text-xs text-stoneMuted">No topics found in Semester II.</div>'}</div>
               </div>
-        html = `
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <div>
-              <h2 class="font-serif text-2xl font-semibold mb-4 flex items-center justify-between">
-                <span>Semester I</span>
-                <span class="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-amberSoft text-amberDeep">20 Credits</span>
-              </h2>
-              <div class="space-y-4">${renderCourses(SYLLABUS.sem1)}</div>
-            </div>
-            <div>
-              <h2 class="font-serif text-2xl font-semibold mb-4 flex items-center justify-between">
-                <span>Semester II</span>
-                <span class="text-xs font-mono font-normal px-2.5 py-1 rounded-full bg-amberSoft text-amberDeep">20 Credits</span>
-              </h2>
-              <div class="space-y-4">${renderCourses(SYLLABUS.sem2)}</div>
             </div>
           `;
         }
       } else {
-        const sem = SYLLABUS[currentSem];
-        const cards = sem.courses.map(renderCourseCard).filter(Boolean).join("");
-        html = cards || `<div class="bg-white rounded-2xl border border-warmBorder p-12 text-center text-stoneMuted"><p class="font-serif text-lg font-medium text-charcoal">No topics found</p><p class="text-xs mt-1">Try another keyword or category filter.</p></div>`;
         html = renderCourses(SYLLABUS[currentSem]);
       }
       container.innerHTML = html;
@@ -2153,8 +2488,16 @@
     // Drawer Logic
     const drawer = document.getElementById("notesDrawer");
     const drawerBackdrop = document.getElementById("notesDrawerBackdrop");
+    window.toggleAccordion = function(headerEl) {
+      if (!headerEl || !headerEl.parentElement) return;
+      const isOpen = headerEl.parentElement.classList.toggle("open");
+      headerEl.setAttribute("aria-expanded", String(isOpen));
+    };
+
     let previewMode = false;
+    let lastFocusedBeforeDrawer = null;
     window.openNotesDrawer = function(unitId, code, title, topics = "") {
+      lastFocusedBeforeDrawer = document.activeElement;
       activeUnitId = unitId;
       activeUnitMeta = { code, title, topics };
       document.getElementById("drawerUnitCode").textContent = code;
@@ -2175,11 +2518,16 @@
       highlightStatusBtns(progressState[unitId] || "none");
       drawerBackdrop.classList.remove("hidden");
       drawer.classList.remove("translate-x-full");
+      document.getElementById("closeDrawerBtn").focus();
     };
 
     function closeNotesDrawer() {
       drawerBackdrop.classList.add("hidden");
       drawer.classList.add("translate-x-full");
+      if (lastFocusedBeforeDrawer && typeof lastFocusedBeforeDrawer.focus === "function") {
+        lastFocusedBeforeDrawer.focus();
+      }
+      lastFocusedBeforeDrawer = null;
     }
 
     function highlightStatusBtns(st) {
@@ -2413,20 +2761,71 @@
 
     // Floating Ask AI Tutor Panel
     const aiPanel = document.getElementById("aiTutorPanel");
-    document.getElementById("fabAiTutor").addEventListener("click", () => {
-      aiPanel.classList.toggle("hidden");
-      if (aiPanel.classList.contains("hidden")) stopVoiceInput();
-    });
-    document.getElementById("closeAiTutorBtn").addEventListener("click", () => {
+    const fabAiTutorBtn = document.getElementById("fabAiTutor");
+    const AI_TUTOR_WELCOME_HTML = `
+      <div class="p-3 rounded-xl bg-amberSoft/60 text-charcoal">
+        Hi! Ask me any doubt about <strong>Sem I or Sem II</strong> subjects (C, Python, Applied Algebra, Physics, CAO, BEE, Chemistry, MFCS, IKS).
+      </div>
+    `;
+    let aiTutorBusy = false;
+    let aiTutorSessionId = 0;
+
+    function setAiTutorOpen(open) {
+      aiPanel.classList.toggle("hidden", !open);
+      fabAiTutorBtn.setAttribute("aria-expanded", String(open));
+      if (open) {
+        document.getElementById("aiTutorInput").focus();
+      } else {
+        stopVoiceInput();
+        document.getElementById("aiTutorClearConfirm").classList.add("hidden");
+        fabAiTutorBtn.focus();
+      }
+    }
+
+    function resetAiTutorState() {
       stopVoiceInput();
-      aiPanel.classList.add("hidden");
+      aiTutorSessionId++;
+      aiTutorBusy = false;
+      if (micBtn) micBtn.disabled = false;
+      const box = document.getElementById("aiTutorMessages");
+      const input = document.getElementById("aiTutorInput");
+      const submitBtn = document.getElementById("aiTutorSubmit");
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
+      box.innerHTML = AI_TUTOR_WELCOME_HTML;
+      input.disabled = false;
+      input.value = "";
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Send";
+      submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+      input.focus();
+      showToast("Chat cleared");
+    }
+
+    fabAiTutorBtn.addEventListener("click", () => setAiTutorOpen(aiPanel.classList.contains("hidden")));
+    document.getElementById("closeAiTutorBtn").addEventListener("click", () => setAiTutorOpen(false));
+
+    document.getElementById("clearAiTutorBtn").addEventListener("click", () => {
+      const box = document.getElementById("aiTutorMessages");
+      if (box.children.length <= 1 && !aiTutorBusy) {
+        showToast("Chat is already empty");
+        document.getElementById("aiTutorInput").focus();
+        return;
+      }
+      document.getElementById("aiTutorClearConfirm").classList.toggle("hidden");
     });
 
-    let aiTutorBusy = false;
+    document.getElementById("cancelClearAiTutorBtn").addEventListener("click", () => {
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
+      document.getElementById("aiTutorInput").focus();
+    });
+
+    document.getElementById("confirmClearAiTutorBtn").addEventListener("click", resetAiTutorState);
+
     document.getElementById("aiTutorForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       if (aiTutorBusy) return;
       stopVoiceInput();
+      document.getElementById("aiTutorClearConfirm").classList.add("hidden");
       const input = document.getElementById("aiTutorInput");
       const submitBtn = document.getElementById("aiTutorSubmit");
       const micBtn = document.getElementById("aiTutorMicBtn");
@@ -2434,6 +2833,7 @@
       const q = input.value.trim();
       if (!q) return;
 
+      const reqSessionId = aiTutorSessionId;
       aiTutorBusy = true;
       input.value = "";
       input.disabled = true;
@@ -2450,6 +2850,7 @@
       try {
         let streamEl = null;
         const reply = await callGemini(`Student doubt (B.Tech CSE Sem 1/2): ${q}`, (fullText) => {
+          if (reqSessionId !== aiTutorSessionId) return;
           if (!streamEl) {
             const loader = document.getElementById(loadingId);
             streamEl = document.createElement("div");
@@ -2460,21 +2861,31 @@
           streamEl.innerHTML = renderMarkdown(fullText);
           box.scrollTop = box.scrollHeight;
         });
+        if (reqSessionId !== aiTutorSessionId) return;
         if (!streamEl) {
-          document.getElementById(loadingId).outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed md-content min-w-0">${renderMarkdown(reply)}</div>`;
+          const loader = document.getElementById(loadingId);
+          if (loader) {
+            loader.outerHTML = `<div class="p-3 rounded-xl bg-amberSoft/50 border border-amberLight text-charcoal mr-4 leading-relaxed md-content min-w-0">${renderMarkdown(reply)}</div>`;
+          }
         }
       } catch (err) {
+        if (reqSessionId !== aiTutorSessionId) return;
         const msg = (err && err.message) ? err.message : "AI assistant is busy right now. Please try again in a moment.";
         const safeMsg = msg.replace(/&/g, "&amp;").replace(/</g, "&lt;");
-        document.getElementById(loadingId).outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 mr-4">${safeMsg}</div>`;
+        const loader = document.getElementById(loadingId);
+        if (loader) {
+          loader.outerHTML = `<div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 mr-4">${safeMsg}</div>`;
+        }
       } finally {
-        input.disabled = false;
-        submitBtn.disabled = false;
-        if (micBtn) micBtn.disabled = false;
-        submitBtn.textContent = "Send";
-        submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
-        aiTutorBusy = false;
-        input.focus();
+        if (reqSessionId === aiTutorSessionId) {
+          input.disabled = false;
+          submitBtn.disabled = false;
+          if (micBtn) micBtn.disabled = false;
+          submitBtn.textContent = "Send";
+          submitBtn.classList.remove("opacity-60", "cursor-not-allowed");
+          aiTutorBusy = false;
+          input.focus();
+        }
       }
       box.scrollTop = box.scrollHeight;
     });
@@ -2635,10 +3046,63 @@
 
     let notesSearchQuery = "";
     let notesSemFilter = "all";
+    let notesTagFilter = "";
+
+    // Tags are matched case-insensitively and without a leading "#", so "Exam", "exam" and "#exam" are one tag.
+    function normalizeTag(t) {
+      return String(t == null ? "" : t).trim().replace(/^#+/, "").trim().toLowerCase();
+    }
+
+    // Unique tags across all saved notes: normalized key -> label shown on the chip.
+    function collectNoteTags() {
+      const tags = new Map();
+      Object.values(notesState).forEach(n => {
+        (n && Array.isArray(n.tags) ? n.tags : []).forEach(t => {
+          const key = normalizeTag(t);
+          if (key && !tags.has(key)) tags.set(key, String(t).trim().replace(/^#+/, "").trim());
+        });
+      });
+      return [...tags.entries()].sort((a, b) => a[0].localeCompare(b[0]));
+    }
+
+    function renderNotesTagChips() {
+      const row = document.getElementById("notesTagFilters");
+      const tags = collectNoteTags();
+      if (notesTagFilter && !tags.some(([key]) => key === notesTagFilter)) notesTagFilter = "";
+      row.innerHTML = "";
+      row.classList.toggle("hidden", !tags.length);
+      row.classList.toggle("flex", !!tags.length);
+      if (!tags.length) return;
+      const label = document.createElement("span");
+      label.className = "text-[11px] font-medium text-stoneMuted mr-1";
+      label.textContent = "Tags:";
+      row.appendChild(label);
+      tags.forEach(([key, text]) => {
+        const active = key === notesTagFilter;
+        const chip = document.createElement("button");
+        chip.type = "button";
+        chip.dataset.tag = key;
+        chip.setAttribute("aria-pressed", active ? "true" : "false");
+        chip.className = "notes-tag-chip px-2.5 py-1 rounded-full text-[11px] font-medium border transition focus:outline-none focus-visible:ring-2 focus-visible:ring-amberMid " +
+          (active ? "bg-amberDeep text-white border-amberDeep" : "bg-cream text-stoneMuted border-warmBorder hover:border-amberMid hover:text-charcoal");
+        chip.textContent = "#" + text;
+        row.appendChild(chip);
+      });
+    }
+
+    document.getElementById("notesTagFilters").addEventListener("click", (e) => {
+      const chip = e.target.closest(".notes-tag-chip");
+      if (!chip) return;
+      notesTagFilter = notesTagFilter === chip.dataset.tag ? "" : chip.dataset.tag;
+      renderAllNotes();
+      const again = [...document.querySelectorAll("#notesTagFilters .notes-tag-chip")].find(c => c.dataset.tag === chip.dataset.tag);
+      if (again) again.focus();
+    });
 
     window.resetNotesFilters = function() {
       notesSearchQuery = "";
       notesSemFilter = "all";
+      notesTagFilter = "";
       const input = document.getElementById("notesSearch");
       if (input) input.value = "";
       const clearBtn = document.getElementById("clearNotesSearch");
@@ -2682,7 +3146,8 @@
       const container = document.getElementById("allNotesContainer");
       const unitMap = Object.fromEntries(getAllUnits().map(u => [u.id, u]));
       const keys = Object.keys(notesState);
-      if (!keys.length && !notesSearchQuery && notesSemFilter === "all") {
+      renderNotesTagChips();
+      if (!keys.length && !notesSearchQuery && notesSemFilter === "all" && !notesTagFilter) {
         container.innerHTML = `<div class="col-span-full bg-white rounded-2xl border border-warmBorder p-12 text-center text-stoneMuted">No notes yet. Open any unit in the Syllabus view and click <strong>+ Add Note</strong>.</div>`;
         return;
       }
@@ -2692,6 +3157,7 @@
         const u = unitMap[id] || { title: id, courseCode: "UNIT", courseName: "", topics: "", sem: "", semKey: "" };
         const n = notesState[id];
         if (notesSemFilter !== "all" && u.semKey !== notesSemFilter) return false;
+        if (notesTagFilter && !(Array.isArray(n.tags) ? n.tags : []).some(t => normalizeTag(t) === notesTagFilter)) return false;
         if (!q) return true;
         const haystack = [
           u.title,
@@ -2709,7 +3175,7 @@
         container.innerHTML = `
           <div class="col-span-full bg-white rounded-2xl border border-warmBorder p-12 text-center">
             <p class="font-serif text-lg font-medium text-charcoal">No topics found</p>
-            <p class="text-xs text-stoneMuted mt-1">No saved notes match your current search or semester filter.</p>
+            <p class="text-xs text-stoneMuted mt-1">No saved notes match your current search, semester or tag filter.</p>
             <button type="button" onclick="resetNotesFilters()" class="mt-4 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">Clear filters</button>
           </div>
         `;
@@ -2843,11 +3309,15 @@
         stopAllSimTimers();
         document.getElementById("view-syllabus").classList.toggle("hidden", view !== "syllabus");
         document.getElementById("view-animations").classList.toggle("hidden", view !== "animations");
+        document.getElementById("view-pyq").classList.toggle("hidden", view !== "pyq");
         document.getElementById("view-graph").classList.toggle("hidden", view !== "graph");
         document.getElementById("view-notes").classList.toggle("hidden", view !== "notes");
+        document.getElementById("view-gpa").classList.toggle("hidden", view !== "gpa");
         if (view === "notes") renderAllNotes();
         if (view === "animations") initActiveSim();
+        if (view === "pyq") loadPyqPapers();
         if (view === "graph") renderConceptGraph();
+        if (view === "gpa" && typeof renderGpaCalculator === "function") renderGpaCalculator();
       });
     });
 
@@ -2880,6 +3350,8 @@
     function setAllUnitsOpen(open) {
       document.querySelectorAll("#syllabusContainer .accordion-item").forEach(item => {
         item.classList.toggle("open", open);
+        const header = item.querySelector(".accordion-header");
+        if (header) header.setAttribute("aria-expanded", String(open));
       });
     }
     document.getElementById("expandAllUnits").addEventListener("click", () => setAllUnitsOpen(true));
@@ -2988,6 +3460,7 @@
     }
 
     window.openSimulation = function(simId) {
+      if (!simId || !document.getElementById(`sim-${simId}`)) return;
       document.querySelectorAll(".nav-btn").forEach(b => {
         const isAnim = b.dataset.view === "animations";
         b.classList.toggle("bg-amberSoft", isAnim);
@@ -2995,8 +3468,10 @@
         b.classList.toggle("text-stoneMuted", !isAnim);
       });
       document.getElementById("view-syllabus").classList.add("hidden");
+      document.getElementById("view-pyq").classList.add("hidden");
       document.getElementById("view-graph").classList.add("hidden");
       document.getElementById("view-notes").classList.add("hidden");
+      document.getElementById("view-gpa").classList.add("hidden");
       document.getElementById("view-animations").classList.remove("hidden");
       const targetTab = document.querySelector(`.sim-tab[data-sim="${simId}"]`);
       if (targetTab && targetTab.classList.contains("hidden")) {
@@ -3076,18 +3551,14 @@
 
       const c = document.getElementById("canvasChem");
       const { ctx } = fitCanvas(c, 900, 220);
-      // Light source
       ctx.fillStyle = "#FEF3C7"; ctx.fillRect(40, 70, 80, 80);
       ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2; ctx.strokeRect(40, 70, 80, 80);
       ctx.fillStyle = "#1C1917"; ctx.font = "600 12px Inter"; ctx.fillText("Light I₀", 56, 115);
-      // Incoming beam
       ctx.fillStyle = "rgba(245, 158, 11, 0.85)"; ctx.fillRect(120, 96, 230, 28);
-      // Cuvette
       const cuvetteW = 90 * len;
       ctx.fillStyle = `rgba(217, 119, 6, ${Math.min(0.92, A * 0.45)})`;
       ctx.fillRect(350, 45, cuvetteW, 130);
       ctx.strokeStyle = "#1C1917"; ctx.lineWidth = 2; ctx.strokeRect(350, 45, cuvetteW, 130);
-      // Transmitted beam
       ctx.fillStyle = `rgba(245, 158, 11, ${Math.max(0.08, T / 100)})`;
       ctx.fillRect(350 + cuvetteW, 96, 480 - cuvetteW, 28);
       ctx.fillStyle = "#1C1917"; ctx.fillText(`I = ${T.toFixed(1)}%`, 760, 84);
@@ -3207,7 +3678,7 @@
       out.scrollTop = out.scrollHeight;
     });
 
-    // --- SIM 1: Search & Sort (Bubble Sort, Selection Sort, Linear Search, Binary Search) ---
+    // --- SIM 1: Search & Sort ---
     let algoArr = [64, 25, 12, 42, 11, 90, 34, 52, 78, 19];
     let algoHighlight = [];
     let algoFound = -1;
@@ -3455,7 +3926,6 @@
       const c = document.getElementById("canvasLogic");
       const { ctx } = fitCanvas(c, 420, 190);
 
-      // Wires
       ctx.lineWidth = 3;
       ctx.strokeStyle = inputA ? "#D97706" : "#A8A29E";
       ctx.beginPath(); ctx.moveTo(40, gate === "NOT" ? 95 : 65); ctx.lineTo(140, gate === "NOT" ? 95 : 65); ctx.stroke();
@@ -3468,7 +3938,6 @@
       ctx.strokeStyle = out ? "#10B981" : "#A8A29E";
       ctx.beginPath(); ctx.moveTo(270, 95); ctx.lineTo(380, 95); ctx.stroke();
 
-      // Gate box
       ctx.fillStyle = "#FEF3C7";
       ctx.strokeStyle = "#D97706";
       ctx.lineWidth = 2.5;
@@ -3479,14 +3948,12 @@
       ctx.textAlign = "center";
       ctx.fillText(gate, 205, 102);
 
-      // Output badge
       const badge = document.getElementById("logicOutputBadge");
       badge.textContent = out;
       badge.className = out
         ? "inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-emerald-100 text-emerald-700"
         : "inline-flex items-center px-3 py-1 rounded-full font-mono text-sm font-bold bg-stone-200 text-charcoal";
 
-      // Truth table
       const rows = gate === "NOT"
         ? [[0, "-", evalGate(gate, 0, 0)], [1, "-", evalGate(gate, 1, 0)]]
         : [[0, 0, evalGate(gate, 0, 0)], [0, 1, evalGate(gate, 0, 1)], [1, 0, evalGate(gate, 1, 0)], [1, 1, evalGate(gate, 1, 1)]];
@@ -3546,7 +4013,6 @@
       const c = document.getElementById("canvasFiber");
       const { ctx, w } = fitCanvas(c, 900, 260);
 
-      // Cladding & Core
       ctx.fillStyle = "#F5F5F4"; ctx.fillRect(0, 30, w, 200);
       ctx.fillStyle = "#FEF3C7"; ctx.fillRect(0, 75, w, 110);
       ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2;
@@ -3556,7 +4022,6 @@
       ctx.fillText(`Cladding (n₂ = ${safeN2.toFixed(2)})`, 14, 58);
       ctx.fillText(`Core (n₁ = ${n1.toFixed(2)})`, 14, 134);
 
-      // Light ray
       const stepX = Math.tan((angle * Math.PI) / 180) * 55;
       ctx.strokeStyle = isTIR ? "#D97706" : "#E11D48";
       ctx.lineWidth = 3;
@@ -3663,16 +4128,13 @@
       const { ctx, w, h } = fitCanvas(cv, 580, 300);
       const ox = w / 2, oy = h / 2, s = 45;
 
-      // Grid axes
       ctx.strokeStyle = "#E7E5E4"; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
 
-      // Unit square (dashed)
       ctx.strokeStyle = "#A8A29E"; ctx.setLineDash([4, 4]);
       ctx.strokeRect(ox, oy - s, s, s);
       ctx.setLineDash([]);
 
-      // Transformed parallelogram
       ctx.fillStyle = "rgba(253, 230, 138, 0.55)";
       ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.5;
       ctx.beginPath();
@@ -3963,7 +4425,6 @@
         privacyModal.showModal();
       });
 
-      // Fallback light-dismiss for browsers without native <dialog closedby="any">
       if (!("closedBy" in HTMLDialogElement.prototype)) {
         const isOutsideModal = (e) => {
           const r = privacyModal.getBoundingClientRect();
@@ -3980,9 +4441,423 @@
       }
     }
 
+    // ======================= PREVIOUS YEAR QUESTION PAPERS (PYQ) =======================
+    // Papers live in IndexedDB because localStorage only holds about 5 MB of text.
+    const PYQ_DB = "btech_cse_pyq_v1";
+    const PYQ_STORE = "papers";
+    const PYQ_MAX_MB = 10; // the upload form's help text says this too
+    const PYQ_MIN_YEAR = 2000;
+    const PYQ_EXAM_TYPES = ["CIE", "SEE", "Model / Practice"];
+    const PYQ_FILE_EXTENSIONS = { "application/pdf": "pdf", "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" };
+    const pyqEl = (id) => document.getElementById(id);
+    const pyqFilters = { sem: "all", subject: "all", exam: "all", query: "" };
+    let pyqPapers = [];
+    let pyqDbPromise = null;
+    let pyqPreviewUrl = null;
+
+    function escapePyqHtml(value) {
+      const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+      return String(value).replace(/[&<>"']/g, ch => entities[ch]);
+    }
+
+    // ----- Storage -----
+    function openPyqDb() {
+      if (!pyqDbPromise) {
+        pyqDbPromise = new Promise((resolve, reject) => {
+          const request = indexedDB.open(PYQ_DB, 1);
+          request.onupgradeneeded = () => request.result.createObjectStore(PYQ_STORE, { keyPath: "id" });
+          request.onerror = () => reject(request.error);
+          request.onsuccess = () => {
+            const db = request.result;
+            db.onclose = () => { pyqDbPromise = null; };
+            db.onversionchange = () => { db.close(); pyqDbPromise = null; };
+            resolve(db);
+          };
+        });
+        // Forget a failed attempt so the next action can try again
+        pyqDbPromise.catch(() => { pyqDbPromise = null; });
+      }
+      return pyqDbPromise;
+    }
+
+    // Runs one request and settles only when the whole transaction is safely written
+    async function runPyqRequest(mode, makeRequest) {
+      const db = await openPyqDb();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(PYQ_STORE, mode);
+        const request = makeRequest(tx.objectStore(PYQ_STORE));
+        tx.oncomplete = () => resolve(request.result);
+        tx.onabort = () => reject(tx.error || request.error);
+      });
+    }
+
+    async function loadPyqPapers() {
+      try {
+        pyqPapers = await runPyqRequest("readonly", store => store.getAll());
+      } catch {
+        pyqEl("pyqCount").textContent = "";
+        pyqEl("pyqList").innerHTML = `
+          <div class="col-span-full bg-white rounded-2xl border border-warmBorder p-8 sm:p-12 text-center">
+            <p class="font-serif text-lg font-medium text-charcoal">Saved papers can't be opened</p>
+            <p class="text-xs text-stoneMuted mt-1">This browser is blocking storage for this page. Leave private browsing or allow site data, then reload.</p>
+          </div>`;
+        return;
+      }
+      // Newest exam year first, then the latest upload
+      pyqPapers.sort((a, b) => b.year - a.year || b.addedAt - a.addedAt);
+      renderPyqPapers();
+    }
+
+    // ----- Subjects come from SYLLABUS, so the lists always match the Syllabus view -----
+    function getPyqSubjectName(paper) {
+      const course = SYLLABUS[paper.semester]?.courses.find(c => c.code === paper.subjectCode);
+      return course ? course.name : paper.subjectCode;
+    }
+
+    function pyqSubjectOptions(semKey) {
+      return SYLLABUS[semKey].courses
+        .map(c => `<option value="${escapePyqHtml(c.code)}">${escapePyqHtml(c.name)}</option>`).join("");
+    }
+
+    function fillPyqSubjectFilter() {
+      const semKeys = pyqFilters.sem === "all" ? ["sem1", "sem2"] : [pyqFilters.sem];
+      const select = pyqEl("pyqSubjectFilter");
+      select.innerHTML = `<option value="all">All subjects</option>` + semKeys
+        .map(key => `<optgroup label="${SYLLABUS[key].label}">${pyqSubjectOptions(key)}</optgroup>`).join("");
+      // Keep the chosen subject if it belongs to the chosen semester, otherwise go back to "All"
+      select.value = pyqFilters.subject;
+      if (!select.value) {
+        pyqFilters.subject = "all";
+        select.value = "all";
+      }
+    }
+
+    function fillPyqFormSubjects() {
+      const semKey = pyqEl("pyqSemester").value;
+      pyqEl("pyqSubject").innerHTML = `<option value="">${semKey ? "Choose a subject" : "Choose a semester first"}</option>` +
+        (semKey ? pyqSubjectOptions(semKey) : "");
+      pyqEl("pyqSubject").disabled = !semKey;
+    }
+
+    // ----- List -----
+    function setPyqFilters(changes) {
+      Object.assign(pyqFilters, changes);
+      document.querySelectorAll(".pyq-sem-btn").forEach(btn => {
+        const active = btn.dataset.pyqSem === pyqFilters.sem;
+        btn.classList.toggle("bg-amberSoft", active);
+        btn.classList.toggle("text-amberDeep", active);
+        btn.classList.toggle("text-stoneMuted", !active);
+        btn.setAttribute("aria-pressed", String(active));
+      });
+      fillPyqSubjectFilter();
+      pyqEl("pyqExamFilter").value = pyqFilters.exam;
+      if (pyqEl("pyqSearch").value.trim() !== pyqFilters.query) pyqEl("pyqSearch").value = pyqFilters.query;
+      renderPyqPapers();
+    }
+
+    function matchesPyqFilters(paper) {
+      if (pyqFilters.sem !== "all" && paper.semester !== pyqFilters.sem) return false;
+      if (pyqFilters.subject !== "all" && paper.subjectCode !== pyqFilters.subject) return false;
+      if (pyqFilters.exam !== "all" && paper.examType !== pyqFilters.exam) return false;
+      const haystack = [
+        getPyqSubjectName(paper), paper.subjectCode, SYLLABUS[paper.semester]?.label, paper.year,
+        paper.examType, paper.notes, paper.tags.join(" "), paper.fileName
+      ].join(" ").toLowerCase();
+      // Every typed word must be found, in any order
+      return pyqFilters.query.toLowerCase().split(/\s+/).every(word => haystack.includes(word));
+    }
+
+    function formatPyqSize(bytes) {
+      return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+    }
+
+    // e.g. BCB1T03-2025-SEE.pdf
+    function getPyqDownloadName(paper) {
+      const code = paper.subjectCode.split(" ")[0];
+      const exam = paper.examType.split(" ")[0];
+      return `${code}-${paper.year}-${exam}.${PYQ_FILE_EXTENSIONS[paper.fileType]}`;
+    }
+
+    function renderPyqCard(paper) {
+      const e = escapePyqHtml;
+      const name = getPyqSubjectName(paper);
+      const action = (key, label, style) =>
+        `<button type="button" data-pyq-action="${key}" data-pyq-id="${e(paper.id)}" aria-label="${label}: ${e(name)}, ${e(paper.examType)} ${paper.year}" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border transition ${style}">${label}</button>`;
+      const plain = "bg-white border-warmBorder text-charcoal hover:border-amberMid";
+      return `
+        <article class="print-unit-card bg-white rounded-2xl border border-warmBorder p-5 shadow-sm flex flex-col justify-between gap-4 hover:border-amberMid transition min-w-0">
+          <div class="min-w-0">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="font-mono text-[11px] font-medium px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${e(paper.examType)} · ${paper.year}</span>
+              <span class="text-[11px] text-stoneMuted shrink-0">${e(SYLLABUS[paper.semester]?.label || "")}</span>
+            </div>
+            <h3 class="font-serif font-semibold text-base break-words">${e(name)}</h3>
+            <p class="font-mono text-[11px] text-stoneMuted mt-0.5 break-words">${e(paper.subjectCode)}</p>
+            <p class="text-[11px] text-stoneMuted mt-2 break-all">${PYQ_FILE_EXTENSIONS[paper.fileType].toUpperCase()} · ${formatPyqSize(paper.fileSize)} · ${e(paper.fileName)}</p>
+            ${paper.notes ? `<p class="text-xs text-charcoal mt-2 whitespace-pre-line break-words">${e(paper.notes)}</p>` : ""}
+            ${paper.tags.length ? `<div class="flex flex-wrap gap-1 mt-2">${paper.tags.map(t => `<span class="px-2 py-0.5 rounded-full text-[10px] bg-cream border border-warmBorder break-all">#${e(t)}</span>`).join("")}</div>` : ""}
+          </div>
+          <div class="no-print pt-3 border-t border-warmBorder flex flex-wrap items-center gap-1.5">
+            ${action("preview", "Preview", "bg-amberSoft border-amberLight text-amberDeep hover:bg-amberLight")}
+            ${action("download", "Download", plain)}
+            ${action("copy", "Copy JSON", plain)}
+            ${action("delete", "Delete", "bg-white border-warmBorder text-rose-700 hover:border-rose-400")}
+          </div>
+        </article>`;
+    }
+
+    function renderPyqPapers() {
+      const shown = pyqPapers.filter(matchesPyqFilters);
+      pyqEl("pyqCount").textContent = pyqPapers.length
+        ? `Showing ${shown.length} of ${pyqPapers.length} paper${pyqPapers.length === 1 ? "" : "s"}`
+        : "";
+      if (shown.length) {
+        pyqEl("pyqList").innerHTML = shown.map(renderPyqCard).join("");
+        return;
+      }
+      const [title, text, key, label] = pyqPapers.length
+        ? ["No papers match", "Try another word, or clear the filters to see every paper.", "clear", "Clear filters"]
+        : ["No papers yet", "Upload a CIE, SEE or model paper as a PDF or a photo, and it will show up here.", "upload", "Upload your first paper"];
+      pyqEl("pyqList").innerHTML = `
+        <div class="col-span-full bg-white rounded-2xl border border-warmBorder p-8 sm:p-12 text-center">
+          <p class="font-serif text-lg font-medium text-charcoal">${title}</p>
+          <p class="text-xs text-stoneMuted mt-1">${text}</p>
+          <button type="button" data-pyq-action="${key}" class="no-print mt-4 px-3.5 py-1.5 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition">${label}</button>
+        </div>`;
+    }
+
+    // ----- Upload form -----
+    // Looks at the first bytes of the file, because a file name can claim anything
+    async function detectPyqFileType(file) {
+      const bytes = new Uint8Array(await file.slice(0, 1024).arrayBuffer());
+      const text = String.fromCharCode(...bytes);
+      if (text.includes("%PDF-")) return "application/pdf";
+      if (text.startsWith("\x89PNG\r\n\x1a\n")) return "image/png";
+      if (text.startsWith("\xff\xd8\xff")) return "image/jpeg";
+      if (text.startsWith("RIFF") && text.slice(8, 12) === "WEBP") return "image/webp";
+      return null;
+    }
+
+    // Returns { type } for a good file and { error } for a bad one
+    async function checkPyqFile(file) {
+      if (!file) return { error: "Choose a PDF or an image of the paper." };
+      if (!file.size) return { error: "This file is empty. Choose another one." };
+      if (file.size > PYQ_MAX_MB * 1024 * 1024) {
+        return { error: `This file is over the ${PYQ_MAX_MB} MB limit (${formatPyqSize(file.size)}). Compress it or choose a smaller one.` };
+      }
+      try {
+        const type = await detectPyqFileType(file);
+        return type ? { type } : { error: "This isn't a PDF, PNG, JPG or WebP file. Choose one of those." };
+      } catch {
+        return { error: "This file couldn't be read. Choose it again." };
+      }
+    }
+
+    function setPyqFieldError(id, message) {
+      const errorEl = pyqEl(`${id}Error`);
+      errorEl.textContent = message || "";
+      errorEl.classList.toggle("hidden", !message);
+      pyqEl(id).setAttribute("aria-invalid", String(Boolean(message)));
+      pyqEl(id).classList.toggle("border-rose-400", Boolean(message));
+    }
+
+    function setPyqFormError(message) {
+      pyqEl("pyqFormError").textContent = message;
+      pyqEl("pyqFormError").classList.toggle("hidden", !message);
+    }
+
+    function openPyqUpload() {
+      pyqEl("pyqForm").reset();
+      ["pyqFile", "pyqSemester", "pyqSubject", "pyqYear", "pyqExamType"].forEach(id => setPyqFieldError(id, ""));
+      setPyqFormError("");
+      // Start from the filters already chosen on the page
+      pyqEl("pyqSemester").value = pyqFilters.sem === "all" ? "" : pyqFilters.sem;
+      fillPyqFormSubjects();
+      if (pyqFilters.sem !== "all" && pyqFilters.subject !== "all") pyqEl("pyqSubject").value = pyqFilters.subject;
+      pyqEl("pyqUploadModal").showModal();
+    }
+
+    async function savePyqPaper() {
+      const file = pyqEl("pyqFile").files[0];
+      const year = Number(pyqEl("pyqYear").value.trim());
+      const maxYear = new Date().getFullYear();
+      const checked = await checkPyqFile(file);
+      const errors = {
+        pyqFile: checked.error,
+        pyqSemester: pyqEl("pyqSemester").value ? "" : "Choose a semester.",
+        pyqSubject: pyqEl("pyqSubject").value ? "" : "Choose a subject.",
+        pyqYear: Number.isInteger(year) && year >= PYQ_MIN_YEAR && year <= maxYear ? "" : `Enter a year from ${PYQ_MIN_YEAR} to ${maxYear}.`,
+        pyqExamType: pyqEl("pyqExamType").value ? "" : "Choose an exam type."
+      };
+      Object.entries(errors).forEach(([id, message]) => setPyqFieldError(id, message));
+      const firstBad = Object.keys(errors).find(id => errors[id]);
+      if (firstBad) {
+        pyqEl(firstBad).focus();
+        return;
+      }
+
+      const paper = {
+        id: `pyq-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        semester: pyqEl("pyqSemester").value,
+        subjectCode: pyqEl("pyqSubject").value,
+        year,
+        examType: pyqEl("pyqExamType").value,
+        notes: pyqEl("pyqNotes").value.trim(),
+        tags: [...new Set(pyqEl("pyqTags").value.split(",").map(t => t.trim().replace(/^#+/, "")).filter(Boolean))],
+        fileName: file.name,
+        fileType: checked.type,
+        fileSize: file.size,
+        addedAt: Date.now()
+      };
+      try {
+        // The type comes from our own check, so a disguised file can never open as a web page
+        paper.file = new Blob([await file.arrayBuffer()], { type: checked.type });
+        await runPyqRequest("readwrite", store => store.add(paper));
+      } catch (err) {
+        setPyqFormError(err && err.name === "QuotaExceededError"
+          ? "There is no space left for this paper. Delete an older one or free some space on this device, then try again."
+          : "This browser couldn't save the paper. Leave private browsing or allow site data, then try again.");
+        return;
+      }
+      pyqEl("pyqUploadModal").close();
+      await loadPyqPapers();
+      // The new paper must be visible even if a filter was hiding it
+      if (!matchesPyqFilters(paper)) setPyqFilters({ sem: "all", subject: "all", exam: "all", query: "" });
+      showToast("Paper saved in this browser!");
+    }
+
+    // ----- Card actions -----
+    function downloadPyqPaper(paper) {
+      const url = URL.createObjectURL(paper.file);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = getPyqDownloadName(paper);
+      a.click();
+      // Give slower phones time to start the download before the link stops working
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+    }
+
+    function previewPyqPaper(paper) {
+      const title = `${getPyqSubjectName(paper)} · ${paper.examType} ${paper.year}`;
+      const body = pyqEl("pyqPreviewBody");
+      const showMessage = (text) => {
+        body.innerHTML = `<p class="p-8 text-center text-sm text-stoneMuted">${text}</p>`;
+      };
+      pyqPreviewUrl = URL.createObjectURL(paper.file);
+      pyqEl("pyqPreviewTitle").textContent = title;
+      pyqEl("pyqPreviewOpen").href = pyqPreviewUrl;
+      pyqEl("pyqPreviewDownload").href = pyqPreviewUrl;
+      pyqEl("pyqPreviewDownload").download = getPyqDownloadName(paper);
+      if (paper.fileType !== "application/pdf") {
+        const img = document.createElement("img");
+        img.alt = title;
+        img.className = "block mx-auto max-w-full h-auto";
+        img.onerror = () => showMessage("This image looks damaged and can't be shown.");
+        img.src = pyqPreviewUrl;
+        body.replaceChildren(img);
+      } else if (navigator.pdfViewerEnabled === false) {
+        // Some phone browsers can't show a PDF inside a page
+        showMessage("This browser can't show PDFs inside the page. Use the buttons below to open or download it.");
+      } else {
+        const frame = document.createElement("iframe");
+        frame.title = title;
+        frame.className = "block w-full h-full border-0";
+        frame.src = pyqPreviewUrl;
+        body.replaceChildren(frame);
+      }
+      pyqEl("pyqPreviewModal").showModal();
+    }
+
+    async function copyPyqJson(paper) {
+      const entry = JSON.stringify({
+        semester: SYLLABUS[paper.semester]?.label || paper.semester,
+        subjectCode: paper.subjectCode,
+        subjectName: getPyqSubjectName(paper),
+        year: paper.year,
+        examType: paper.examType,
+        tags: paper.tags,
+        notes: paper.notes,
+        file: getPyqDownloadName(paper)
+      }, null, 2);
+      try {
+        await navigator.clipboard.writeText(entry);
+        showToast("Paper details copied as JSON!");
+      } catch {
+        // Copying is blocked: let the user copy the text by hand
+        window.prompt("Copy these paper details:", entry);
+      }
+    }
+
+    async function deletePyqPaper(paper) {
+      if (!window.confirm(`Delete ${getPyqSubjectName(paper)}, ${paper.examType} ${paper.year}? This can't be undone.`)) return;
+      try {
+        await runPyqRequest("readwrite", store => store.delete(paper.id));
+        showToast("Paper deleted.");
+      } catch {
+        showToast("Couldn't delete the paper. Please try again.");
+      }
+      await loadPyqPapers();
+      pyqEl("pyqOpenUploadBtn").focus({ preventScroll: true });
+    }
+
+    // ----- Wiring -----
+    pyqEl("pyqExamFilter").innerHTML = `<option value="all">All exams</option>` + PYQ_EXAM_TYPES.map(t => `<option>${t}</option>`).join("");
+    pyqEl("pyqExamType").innerHTML = `<option value="">Choose an exam type</option>` + PYQ_EXAM_TYPES.map(t => `<option>${t}</option>`).join("");
+    pyqEl("pyqSemester").innerHTML = `<option value="">Choose a semester</option>` + ["sem1", "sem2"].map(key => `<option value="${key}">${SYLLABUS[key].label}</option>`).join("");
+    fillPyqSubjectFilter();
+
+    document.querySelectorAll(".pyq-sem-btn").forEach(btn => {
+      btn.addEventListener("click", () => setPyqFilters({ sem: btn.dataset.pyqSem }));
+    });
+    pyqEl("pyqSubjectFilter").addEventListener("change", (e) => setPyqFilters({ subject: e.target.value }));
+    pyqEl("pyqExamFilter").addEventListener("change", (e) => setPyqFilters({ exam: e.target.value }));
+    pyqEl("pyqSearch").addEventListener("input", (e) => setPyqFilters({ query: e.target.value.trim() }));
+
+    pyqEl("pyqOpenUploadBtn").addEventListener("click", openPyqUpload);
+    pyqEl("pyqSemester").addEventListener("change", fillPyqFormSubjects);
+    pyqEl("pyqFile").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      const { error } = await checkPyqFile(file);
+      // Ignore the answer if another file was chosen while this one was being checked
+      if (e.target.files[0] === file) setPyqFieldError("pyqFile", error);
+    });
+    pyqEl("pyqForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const saveBtn = pyqEl("pyqSaveBtn");
+      if (saveBtn.disabled) return;
+      saveBtn.disabled = true;
+      setPyqFormError("");
+      try {
+        await savePyqPaper();
+      } finally {
+        saveBtn.disabled = false;
+      }
+    });
+
+    document.querySelectorAll("[data-pyq-close]").forEach(btn => {
+      btn.addEventListener("click", () => btn.closest("dialog").close());
+    });
+    pyqEl("pyqPreviewModal").addEventListener("close", () => {
+      pyqEl("pyqPreviewBody").replaceChildren();
+      URL.revokeObjectURL(pyqPreviewUrl);
+    });
+
+    pyqEl("pyqList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pyq-action]");
+      if (!btn) return;
+      const action = btn.dataset.pyqAction;
+      if (action === "upload") return openPyqUpload();
+      if (action === "clear") return setPyqFilters({ sem: "all", subject: "all", exam: "all", query: "" });
+      const paper = pyqPapers.find(p => p.id === btn.dataset.pyqId);
+      if (!paper) return;
+      if (action === "preview") previewPyqPaper(paper);
+      if (action === "download") downloadPyqPaper(paper);
+      if (action === "copy") copyPyqJson(paper);
+      if (action === "delete") deletePyqPaper(paper);
+    });
+
     // ======================= CONCEPT DEPENDENCY GRAPH =======================
     const CONCEPT_GRAPH_NODES = [
-      // Column 0: Early Sem I foundations
       { id: "s1-c-u1", shortLabel: "C Basics & Operators", track: "programming", col: 0 },
       { id: "s1-c-u2", shortLabel: "C Loops & Branching", track: "programming", col: 0 },
       { id: "s1-alg-u1", shortLabel: "Linear Algebra I", track: "math", col: 0 },
@@ -3990,7 +4865,6 @@
       { id: "s1-bee-u2", shortLabel: "Digital Logic Gates", track: "systems", col: 0 },
       { id: "s1-chem-u3", shortLabel: "Nanomaterials", track: "science", col: 0 },
 
-      // Column 1: Core Sem I concepts
       { id: "s1-c-u3", shortLabel: "C Arrays (1D & 2D)", track: "programming", col: 1 },
       { id: "s1-c-u4", shortLabel: "Strings & Pointers", track: "programming", col: 1 },
       { id: "s1-c-u5", shortLabel: "C Functions & Recursion", track: "programming", col: 1 },
@@ -3999,7 +4873,6 @@
       { id: "s1-bee-u3", shortLabel: "Microcontrollers & ADC", track: "systems", col: 1 },
       { id: "s1-web-u2", shortLabel: "Git, Tools & Deploy", track: "systems", col: 1 },
 
-      // Column 2: Sem II entry & bridge
       { id: "s2-py-u1", shortLabel: "Python Data Types & I/O", track: "programming", col: 2 },
       { id: "s2-py-u2", shortLabel: "Python Control Flow", track: "programming", col: 2 },
       { id: "s2-mfcs-u1", shortLabel: "Relations & Functions", track: "math", col: 2 },
@@ -4008,7 +4881,6 @@
       { id: "s2-cao-u2", shortLabel: "ALU & Arithmetic", track: "systems", col: 2 },
       { id: "s2-phy-u3", shortLabel: "Semiconductor Physics", track: "science", col: 2 },
 
-      // Column 3: Sem II advanced topics
       { id: "s2-py-u3", shortLabel: "Python Functions & Lists", track: "programming", col: 3 },
       { id: "s2-py-u4", shortLabel: "Tuples, Sets & Dicts", track: "programming", col: 3 },
       { id: "s2-mfcs-u3", shortLabel: "Curve Fitting & Reg.", track: "math", col: 3 },
@@ -4455,18 +5327,15 @@
       const cellH = 84;
       const cellY = 48;
 
-      // Draw contiguous memory grid
       ptrArr.forEach((val, idx) => {
         const x = padX + idx * (cellW + gap);
         const isActive = idx === ptrIdx;
 
-        // Address label above cell
         ctx.fillStyle = isActive ? "#B45309" : "#57534E";
         ctx.font = isActive ? "700 12px JetBrains Mono" : "12px JetBrains Mono";
         ctx.textAlign = "center";
         ctx.fillText(formatAddr(idx), x + cellW / 2, cellY - 12);
 
-        // Memory cell box
         ctx.fillStyle = isActive ? "#FEF3C7" : "#FAF8F5";
         ctx.beginPath();
         ctx.roundRect(x, cellY, cellW, cellH, 10);
@@ -4476,18 +5345,15 @@
         ctx.lineWidth = isActive ? 2.5 : 1.5;
         ctx.stroke();
 
-        // Value inside cell
         ctx.fillStyle = "#1C1917";
         ctx.font = "700 22px JetBrains Mono";
         ctx.fillText(val, x + cellW / 2, cellY + 46);
 
-        // Variable label below value
         ctx.fillStyle = "#78716C";
         ctx.font = "11px JetBrains Mono";
         ctx.fillText(`arr[${idx}]`, x + cellW / 2, cellY + 70);
       });
 
-      // Draw pointer variable p box at bottom center
       const pBoxW = 240;
       const pBoxH = 64;
       const pBoxX = (c.width - pBoxW) / 2;
@@ -4507,7 +5373,6 @@
       ctx.font = "12px JetBrains Mono";
       ctx.fillText(`*p == ${ptrArr[ptrIdx]}  (&arr[${ptrIdx}])`, pBoxX + pBoxW / 2, pBoxY + 48);
 
-      // Draw arrow from p box to active memory cell
       const targetX = padX + ptrIdx * (cellW + gap) + cellW / 2;
       const targetY = cellY + cellH + 4;
       const startX = pBoxX + pBoxW / 2;
@@ -4520,7 +5385,6 @@
       ctx.bezierCurveTo(startX, startY - 35, targetX, targetY + 35, targetX, targetY);
       ctx.stroke();
 
-      // Arrowhead pointing up to active cell
       ctx.fillStyle = "#D97706";
       ctx.beginPath();
       ctx.moveTo(targetX, targetY);
@@ -4529,7 +5393,6 @@
       ctx.closePath();
       ctx.fill();
 
-      // Scale-factor jump badge
       if (ptrLastJump) {
         const badgeText = `sizeof(int): ${ptrLastJump}`;
         ctx.fillStyle = "#FEF3C7";
@@ -4900,8 +5763,13 @@
       if (e.target === e.currentTarget) closeQuizModal();
     });
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && !document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
+      if (e.key !== "Escape") return;
+      if (!document.getElementById("quizModalBackdrop").classList.contains("hidden")) {
         closeQuizModal();
+      } else if (!drawer.classList.contains("translate-x-full")) {
+        closeNotesDrawer();
+      } else if (!aiPanel.classList.contains("hidden")) {
+        setAiTutorOpen(false);
       }
     });
 
@@ -4918,6 +5786,551 @@
       window.addEventListener("scroll", updateBackToTop, { passive: true });
       backToTopBtn.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
       updateBackToTop();
+    })();
+
+    // GPA / SGPA Calculator for Sem I & II
+    const STORAGE_GPA = "btech_cse_gpa_v1";
+    const GPA_GRADE_POINTS = { "O": 10, "A+": 9, "A": 8, "B+": 7, "B": 6, "C": 5, "P": 4, "F": 0 };
+    let activeGpaSem = "sem1";
+    let gpaGrades = (() => {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_GPA) || "{}");
+        const cleaned = {};
+        Object.entries(raw || {}).forEach(([code, g]) => {
+          if (Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, g)) cleaned[code] = g;
+        });
+        return cleaned;
+      } catch (_) {
+        return {};
+      }
+    })();
+
+    function saveGpaGrades() {
+      try {
+        localStorage.setItem(STORAGE_GPA, JSON.stringify(gpaGrades));
+      } catch (_) {}
+    }
+
+    function parseCourseCredits(creditStr) {
+      const nums = String(creditStr || "").match(/\d+(?:\.\d+)?/g);
+      if (!nums) return 0;
+      return nums.reduce((sum, n) => sum + Number(n), 0);
+    }
+
+    function computeSemesterMetrics(semKey, gradesMap) {
+      const courses = (SYLLABUS[semKey] && SYLLABUS[semKey].courses) || [];
+      let totalPossibleCredits = 0;
+      let attemptedCredits = 0;
+      let earnedCredits = 0;
+      let weightedPoints = 0;
+      let failedCount = 0;
+      let gradedCount = 0;
+
+      courses.forEach((course) => {
+        const cr = parseCourseCredits(course.credits);
+        totalPossibleCredits += cr;
+        const grade = gradesMap[course.code];
+        if (grade && Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, grade)) {
+          const gp = GPA_GRADE_POINTS[grade];
+          gradedCount += 1;
+          attemptedCredits += cr;
+          weightedPoints += cr * gp;
+          if (grade === "F") failedCount += 1;
+          else earnedCredits += cr;
+        }
+      });
+
+      const sgpa = attemptedCredits > 0 ? weightedPoints / attemptedCredits : 0;
+      return { totalPossibleCredits, attemptedCredits, earnedCredits, weightedPoints, failedCount, gradedCount, courseCount: courses.length, sgpa };
+    }
+
+    function computeCombinedMetrics(gradesMap) {
+      const s1 = computeSemesterMetrics("sem1", gradesMap);
+      const s2 = computeSemesterMetrics("sem2", gradesMap);
+      const totalPossibleCredits = s1.totalPossibleCredits + s2.totalPossibleCredits;
+      const attemptedCredits = s1.attemptedCredits + s2.attemptedCredits;
+      const earnedCredits = s1.earnedCredits + s2.earnedCredits;
+      const weightedPoints = s1.weightedPoints + s2.weightedPoints;
+      const failedCount = s1.failedCount + s2.failedCount;
+      const cgpa = attemptedCredits > 0 ? weightedPoints / attemptedCredits : 0;
+      return { totalPossibleCredits, attemptedCredits, earnedCredits, weightedPoints, failedCount, cgpa };
+    }
+
+    function updateGpaSummaryUI() {
+      const semMetrics = computeSemesterMetrics(activeGpaSem, gpaGrades);
+      const allMetrics = computeCombinedMetrics(gpaGrades);
+      const semTitle = activeGpaSem === "sem1" ? "Semester I" : "Semester II";
+
+      const semLabelEl = document.getElementById("gpaSemLabel");
+      const sgpaValEl = document.getElementById("gpaSgpaValue");
+      const sgpaMetaEl = document.getElementById("gpaSgpaMeta");
+      const creditsEarnedEl = document.getElementById("gpaCreditsEarned");
+      const creditsMetaEl = document.getElementById("gpaCreditsMeta");
+      const cgpaValEl = document.getElementById("gpaCgpaValue");
+      const cgpaMetaEl = document.getElementById("gpaCgpaMeta");
+      const noticeEl = document.getElementById("gpaEdgeNotice");
+
+      if (semLabelEl) semLabelEl.textContent = `${semTitle} SGPA`;
+      if (sgpaValEl) sgpaValEl.textContent = semMetrics.sgpa.toFixed(2);
+      if (sgpaMetaEl) {
+        sgpaMetaEl.textContent = semMetrics.attemptedCredits > 0
+          ? `${semMetrics.weightedPoints} pts across ${semMetrics.attemptedCredits} / ${semMetrics.totalPossibleCredits} cr`
+          : `0 / ${semMetrics.totalPossibleCredits} credits graded`;
+      }
+      if (creditsEarnedEl) creditsEarnedEl.textContent = `${semMetrics.earnedCredits} / ${semMetrics.totalPossibleCredits}`;
+      if (creditsMetaEl) {
+        if (semMetrics.gradedCount === 0) {
+          creditsMetaEl.textContent = "Select grades below";
+          creditsMetaEl.className = "text-xs text-stoneMuted mt-1";
+        } else if (semMetrics.failedCount > 0) {
+          creditsMetaEl.textContent = `${semMetrics.failedCount} course(s) marked F (0 credits earned)`;
+          creditsMetaEl.className = "text-xs text-rose-600 font-medium mt-1";
+        } else {
+          creditsMetaEl.textContent = `${semMetrics.gradedCount} / ${semMetrics.courseCount} courses passed`;
+          creditsMetaEl.className = "text-xs text-emerald-700 font-medium mt-1";
+        }
+      }
+      if (cgpaValEl) cgpaValEl.textContent = allMetrics.cgpa.toFixed(2);
+      if (cgpaMetaEl) {
+        cgpaMetaEl.textContent = `${allMetrics.earnedCredits} / ${allMetrics.totalPossibleCredits} credits earned across Sem I & II`;
+      }
+
+      if (noticeEl) {
+        if (semMetrics.attemptedCredits > 0 && semMetrics.earnedCredits === 0) {
+          noticeEl.textContent = "0 credits earned in this semester because all graded courses are marked F (0 grade points).";
+          noticeEl.classList.remove("hidden");
+        } else if (semMetrics.failedCount > 0) {
+          noticeEl.textContent = `${semMetrics.failedCount} failed course(s) carry 0 grade points and 0 earned credits, while still counting toward attempted credits.`;
+          noticeEl.classList.remove("hidden");
+        } else {
+          noticeEl.classList.add("hidden");
+        }
+      }
+    }
+
+    function renderGpaCalculator() {
+      const tabsEl = document.getElementById("gpaSemTabs");
+      if (tabsEl) {
+        tabsEl.querySelectorAll("[data-gpa-sem]").forEach((btn) => {
+          const active = btn.getAttribute("data-gpa-sem") === activeGpaSem;
+          btn.setAttribute("aria-selected", active ? "true" : "false");
+          btn.className = active
+            ? "px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-amberSoft text-amberDeep transition"
+            : "px-3.5 py-1.5 rounded-lg text-xs font-medium text-stoneMuted hover:text-charcoal transition";
+        });
+      }
+
+      const listEl = document.getElementById("gpaCourseList");
+      if (!listEl) return;
+      const courses = (SYLLABUS[activeGpaSem] && SYLLABUS[activeGpaSem].courses) || [];
+      const gradeOptions = ["", "O", "A+", "A", "B+", "B", "C", "P", "F"];
+      const gradeLabels = {
+        "": "Select grade", "O": "O (10)", "A+": "A+ (9)", "A": "A (8)",
+        "B+": "B+ (7)", "B": "B (6)", "C": "C (5)", "P": "P (4)", "F": "F (0)"
+      };
+
+      listEl.innerHTML = courses.map((course) => {
+        const cr = parseCourseCredits(course.credits);
+        const selected = gpaGrades[course.code] || "";
+        const hasGrade = Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, selected);
+        const ptsText = hasGrade ? (selected === "F" ? "0 (Fail)" : String(cr * GPA_GRADE_POINTS[selected])) : "—";
+        const ptsClass = selected === "F" ? "text-rose-600 font-semibold" : (hasGrade ? "text-charcoal font-semibold" : "text-stoneMuted");
+        const optsHtml = gradeOptions.map((g) => `<option value="${g}"${selected === g ? " selected" : ""}>${gradeLabels[g]}</option>`).join("");
+        return `
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 px-5 py-3.5 items-center hover:bg-cream/40 transition">
+            <div class="sm:col-span-6 min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-mono text-[11px] text-stoneMuted">${course.code}</span>
+                <span class="px-1.5 py-0.5 rounded bg-amberSoft/70 border border-amberLight text-amberDeep font-mono text-[10px] font-medium">${course.category}</span>
+              </div>
+              <div class="font-medium text-sm text-charcoal mt-0.5 truncate">${course.name}</div>
+            </div>
+            <div class="sm:col-span-2 flex sm:justify-center items-center gap-2">
+              <span class="sm:hidden text-xs text-stoneMuted">Credits:</span>
+              <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-cream border border-warmBorder font-mono text-xs font-semibold text-charcoal" title="${course.credits}">${cr} cr</span>
+            </div>
+            <div class="sm:col-span-2">
+              <select aria-label="Grade for ${course.name}" data-gpa-code="${course.code}" class="w-full px-2.5 py-1.5 rounded-xl bg-white border border-warmBorder text-xs font-medium text-charcoal focus:outline-none focus:border-amberMid">
+                ${optsHtml}
+              </select>
+            </div>
+            <div class="sm:col-span-2 flex sm:justify-end items-center gap-2">
+              <span class="sm:hidden text-xs text-stoneMuted">Credit Pts:</span>
+              <span data-gpa-pts="${course.code}" class="font-mono text-xs ${ptsClass}">${ptsText}</span>
+            </div>
+          </div>`;
+      }).join("");
+
+      listEl.querySelectorAll("select[data-gpa-code]").forEach((sel) => {
+        sel.addEventListener("change", (e) => {
+          const code = e.target.getAttribute("data-gpa-code");
+          const val = e.target.value;
+          if (val && Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, val)) {
+            gpaGrades[code] = val;
+          } else {
+            delete gpaGrades[code];
+          }
+          saveGpaGrades();
+          const course = courses.find((c) => c.code === code);
+          const cr = course ? parseCourseCredits(course.credits) : 0;
+          const ptsEl = listEl.querySelector(`[data-gpa-pts="${code}"]`);
+          if (ptsEl) {
+            if (val && Object.prototype.hasOwnProperty.call(GPA_GRADE_POINTS, val)) {
+              ptsEl.textContent = val === "F" ? "0 (Fail)" : String(cr * GPA_GRADE_POINTS[val]);
+              ptsEl.className = val === "F" ? "font-mono text-xs text-rose-600 font-semibold" : "font-mono text-xs text-charcoal font-semibold";
+            } else {
+              ptsEl.textContent = "—";
+              ptsEl.className = "font-mono text-xs text-stoneMuted";
+            }
+          }
+          updateGpaSummaryUI();
+        });
+      });
+
+      updateGpaSummaryUI();
+    }
+
+    (() => {
+      const tabsEl = document.getElementById("gpaSemTabs");
+      if (tabsEl) {
+        tabsEl.querySelectorAll("[data-gpa-sem]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeGpaSem = btn.getAttribute("data-gpa-sem");
+            renderGpaCalculator();
+          });
+        });
+      }
+      const resetSemBtn = document.getElementById("gpaResetSemBtn");
+      if (resetSemBtn) {
+        resetSemBtn.addEventListener("click", () => {
+          const courses = (SYLLABUS[activeGpaSem] && SYLLABUS[activeGpaSem].courses) || [];
+          courses.forEach((c) => delete gpaGrades[c.code]);
+          saveGpaGrades();
+          renderGpaCalculator();
+        });
+      }
+      const resetAllBtn = document.getElementById("gpaResetAllBtn");
+      if (resetAllBtn) {
+        resetAllBtn.addEventListener("click", () => {
+          gpaGrades = {};
+          saveGpaGrades();
+          renderGpaCalculator();
+        });
+      }
+    })();
+
+    // Pomodoro Study Timer Widget
+    (function () {
+      const STORAGE_POMODORO = "btech_cse_pomodoro_v1";
+      const MODES = {
+        focus: { label: "Focus", durationMs: 25 * 60 * 1000 },
+        short: { label: "Short Break", durationMs: 5 * 60 * 1000 },
+        long: { label: "Long Break", durationMs: 15 * 60 * 1000 }
+      };
+
+      const fabBtn = document.getElementById("fabPomodoro");
+      const panel = document.getElementById("pomodoroPanel");
+      const closeBtn = document.getElementById("closePomodoroBtn");
+      const fabDot = document.getElementById("pomodoroFabDot");
+      const fabTime = document.getElementById("pomodoroFabTime");
+      const fabMode = document.getElementById("pomodoroFabMode");
+      const displayEl = document.getElementById("pomodoroDisplay");
+      const statusEl = document.getElementById("pomodoroStatusLabel");
+      const progressEl = document.getElementById("pomodoroProgressBar");
+      const bannerEl = document.getElementById("pomodoroBanner");
+      const toggleBtn = document.getElementById("pomodoroToggleBtn");
+      const resetBtn = document.getElementById("pomodoroResetBtn");
+      const soundBtn = document.getElementById("pomodoroSoundBtn");
+      const soundLabel = document.getElementById("pomodoroSoundLabel");
+      const cycleDotsEl = document.getElementById("pomodoroCycleDots");
+      const sessionsCountEl = document.getElementById("pomodoroSessionsCount");
+      const clearSessionsBtn = document.getElementById("pomodoroClearSessionsBtn");
+      const modeTabsEl = document.getElementById("pomodoroModeTabs");
+
+      function loadState() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_POMODORO) || "{}");
+          return {
+            completedSessions: Number.isFinite(saved.completedSessions) && saved.completedSessions >= 0 ? Math.floor(saved.completedSessions) : 0,
+            soundEnabled: typeof saved.soundEnabled === "boolean" ? saved.soundEnabled : true
+          };
+        } catch (_) {
+          return { completedSessions: 0, soundEnabled: true };
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_POMODORO, JSON.stringify({ completedSessions, soundEnabled }));
+        } catch (_) {}
+      }
+
+      const initial = loadState();
+      let completedSessions = initial.completedSessions;
+      let soundEnabled = initial.soundEnabled;
+      let mode = "focus";
+      let remainingMs = MODES.focus.durationMs;
+      let endTimeMs = null;
+      let isRunning = false;
+      let isPaused = false;
+      let tickTimer = null;
+
+      function formatTime(ms) {
+        const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
+      }
+
+      function playChime() {
+        if (!soundEnabled) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        try {
+          const ctx = new AudioCtx();
+          const now = ctx.currentTime;
+          const notes = [523.25, 659.25];
+          notes.forEach((freq, idx) => {
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = "sine";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.18);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.18 + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.18 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(now + idx * 0.18);
+            osc.stop(now + idx * 0.18 + 0.36);
+          });
+          setTimeout(() => {
+            try { ctx.close(); } catch (_) {}
+          }, 800);
+        } catch (_) {}
+      }
+
+      function sendBrowserNotification(title, body) {
+        try {
+          if ("Notification" in window && Notification.permission === "granted") {
+            new Notification(title, { body });
+          }
+        } catch (_) {}
+      }
+
+      function showBanner(msg) {
+        if (!bannerEl) return;
+        bannerEl.textContent = msg;
+        bannerEl.classList.remove("hidden");
+      }
+
+      function hideBanner() {
+        if (bannerEl) bannerEl.classList.add("hidden");
+      }
+
+      function clearTick() {
+        if (tickTimer !== null) {
+          clearInterval(tickTimer);
+          tickTimer = null;
+        }
+      }
+
+      function render() {
+        const formatted = formatTime(remainingMs);
+        const totalMs = MODES[mode].durationMs;
+        const pct = Math.min(100, Math.max(0, ((totalMs - remainingMs) / totalMs) * 100));
+
+        if (displayEl) displayEl.textContent = formatted;
+        if (fabTime) fabTime.textContent = formatted;
+        if (fabMode) fabMode.textContent = MODES[mode].label;
+        if (progressEl) progressEl.style.width = `${pct.toFixed(1)}%`;
+
+        if (fabDot) {
+          if (isRunning) fabDot.classList.remove("hidden");
+          else fabDot.classList.add("hidden");
+        }
+
+        if (statusEl) {
+          if (isRunning) {
+            statusEl.textContent = mode === "focus" ? "Stay focused..." : "Take a breather...";
+          } else if (isPaused) {
+            statusEl.textContent = "Paused";
+          } else {
+            statusEl.textContent = mode === "focus" ? "Ready to focus" : `Ready for ${MODES[mode].label.toLowerCase()}`;
+          }
+        }
+
+        if (toggleBtn) {
+          toggleBtn.textContent = isRunning ? "Pause" : (isPaused ? "Resume" : "Start");
+        }
+
+        if (modeTabsEl) {
+          const tabs = modeTabsEl.querySelectorAll("[data-pomo-mode]");
+          tabs.forEach((btn) => {
+            const active = btn.getAttribute("data-pomo-mode") === mode;
+            btn.setAttribute("aria-selected", active ? "true" : "false");
+            btn.className = active
+              ? "px-2 py-1.5 rounded-lg text-[11px] font-semibold transition bg-white text-amberDeep shadow-sm border border-amberLight"
+              : "px-2 py-1.5 rounded-lg text-[11px] font-medium transition text-stoneMuted hover:text-charcoal";
+          });
+        }
+
+        if (soundBtn) {
+          soundBtn.setAttribute("aria-pressed", soundEnabled ? "true" : "false");
+          soundBtn.title = soundEnabled ? "Mute chime" : "Enable chime";
+          if (soundEnabled) {
+            soundBtn.classList.remove("opacity-60");
+            if (soundLabel) soundLabel.textContent = "Chime";
+          } else {
+            soundBtn.classList.add("opacity-60");
+            if (soundLabel) soundLabel.textContent = "Muted";
+          }
+        }
+
+        if (sessionsCountEl) sessionsCountEl.textContent = String(completedSessions);
+        if (clearSessionsBtn) {
+          if (completedSessions > 0) clearSessionsBtn.classList.remove("hidden");
+          else clearSessionsBtn.classList.add("hidden");
+        }
+
+        if (cycleDotsEl) {
+          const dots = cycleDotsEl.querySelectorAll("span");
+          const cyclePos = completedSessions % 4;
+          const filledCount = completedSessions > 0 && cyclePos === 0 ? 4 : cyclePos;
+          dots.forEach((dot, idx) => {
+            dot.className = idx < filledCount ? "w-2 h-2 rounded-full bg-amberDeep" : "w-2 h-2 rounded-full bg-warmBorder";
+          });
+        }
+      }
+
+      function handleComplete() {
+        clearTick();
+        isRunning = false;
+        isPaused = false;
+        endTimeMs = null;
+
+        let bannerMsg = "";
+        let toastMsg = "";
+        if (mode === "focus") {
+          completedSessions += 1;
+          saveState();
+          mode = completedSessions % 4 === 0 ? "long" : "short";
+          remainingMs = MODES[mode].durationMs;
+          bannerMsg = mode === "long"
+            ? "Focus complete! Ready for a 15-min long break."
+            : "Focus complete! Ready for a 5-min short break.";
+          toastMsg = bannerMsg;
+        } else {
+          mode = "focus";
+          remainingMs = MODES.focus.durationMs;
+          bannerMsg = "Break over! Ready for your next focus session.";
+          toastMsg = bannerMsg;
+        }
+
+        playChime();
+        sendBrowserNotification("Pomodoro Timer", bannerMsg);
+        showBanner(bannerMsg);
+        if (typeof showToast === "function") showToast(toastMsg);
+        render();
+      }
+
+      function tick() {
+        if (!isRunning || endTimeMs === null) return;
+        remainingMs = Math.max(0, endTimeMs - Date.now());
+        if (remainingMs <= 0) {
+          handleComplete();
+          return;
+        }
+        render();
+      }
+
+      function startOrResume() {
+        if (isRunning) return;
+        if (remainingMs <= 0) remainingMs = MODES[mode].durationMs;
+        endTimeMs = Date.now() + remainingMs;
+        isRunning = true;
+        isPaused = false;
+        hideBanner();
+        clearTick();
+        tickTimer = setInterval(tick, 250);
+        render();
+      }
+
+      function pause() {
+        if (!isRunning) return;
+        remainingMs = Math.max(0, endTimeMs - Date.now());
+        clearTick();
+        endTimeMs = null;
+        isRunning = false;
+        isPaused = true;
+        render();
+      }
+
+      function reset() {
+        clearTick();
+        endTimeMs = null;
+        isRunning = false;
+        isPaused = false;
+        remainingMs = MODES[mode].durationMs;
+        hideBanner();
+        render();
+      }
+
+      function switchMode(nextMode) {
+        if (!MODES[nextMode]) return;
+        clearTick();
+        endTimeMs = null;
+        isRunning = false;
+        isPaused = false;
+        mode = nextMode;
+        remainingMs = MODES[mode].durationMs;
+        hideBanner();
+        render();
+      }
+
+      if (fabBtn && panel) {
+        fabBtn.addEventListener("click", () => {
+          const willOpen = panel.classList.contains("hidden");
+          panel.classList.toggle("hidden");
+          fabBtn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        });
+      }
+      if (closeBtn && panel && fabBtn) {
+        closeBtn.addEventListener("click", () => {
+          panel.classList.add("hidden");
+          fabBtn.setAttribute("aria-expanded", "false");
+        });
+      }
+      if (modeTabsEl) {
+        modeTabsEl.querySelectorAll("[data-pomo-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => switchMode(btn.getAttribute("data-pomo-mode")));
+        });
+      }
+      if (toggleBtn) {
+        toggleBtn.addEventListener("click", () => {
+          if (isRunning) pause();
+          else startOrResume();
+        });
+      }
+      if (resetBtn) resetBtn.addEventListener("click", reset);
+      if (soundBtn) {
+        soundBtn.addEventListener("click", () => {
+          soundEnabled = !soundEnabled;
+          saveState();
+          render();
+        });
+      }
+      if (clearSessionsBtn) {
+        clearSessionsBtn.addEventListener("click", () => {
+          completedSessions = 0;
+          saveState();
+          render();
+        });
+      }
+      document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && isRunning) tick();
+      });
+
+      render();
     })();
 
     // Initial boot
