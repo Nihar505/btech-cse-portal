@@ -1887,33 +1887,50 @@
       </div>
     </section>
 <!-- ... existing code ... -->
+      <button id="pomodoroClearSessionsBtn" type="button" class="hidden text-[11px] font-medium text-amberDeep hover:underline">Reset count</button>
+    </div>
+  </div>
+
+  <!-- Printable Notes Booklet (visible only in @media print) -->
+  <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
+  <script src="./data/syllabus.js"></script>
+  <script src="./js/storage.js"></script>
+<!-- ... existing code ... -->
+      <button id="pomodoroClearSessionsBtn" type="button" class="hidden text-[11px] font-medium text-amberDeep hover:underline">Reset count</button>
+    </div>
+  </div>
+
+  <!-- Printable Notes Booklet (visible only in @media print) -->
+  <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
+  <script src="./data/syllabus.js"></script>
+  <script src="./js/storage.js"></script>
+<!-- ... existing code ... -->
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
       renderSyllabus();
 
-      // Bundled Assests#1/ PDFs (URL-encoded '#' as '%23')
       const ASSET_BASE = "./Assests%231/";
       const BUNDLED_PYQS = [
-        { title: "Applied Algebra", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-applied-algebra-11052-winter-2025.pdf" },
-        { title: "Applied Physics", sem: "Sem I", exam: "Summer 2025", file: "btech-1-sem-applied-physics-2210-summer-2025.pdf" },
-        { title: "Applied Physics & Semiconductor", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-applied-physics-and-semiconductor-physics-11032-winter-2025.pdf" },
-        { title: "Basic Electrical Engineering", sem: "Sem I", exam: "Summer 2019", file: "btech-1-sem-basic-electrical-engineering-3284-summer-2019.pdf" },
-        { title: "Basics of Electronics Engg.", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-basic-of-electronics-engineering-11054-winter-2025.pdf" },
-        { title: "Communication Skills", sem: "Sem I", exam: "Winter 2024", file: "btech-1-sem-communication-skills-12614-winter-2024.pdf" },
-        { title: "Essentials of Chemistry", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-essentials-of-chemistry-11051-winter-2025.pdf" },
-        { title: "Problem Solving using 'C'", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-problem-solving-using-c-11053-winter-2025.pdf" },
-        { title: "Programming for Problem Solving", sem: "Sem I", exam: "Winter 2024", file: "btech-1-sem-programming-for-problem-solving-2636-winter-2024.pdf" },
-        { title: "Advanced Physics", sem: "Sem II", exam: "Summer 2019", file: "rtmnu-btech-2-sem-advanced-physics-3288-summer-2019-question-paper.pdf" },
-        { title: "Advanced Physics", sem: "Sem II", exam: "Winter 2018", file: "rtmnu-btech-2-sem-advanced-physics-winter-2018-question-paper.pdf" },
-        { title: "Computer Architecture", sem: "Sem II", exam: "Summer 2025", file: "btech-2-sem-computer-architecture-12641-summer-2025.pdf" },
-        { title: "Discrete Mathematics (MFCS)", sem: "Sem II", exam: "Summer 2025", file: "btech-2-sem-discrete-mathematics-12644-summer-2025.pdf" },
-        { title: "Mathematics-2", sem: "Sem II", exam: "Winter 2022", file: "btech-2-sem-mathematics-2-2501-winter-2022.pdf" },
-        { title: "Python Programming", sem: "Sem II", exam: "Winter 2025", file: "btech-cse-ce-it-cs-3-sem-python-programming-11125-winter-2025.pdf" },
-        { title: "IKS Basket - A", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - A.pdf" },
-        { title: "IKS Basket - B", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - B.pdf" },
-        { title: "IKS Basket - C", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - C.pdf" },
-        { title: "IKS Basket - D", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - D.pdf" },
-        { title: "OOP using C++", sem: "Other (PYQ)", exam: "PYQ", file: "OOP using C++.pdf" }
+        { title: "Applied Algebra", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB1T02", examType: "SEE", year: 2025, exam: "Winter 2025", file: "btech-1-sem-applied-algebra-11052-winter-2025.pdf" },
+        { title: "Applied Physics", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB2T06", examType: "SEE", year: 2025, exam: "Summer 2025", file: "btech-1-sem-applied-physics-2210-summer-2025.pdf" },
+        { title: "Applied Physics & Semiconductor", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB2T06", examType: "SEE", year: 2025, exam: "Winter 2025", file: "btech-1-sem-applied-physics-and-semiconductor-physics-11032-winter-2025.pdf" },
+        { title: "Basic Electrical Engineering", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB1T04", examType: "SEE", year: 2019, exam: "Summer 2019", file: "btech-1-sem-basic-electrical-engineering-3284-summer-2019.pdf" },
+        { title: "Basics of Electronics Engg.", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB1T04", examType: "SEE", year: 2025, exam: "Winter 2025", file: "btech-1-sem-basic-of-electronics-engineering-11054-winter-2025.pdf" },
+        { title: "Communication Skills", sem: "sem1", semLabel: "Sem I", subjectCode: "BAE1T01", examType: "SEE", year: 2024, exam: "Winter 2024", file: "btech-1-sem-communication-skills-12614-winter-2024.pdf" },
+        { title: "Essentials of Chemistry", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB1T01", examType: "SEE", year: 2025, exam: "Winter 2025", file: "btech-1-sem-essentials-of-chemistry-11051-winter-2025.pdf" },
+        { title: "Problem Solving using 'C'", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB1T03", examType: "SEE", year: 2025, exam: "Winter 2025", file: "btech-1-sem-problem-solving-using-c-11053-winter-2025.pdf" },
+        { title: "Programming for Problem Solving", sem: "sem1", semLabel: "Sem I", subjectCode: "BCB1T03", examType: "SEE", year: 2024, exam: "Winter 2024", file: "btech-1-sem-programming-for-problem-solving-2636-winter-2024.pdf" },
+        { title: "Advanced Physics", sem: "sem2", semLabel: "Sem II", subjectCode: "BCB2T06", examType: "SEE", year: 2019, exam: "Summer 2019", file: "rtmnu-btech-2-sem-advanced-physics-3288-summer-2019-question-paper.pdf" },
+        { title: "Advanced Physics", sem: "sem2", semLabel: "Sem II", subjectCode: "BCB2T06", examType: "SEE", year: 2018, exam: "Winter 2018", file: "rtmnu-btech-2-sem-advanced-physics-winter-2018-question-paper.pdf" },
+        { title: "Computer Architecture", sem: "sem2", semLabel: "Sem II", subjectCode: "BCB2T08", examType: "SEE", year: 2025, exam: "Summer 2025", file: "btech-2-sem-computer-architecture-12641-summer-2025.pdf" },
+        { title: "Discrete Mathematics (MFCS)", sem: "sem2", semLabel: "Sem II", subjectCode: "BCB2T05", examType: "SEE", year: 2025, exam: "Summer 2025", file: "btech-2-sem-discrete-mathematics-12644-summer-2025.pdf" },
+        { title: "Mathematics-2", sem: "sem2", semLabel: "Sem II", subjectCode: "BCB2T05", examType: "SEE", year: 2022, exam: "Winter 2022", file: "btech-2-sem-mathematics-2-2501-winter-2022.pdf" },
+        { title: "Python Programming", sem: "sem2", semLabel: "Sem II", subjectCode: "BCB2T07", examType: "SEE", year: 2025, exam: "Winter 2025", file: "btech-cse-ce-it-cs-3-sem-python-programming-11125-winter-2025.pdf" },
+        { title: "IKS Basket - A", sem: "sem2", semLabel: "IKS (PYQ)", subjectCode: "BIK2T01", examType: "SEE", year: 2025, exam: "PYQ", file: "IKS BASKET - A.pdf" },
+        { title: "IKS Basket - B", sem: "sem2", semLabel: "IKS (PYQ)", subjectCode: "BIK2T01", examType: "SEE", year: 2025, exam: "PYQ", file: "IKS BASKET - B.pdf" },
+        { title: "IKS Basket - C", sem: "sem2", semLabel: "IKS (PYQ)", subjectCode: "BIK2T01", examType: "SEE", year: 2025, exam: "PYQ", file: "IKS BASKET - C.pdf" },
+        { title: "IKS Basket - D", sem: "sem2", semLabel: "IKS (PYQ)", subjectCode: "BIK2T01", examType: "SEE", year: 2025, exam: "PYQ", file: "IKS BASKET - D.pdf" },
+        { title: "OOP using C++", sem: "other", semLabel: "Other (PYQ)", subjectCode: "OTHER", examType: "SEE", year: 2025, exam: "PYQ", file: "OOP using C++.pdf" }
       ];
 
       const BUNDLED_NOTES = [
@@ -1926,9 +1943,32 @@
         { title: "Python Programming Notes", subject: "Python (1.52 MB)", file: "PYTHON PROGRAMMING NOTES.pdf" }
       ];
 
-      const bundledPyqEl = document.getElementById("bundledPyqList");
-      if (bundledPyqEl) {
-        BUNDLED_PYQS.forEach(item => {
+      function renderBundledPyqs() {
+        const bundledPyqEl = document.getElementById("bundledPyqList");
+        if (!bundledPyqEl) return;
+        const semFilter = typeof pyqFilters !== "undefined" ? pyqFilters.sem : "all";
+        const subjFilter = typeof pyqFilters !== "undefined" ? pyqFilters.subject : "all";
+        const examFilter = typeof pyqFilters !== "undefined" ? pyqFilters.exam : "all";
+        const q = typeof pyqFilters !== "undefined" ? (pyqFilters.query || "").toLowerCase() : "";
+
+        const filtered = BUNDLED_PYQS.filter(item => {
+          if (semFilter !== "all" && item.sem !== semFilter) return false;
+          if (subjFilter !== "all" && !subjFilter.startsWith(item.subjectCode) && item.subjectCode !== subjFilter) return false;
+          if (examFilter !== "all" && item.examType !== examFilter) return false;
+          if (q) {
+            const hay = `${item.title} ${item.semLabel} ${item.subjectCode} ${item.exam} ${item.year} ${item.file}`.toLowerCase();
+            if (!q.split(/\s+/).every(word => hay.includes(word))) return false;
+          }
+          return true;
+        });
+
+        bundledPyqEl.innerHTML = "";
+        if (!filtered.length) {
+          bundledPyqEl.innerHTML = `<div class="col-span-full bg-cream rounded-xl border border-warmBorder p-6 text-center text-xs text-stoneMuted">No bundled PYQs match the current filters.</div>`;
+          return;
+        }
+
+        filtered.forEach(item => {
           const a = document.createElement("a");
           a.href = ASSET_BASE + encodeURIComponent(item.file);
           a.target = "_blank";
@@ -1937,7 +1977,7 @@
           a.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${item.sem}</span>
+                <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${item.semLabel}</span>
                 <span class="text-[10px] text-stoneMuted font-mono">${item.exam}</span>
               </div>
               <h4 class="font-serif font-semibold text-sm text-charcoal">${item.title}</h4>
@@ -1948,8 +1988,18 @@
         });
       }
 
+      document.querySelectorAll(".pyq-sem-btn").forEach(btn => btn.addEventListener("click", renderBundledPyqs));
+      const pyqSubjEl = document.getElementById("pyqSubjectFilter");
+      const pyqExamEl = document.getElementById("pyqExamFilter");
+      const pyqSearchEl = document.getElementById("pyqSearch");
+      if (pyqSubjEl) pyqSubjEl.addEventListener("change", renderBundledPyqs);
+      if (pyqExamEl) pyqExamEl.addEventListener("change", renderBundledPyqs);
+      if (pyqSearchEl) pyqSearchEl.addEventListener("input", renderBundledPyqs);
+      renderBundledPyqs();
+
       const bundledNotesEl = document.getElementById("bundledNotesList");
       if (bundledNotesEl) {
+        bundledNotesEl.innerHTML = "";
         BUNDLED_NOTES.forEach(item => {
           const a = document.createElement("a");
           a.href = ASSET_BASE + encodeURIComponent(item.file);
@@ -1966,23 +2016,10 @@
           bundledNotesEl.appendChild(a);
         });
       }
-
-      const bundledNotesEl = document.getElementById("bundledNotesList");
-      if (bundledNotesEl) {
-        bundledNotesEl.innerHTML = BUNDLED_NOTES.map(item => `
-          <a href="${ASSET_BASE}${encodeURIComponent(item.file)}" target="_blank" rel="noopener noreferrer"
-             class="bg-white rounded-2xl border border-warmBorder p-4 shadow-sm hover:border-amberMid transition flex flex-col justify-between gap-2">
-            <div>
-              <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-cream border border-warmBorder text-stoneMuted">${item.subject}</span>
-              <h4 class="font-serif font-semibold text-sm text-charcoal mt-1.5">${item.title}</h4>
-            </div>
-            <span class="text-xs font-medium text-amberDeep">Open Notes PDF →</span>
-          </a>
-        `).join("");
-      }
-
-      // Notification Bell Toggle (NTA / JEE Main style)
-<!-- ... existing code ... -->
+    });
+  </script>
+</body>
+</html>
   <!-- Printable Notes Booklet (visible only in @media print) -->
   <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
   <script src="./data/syllabus.js"></script>
