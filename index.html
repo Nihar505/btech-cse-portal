@@ -1795,10 +1795,147 @@
     </div>
   </div>
 
+  <!-- ... existing code ... -->
+          <div class="divide-y divide-warmBorder max-h-80 overflow-y-auto text-xs">
+            <div class="p-3.5 hover:bg-cream/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">v1.0.1 · RELEASE</span>
+                <span class="text-[10px] text-stoneMuted">1 Jan 2027</span>
+              </div>
+              <p class="font-medium text-charcoal">PYQ Archive (<code>I SPY</code>) &amp; Notes Updated</p>
+              <p class="text-stoneMuted mt-0.5 leading-relaxed">
+                Sorted Sem I, Sem II &amp; IKS Basket (A–D) PYQs plus CAO, Physics, MFCS &amp; Python notes.
+              </p>
+              <a
+                href="./Assests%231/B.Tech%20CSE%20Portal%20v1.0.1%20Update%20Report.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 mt-2 text-amberDeep font-semibold hover:underline"
+              >
+                Open v1.0.1 Update Report (PDF) →
+              </a>
+            </div>
+            <div class="p-3.5 hover:bg-cream/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-cream border border-warmBorder text-stoneMuted">TIP</span>
+                <span class="text-[10px] text-stoneMuted">Sem I</span>
+              </div>
+              <p class="text-stoneMuted leading-relaxed">
+                For extra Semester I notes, check <a href="https://www.rtmnuonline.com/" target="_blank" rel="noopener noreferrer" class="text-amberDeep font-medium hover:underline">rtmnuonline.com</a>.
+              </p>
+            </div>
+          </div>
+<!-- ... existing code ... -->
+      <p id="pyqCount" role="status" class="text-xs text-stoneMuted mb-4 min-h-[1rem]"></p>
+
+      <div id="pyqList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Built-in Portal PYQ Archive (Assests#1/) -->
+      <div class="mt-8 pt-6 border-t border-warmBorder">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-serif text-xl font-semibold text-charcoal">Portal PYQ Archive <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-amberSoft text-amberDeep border border-amberLight ml-1">I SPY</span></h3>
+            <p class="text-xs text-stoneMuted mt-0.5">Direct PDFs bundled in <code class="font-mono text-amberDeep">Assests#1/</code> (Sem I, Sem II, IKS Basket A–D &amp; OOP).</p>
+          </div>
+        </div>
+        <div id="bundledPyqList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+
+      <details class="no-print mt-6 bg-white rounded-2xl border border-warmBorder shadow-sm p-4 sm:p-5 text-xs text-stoneMuted">
+<!-- ... existing code ... -->
+      <div id="notesTagFilters" class="hidden flex-wrap items-center gap-1.5 mb-4" role="group" aria-label="Filter notes by tag"></div>
+
+      <div id="allNotesContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+      <!-- Verified Study Notes PDFs (Assests#1/) -->
+      <div class="mt-8 pt-6 border-t border-warmBorder no-print">
+        <div class="mb-4">
+          <h3 class="font-serif text-xl font-semibold text-charcoal">Verified Study Notes PDFs</h3>
+          <p class="text-xs text-stoneMuted mt-0.5">Direct PDF notes bundled in <code class="font-mono text-amberDeep">Assests#1/</code>.</p>
+        </div>
+        <div id="bundledNotesList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+<!-- ... existing code ... -->
+    // Initial boot
+    window.addEventListener("DOMContentLoaded", () => {
+      renderSyllabus();
+
+      // Bundled Assests#1/ PDFs (URL-encoded '#' as '%23')
+      const ASSET_BASE = "./Assests%231/";
+      const BUNDLED_PYQS = [
+        { title: "Applied Algebra", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-applied-algebra-11052-winter-2025.pdf" },
+        { title: "Applied Physics", sem: "Sem I", exam: "Summer 2025", file: "btech-1-sem-applied-physics-2210-summer-2025.pdf" },
+        { title: "Applied Physics & Semiconductor", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-applied-physics-and-semiconductor-physics-11032-winter-2025.pdf" },
+        { title: "Basic Electrical Engineering", sem: "Sem I", exam: "Summer 2019", file: "btech-1-sem-basic-electrical-engineering-3284-summer-2019.pdf" },
+        { title: "Basics of Electronics Engg.", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-basic-of-electronics-engineering-11054-winter-2025.pdf" },
+        { title: "Communication Skills", sem: "Sem I", exam: "Winter 2024", file: "btech-1-sem-communication-skills-12614-winter-2024.pdf" },
+        { title: "Essentials of Chemistry", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-essentials-of-chemistry-11051-winter-2025.pdf" },
+        { title: "Problem Solving using 'C'", sem: "Sem I", exam: "Winter 2025", file: "btech-1-sem-problem-solving-using-c-11053-winter-2025.pdf" },
+        { title: "Programming for Problem Solving", sem: "Sem I", exam: "Winter 2024", file: "btech-1-sem-programming-for-problem-solving-2636-winter-2024.pdf" },
+        { title: "Advanced Physics", sem: "Sem II", exam: "Summer 2019", file: "rtmnu-btech-2-sem-advanced-physics-3288-summer-2019-question-paper.pdf" },
+        { title: "Advanced Physics", sem: "Sem II", exam: "Winter 2018", file: "rtmnu-btech-2-sem-advanced-physics-winter-2018-question-paper.pdf" },
+        { title: "Computer Architecture", sem: "Sem II", exam: "Summer 2025", file: "btech-2-sem-computer-architecture-12641-summer-2025.pdf" },
+        { title: "Discrete Mathematics (MFCS)", sem: "Sem II", exam: "Summer 2025", file: "btech-2-sem-discrete-mathematics-12644-summer-2025.pdf" },
+        { title: "Mathematics-2", sem: "Sem II", exam: "Winter 2022", file: "btech-2-sem-mathematics-2-2501-winter-2022.pdf" },
+        { title: "Python Programming", sem: "Sem II", exam: "Winter 2025", file: "btech-cse-ce-it-cs-3-sem-python-programming-11125-winter-2025.pdf" },
+        { title: "IKS Basket - A", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - A.pdf" },
+        { title: "IKS Basket - B", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - B.pdf" },
+        { title: "IKS Basket - C", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - C.pdf" },
+        { title: "IKS Basket - D", sem: "IKS (PYQ)", exam: "PYQ", file: "IKS BASKET - D.pdf" },
+        { title: "OOP using C++", sem: "Other (PYQ)", exam: "PYQ", file: "OOP using C++.pdf" }
+      ];
+
+      const BUNDLED_NOTES = [
+        { title: "CAO — Unit 01 Notes", subject: "Computer Architecture", file: "2026-btech-1-year-computer-architecture-unit-01-notes.pdf" },
+        { title: "CAO — Unit 02 Notes", subject: "Computer Architecture", file: "2026-btech-1-year-computer-architecture-unit-02-notes.pdf" },
+        { title: "CAO — Unit 03 Notes", subject: "Computer Architecture", file: "2026-btech-1-year-computer-architecture-unit-03-notes.pdf" },
+        { title: "CAO — Unit 04 Notes", subject: "Computer Architecture", file: "2026-btech-1-year-computer-architecture-unit-04-notes.pdf" },
+        { title: "Applied Physics Notes", subject: "Physics (5.16 MB)", file: "APPLIED PHYSICS.pdf" },
+        { title: "MFCS Notes", subject: "Discrete Math (3.30 MB)", file: "MFCS.pdf" },
+        { title: "Python Programming Notes", subject: "Python (1.52 MB)", file: "PYTHON PROGRAMMING NOTES.pdf" }
+      ];
+
+      const bundledPyqEl = document.getElementById("bundledPyqList");
+      if (bundledPyqEl) {
+        bundledPyqEl.innerHTML = BUNDLED_PYQS.map(item => `
+          <a href="${ASSET_BASE}${encodeURIComponent(item.file)}" target="_blank" rel="noopener noreferrer"
+             class="bg-white rounded-2xl border border-warmBorder p-4 shadow-sm hover:border-amberMid transition flex flex-col justify-between gap-2">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${item.sem}</span>
+                <span class="text-[10px] text-stoneMuted font-mono">${item.exam}</span>
+              </div>
+              <h4 class="font-serif font-semibold text-sm text-charcoal">${item.title}</h4>
+            </div>
+            <span class="text-xs font-medium text-amberDeep">Open PDF →</span>
+          </a>
+        `).join("");
+      }
+
+      const bundledNotesEl = document.getElementById("bundledNotesList");
+      if (bundledNotesEl) {
+        bundledNotesEl.innerHTML = BUNDLED_NOTES.map(item => `
+          <a href="${ASSET_BASE}${encodeURIComponent(item.file)}" target="_blank" rel="noopener noreferrer"
+             class="bg-white rounded-2xl border border-warmBorder p-4 shadow-sm hover:border-amberMid transition flex flex-col justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-cream border border-warmBorder text-stoneMuted">${item.subject}</span>
+              <h4 class="font-serif font-semibold text-sm text-charcoal mt-1.5">${item.title}</h4>
+            </div>
+            <span class="text-xs font-medium text-amberDeep">Open Notes PDF →</span>
+          </a>
+        `).join("");
+      }
+
+      // Notification Bell Toggle (NTA / JEE Main style)
+<!-- ... existing code ... -->
+
   <!-- Printable Notes Booklet (visible only in @media print) -->
   <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
   <script src="./data/syllabus.js"></script>
   <script src="./js/storage.js"></script>
+
+  
 
   <!-- ======================= APPLICATION SCRIPT ======================= -->
   <script>
