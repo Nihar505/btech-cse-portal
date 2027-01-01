@@ -8520,7 +8520,7 @@
 <script src="flashcards.js"></script>
   <!-- Flashcards Modal -->
   <div id="flashcardModal" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-alabaster border border-warmBorder rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl">
+    <div class="bg-cream border border-warmBorder rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between gap-3 mb-4">
         <div>
           <h3 class="font-serif text-xl font-semibold text-charcoal">Unit Flashcards</h3>
@@ -8567,7 +8567,9 @@
 
   <script type="module">
     import { parseNotesToFlashcards, sortDeckByConfidence } from "./js/flashcards.js";
-    import { loadFlashcardConfidence, saveFlashcardConfidence } from "./js/storage.js";
+
+    const loadFlashcardConfidence = () => window.StorageHelper.loadFlashcardConfidence();
+    const saveFlashcardConfidence = (map) => window.StorageHelper.saveFlashcardConfidence(map);
 
     const fcModal = document.getElementById("flashcardModal");
     const fcInner = document.getElementById("flashcardInner");
