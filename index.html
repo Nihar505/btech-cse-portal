@@ -170,8 +170,32 @@
     @media print {
       .no-print { display: none !important; }
       body { background: #fff !important; }
+
+      /* Hide floating UI and overlays */
+      #fabAiTutor, #aiTutorPanel, #toast,
+      #notesDrawer, #notesDrawerBackdrop,
+      #quizModal, #quizModalBackdrop, #privacyModal,
+      #fabPomodoro, #pomodoroPanel,
+      #subjectProgressSection, .accordion-chevron {
+        display: none !important;
+      }
+
+      /* Expand every accordion unit */
       .accordion-content { grid-template-rows: 1fr !important; opacity: 1 !important; }
+
+      /* Keep cards and units from splitting across pages */
+      #syllabusContainer > div, .accordion-item { break-inside: avoid; }
+
+      /* Crisp black/gray print contrast */
+      #view-syllabus, #view-syllabus * {
+        color: #111 !important;
+        background: #fff !important;
+        box-shadow: none !important;
+      }
+      #syllabusContainer > div { border: 1px solid #999 !important; }
     }
+
+    @page { margin: 14mm; }
 
     /* Canvas responsive container */
     .sim-canvas-scroll {
@@ -329,7 +353,6 @@
       #privacyModal,
       #resetProgressModal,
       #deleteNoteModal,
-      #view-syllabus,
       #view-animations,
       #view-gpa,
       #view-notes {
@@ -433,7 +456,7 @@
     <!-- ======================= VIEW 1: SYLLABUS & OVERVIEW ======================= -->
     <section id="view-syllabus" class="animate-fade-slide">
       <!-- Hero Editorial Header -->
-      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-6 mb-8 no-print">
         <div>
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amberSoft/80 border border-amberLight text-amberDeep text-xs font-medium mb-3">
             Engineering First Year Curriculum (NEP 2024-25)
@@ -460,7 +483,7 @@
       </div>
 
       <!-- Quick Stats Grid -->
-      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8 no-print">
         <div class="bg-white rounded-2xl p-4 sm:p-5 border border-warmBorder shadow-sm">
           <p class="text-xs font-medium text-stoneMuted uppercase tracking-wider">Total Credits</p>
           <div class="mt-2 flex items-baseline gap-2">
@@ -546,6 +569,7 @@
           <button type="button" id="starredOnly" aria-pressed="false" class="px-3 py-1 rounded-full text-xs font-medium border border-amberLight text-amberDeep hover:border-amberMid aria-pressed:bg-amberDeep aria-pressed:text-white">
             <span aria-hidden="true">★</span> Starred Only
           </button>
+          <button type="button" onclick="window.print()" class="px-3 py-1 rounded-full text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition-all no-print">🖨 Print Syllabus</button>
           <span class="no-print inline-flex items-center gap-1.5 sm:ml-2" role="group" aria-label="Expand or collapse all units">
             <button type="button" id="expandAllUnits" class="no-print px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid hover:text-amberDeep focus-visible:ring-2 focus-visible:ring-amberMid">Expand All</button>
             <button type="button" id="collapseAllUnits" class="no-print px-3 py-1 rounded-full text-xs font-medium bg-white border border-warmBorder text-stoneMuted hover:border-amberMid hover:text-amberDeep focus-visible:ring-2 focus-visible:ring-amberMid">Collapse All</button>
