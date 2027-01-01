@@ -1826,6 +1826,36 @@
             </div>
           </div>
 <!-- ... existing code ... -->
+          <div class="divide-y divide-warmBorder max-h-80 overflow-y-auto text-xs">
+            <div class="p-3.5 hover:bg-cream/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amberSoft text-amberDeep border border-amberLight">v1.0.1 · RELEASE</span>
+                <span class="text-[10px] text-stoneMuted">1 Jan 2027</span>
+              </div>
+              <p class="font-medium text-charcoal">PYQ Archive (<code>I SPY</code>) &amp; Notes Updated</p>
+              <p class="text-stoneMuted mt-0.5 leading-relaxed">
+                Sorted Sem I, Sem II &amp; IKS Basket (A–D) PYQs plus CAO, Physics, MFCS &amp; Python notes.
+              </p>
+              <a
+                href="https://github.com/rohan-kakde/btech-cse-portal/releases"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 mt-2 text-amberDeep font-semibold hover:underline"
+              >
+                Open v1.0.1 Update Report (PDF) →
+              </a>
+            </div>
+            <div class="p-3.5 hover:bg-cream/60 transition">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="font-mono text-[10px] font-semibold px-1.5 py-0.5 rounded bg-cream border border-warmBorder text-stoneMuted">TIP</span>
+                <span class="text-[10px] text-stoneMuted">Sem I</span>
+              </div>
+              <p class="text-stoneMuted leading-relaxed">
+                For extra Semester I notes, check <a href="https://www.rtmnuonline.com/" target="_blank" rel="noopener noreferrer" class="text-amberDeep font-medium hover:underline">rtmnuonline.com</a>.
+              </p>
+            </div>
+          </div>
+<!-- ... existing code ... -->
       <p id="pyqCount" role="status" class="text-xs text-stoneMuted mb-4 min-h-[1rem]"></p>
 
       <div id="pyqList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
@@ -1898,9 +1928,13 @@
 
       const bundledPyqEl = document.getElementById("bundledPyqList");
       if (bundledPyqEl) {
-        bundledPyqEl.innerHTML = BUNDLED_PYQS.map(item => `
-          <a href="${ASSET_BASE}${encodeURIComponent(item.file)}" target="_blank" rel="noopener noreferrer"
-             class="bg-white rounded-2xl border border-warmBorder p-4 shadow-sm hover:border-amberMid transition flex flex-col justify-between gap-2">
+        BUNDLED_PYQS.forEach(item => {
+          const a = document.createElement("a");
+          a.href = ASSET_BASE + encodeURIComponent(item.file);
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "bg-white rounded-2xl border border-warmBorder p-4 shadow-sm hover:border-amberMid transition flex flex-col justify-between gap-2";
+          a.innerHTML = `
             <div>
               <div class="flex items-center justify-between gap-2 mb-1">
                 <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-amberSoft text-amberDeep">${item.sem}</span>
@@ -1909,8 +1943,28 @@
               <h4 class="font-serif font-semibold text-sm text-charcoal">${item.title}</h4>
             </div>
             <span class="text-xs font-medium text-amberDeep">Open PDF →</span>
-          </a>
-        `).join("");
+          `;
+          bundledPyqEl.appendChild(a);
+        });
+      }
+
+      const bundledNotesEl = document.getElementById("bundledNotesList");
+      if (bundledNotesEl) {
+        BUNDLED_NOTES.forEach(item => {
+          const a = document.createElement("a");
+          a.href = ASSET_BASE + encodeURIComponent(item.file);
+          a.target = "_blank";
+          a.rel = "noopener noreferrer";
+          a.className = "bg-white rounded-2xl border border-warmBorder p-4 shadow-sm hover:border-amberMid transition flex flex-col justify-between gap-2";
+          a.innerHTML = `
+            <div>
+              <span class="font-mono text-[10px] font-semibold px-2 py-0.5 rounded bg-cream border border-warmBorder text-stoneMuted">${item.subject}</span>
+              <h4 class="font-serif font-semibold text-sm text-charcoal mt-1.5">${item.title}</h4>
+            </div>
+            <span class="text-xs font-medium text-amberDeep">Open Notes PDF →</span>
+          `;
+          bundledNotesEl.appendChild(a);
+        });
       }
 
       const bundledNotesEl = document.getElementById("bundledNotesList");
@@ -1929,7 +1983,6 @@
 
       // Notification Bell Toggle (NTA / JEE Main style)
 <!-- ... existing code ... -->
-
   <!-- Printable Notes Booklet (visible only in @media print) -->
   <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
   <script src="./data/syllabus.js"></script>
