@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Reading theme: sets <html data-theme> before first paint (issue #118) -->
+  <script src="./js/theme.js"></script>
   <title>B.Tech CSE Study Portal · Sem I & II (NEP 2024-25)</title>
   <!-- Favicon: inline amber book icon -->
   <link
@@ -42,15 +44,15 @@
       theme: {
         extend: {
           colors: {
-            cream: '#FCFBF7',
-            surface: '#FFFFFF',
-            warmBorder: '#E7E5E4',
-            charcoal: '#1C1917',
-            stoneMuted: '#57534E',
-            amberSoft: '#FEF3C7',
-            amberLight: '#FDE68A',
-            amberMid: '#F59E0B',
-            amberDeep: '#D97706',
+            cream: 'rgb(var(--c-cream) / <alpha-value>)',
+            surface: 'rgb(var(--c-surface) / <alpha-value>)',
+            warmBorder: 'rgb(var(--c-warm-border) / <alpha-value>)',
+            charcoal: 'rgb(var(--c-charcoal) / <alpha-value>)',
+            stoneMuted: 'rgb(var(--c-stone-muted) / <alpha-value>)',
+            amberSoft: 'rgb(var(--c-amber-soft) / <alpha-value>)',
+            amberLight: 'rgb(var(--c-amber-light) / <alpha-value>)',
+            amberMid: 'rgb(var(--c-amber-mid) / <alpha-value>)',
+            amberDeep: 'rgb(var(--c-amber-deep) / <alpha-value>)',
           },
           fontFamily: {
             serif: ['Newsreader', 'Georgia', 'serif'],
@@ -63,6 +65,89 @@
   </script>
 
   <style>
+    /* Reading theme tokens (issue #118). Each var holds "r g b" components so
+       both rgb(var(--x)) and rgb(var(--x) / alpha) work. Theme blocks are
+       scoped to @media screen so @media print always resolves the light
+       defaults below. */
+    :root {
+      --c-cream: 252 251 247;
+      --c-surface: 255 255 255;
+      --c-warm-border: 231 229 228;
+      --c-charcoal: 28 25 23;
+      --c-stone-muted: 87 83 78;
+      --c-amber-soft: 254 243 199;
+      --c-amber-light: 253 230 138;
+      --c-amber-mid: 245 158 11;
+      --c-amber-deep: 217 119 6;
+      --c-sim: 255 253 248;
+      --c-inverse: 28 25 23;
+      --c-faint: 168 162 158;
+      --c-amber-strong: 180 83 9;
+      --c-blue-meta: 29 78 216;
+      --c-green-tint: 236 253 245;
+      --c-blue-tint: 239 246 255;
+      --c-green-line: 167 243 208;
+      --c-blue-line: 186 230 253;
+    }
+    @media screen {
+      :root[data-theme="sepia"] {
+        --c-cream: 244 236 216;
+        --c-surface: 251 245 230;
+        --c-warm-border: 224 210 180;
+        --c-charcoal: 59 44 23;
+        --c-stone-muted: 110 90 60;
+        --c-amber-soft: 239 221 184;
+        --c-amber-light: 227 201 140;
+        --c-amber-mid: 217 119 6;
+        --c-amber-deep: 180 83 9;
+        --c-sim: 250 246 232;
+        --c-inverse: 40 28 15;
+        --c-faint: 143 124 92;
+        --c-amber-strong: 138 90 0;
+        --c-blue-meta: 30 64 175;
+        --c-green-tint: 220 252 231;
+        --c-blue-tint: 219 234 254;
+        --c-green-line: 110 231 183;
+        --c-blue-line: 147 197 253;
+      }
+      :root[data-theme="dark"] {
+        --c-cream: 28 25 23;
+        --c-surface: 41 37 36;
+        --c-warm-border: 68 64 60;
+        --c-charcoal: 245 245 244;
+        --c-stone-muted: 168 162 158;
+        --c-amber-soft: 59 47 26;
+        --c-amber-light: 92 74 36;
+        --c-amber-mid: 245 158 11;
+        --c-amber-deep: 245 158 11;
+        --c-sim: 32 29 27;
+        --c-inverse: 15 13 12;
+        --c-faint: 120 113 108;
+        --c-amber-strong: 251 191 36;
+        --c-blue-meta: 147 197 253;
+        --c-green-tint: 16 185 129 / 0.16;
+        --c-blue-tint: 37 99 235 / 0.18;
+        --c-green-line: 16 185 129 / 0.5;
+        --c-blue-line: 96 165 250 / 0.55;
+      }
+    }
+    /* bg-white cards/inputs follow the surface token in every theme; the
+       light default keeps it pure white and print resets the vars anyway.
+       The !important hover companions preserve hover:bg-* on those elements. */
+    .bg-white { background-color: rgb(var(--c-surface)) !important; }
+    .bg-white\/70 { background-color: rgb(var(--c-surface) / 0.7) !important; }
+    .hover\:bg-cream:hover { background-color: rgb(var(--c-cream)) !important; }
+    .hover\:bg-amberSoft:hover { background-color: rgb(var(--c-amber-soft)) !important; }
+    .hover\:bg-amberSoft\/30:hover { background-color: rgb(var(--c-amber-soft) / 0.3) !important; }
+    .hover\:bg-amberSoft\/40:hover { background-color: rgb(var(--c-amber-soft) / 0.4) !important; }
+    .hover\:bg-amberSoft\/50:hover { background-color: rgb(var(--c-amber-soft) / 0.5) !important; }
+    /* Amber fills keep white label text readable on dark surfaces. */
+    @media screen {
+      :root[data-theme="dark"] .bg-amberDeep,
+      :root[data-theme="dark"] .bg-amberMid,
+      :root[data-theme="dark"] .fc-primary { background-color: #B45309 !important; }
+    }
+
     /* Editorial warm ambient glow & smooth motion */
     html, body {
       max-width: 100%;
@@ -70,8 +155,8 @@
     }
 
     body {
-      background-color: #FCFBF7;
-      color: #1C1917;
+      background-color: rgb(var(--c-cream));
+      color: rgb(var(--c-charcoal));
       font-family: 'Inter', system-ui, sans-serif;
     }
 
@@ -81,7 +166,7 @@
     textarea:focus-visible,
     a:focus-visible,
     [role="button"]:focus-visible {
-      outline: 2px solid #D97706;
+      outline: 2px solid rgb(var(--c-amber-deep));
       outline-offset: 2px;
     }
 
@@ -163,7 +248,7 @@
       }
     }
     .search-jump-highlight {
-      outline: 3px solid #D97706 !important;
+      outline: 3px solid rgb(var(--c-amber-deep)) !important;
       outline-offset: 2px;
       border-radius: 0.75rem;
       background-color: rgba(254, 243, 199, 0.45) !important;
@@ -182,14 +267,14 @@
       height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: #FCFBF7;
+      background: rgb(var(--c-cream));
     }
     ::-webkit-scrollbar-thumb {
-      background: #D6D3D1;
+      background: rgb(var(--c-warm-border));
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: #A8A29E;
+      background: rgb(var(--c-stone-muted));
     }
 
     /* Print styling */
@@ -236,8 +321,8 @@
       width: 100%;
       height: auto;
       border-radius: 0.75rem;
-      background: #FFFDF8;
-      border: 1px solid #E7E5E4;
+      background: rgb(var(--c-sim));
+      border: 1px solid rgb(var(--c-warm-border));
     }
     canvas.sim-canvas-wide {
       min-width: 580px;
@@ -259,7 +344,7 @@
     .md-content h1, .md-content h2, .md-content h3 {
       font-family: 'Newsreader', Georgia, serif;
       font-weight: 600;
-      color: #1C1917;
+      color: rgb(var(--c-charcoal));
       margin: 0.5rem 0 0.25rem;
       line-height: 1.3;
       overflow-wrap: anywhere;
@@ -298,9 +383,9 @@
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
       margin: 0.5rem 0;
-      border: 1px solid #E7E5E4;
+      border: 1px solid rgb(var(--c-warm-border));
       border-radius: 0.5rem;
-      background: #FFFFFF;
+      background: rgb(var(--c-surface));
     }
     .md-content table {
       width: 100%;
@@ -309,13 +394,13 @@
     }
     .md-content th, .md-content td {
       padding: 0.4rem 0.6rem;
-      border-bottom: 1px solid #E7E5E4;
+      border-bottom: 1px solid rgb(var(--c-warm-border));
       text-align: left;
       vertical-align: top;
     }
     .md-content th {
-      background: #FEF3C7;
-      color: #1C1917;
+      background: rgb(var(--c-amber-soft));
+      color: rgb(var(--c-charcoal));
       font-weight: 600;
       white-space: nowrap;
     }
@@ -335,19 +420,19 @@
     .md-content blockquote.md-quote {
       margin: 0.4rem 0;
       padding: 0.25rem 0.75rem;
-      border-left: 3px solid #F59E0B;
-      background: #FEF3C7;
-      color: #57534E;
+      border-left: 3px solid rgb(var(--c-amber-mid));
+      background: rgb(var(--c-amber-soft));
+      color: rgb(var(--c-stone-muted));
       border-radius: 0 0.375rem 0.375rem 0;
     }
     .md-content a {
-      color: #D97706;
+      color: rgb(var(--c-amber-deep));
       text-decoration: underline;
       text-underline-offset: 2px;
       font-weight: 500;
     }
     .md-content a:hover {
-      color: #B45309;
+      color: rgb(var(--c-amber-strong));
     }
 
     /* Accessible modal backdrop & scroll containment */
@@ -401,28 +486,28 @@
 <style>
 /* Flashcards view. Amber carries the accent so the deck feels like its own space. */
 #view-flashcards .fc-head{display:flex;justify-content:space-between;gap:1rem;align-items:flex-start;flex-wrap:wrap}
-#view-flashcards h2{font-size:1.9rem;font-weight:700;color:#1c1917}
-#view-flashcards .fc-head p{color:#57534e;max-width:36rem;margin-top:.35rem}
-#view-flashcards .fc-counter{background:#fef3c7;border:1px solid #f59e0b;border-radius:1rem;padding:.8rem 1.1rem;text-align:center;min-width:7.5rem}
-#view-flashcards .fc-counter strong{display:block;font-size:1.9rem;line-height:1;color:#d97706}
-#view-flashcards .fc-counter span{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:#92400e}
-#view-flashcards .fc-tools{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.1rem 0;color:#44403c}
-#view-flashcards select,#view-flashcards input{background:#fff;border:1px solid #fcd34d;border-radius:.6rem;color:#1c1917;padding:.45rem .6rem;margin-left:.4rem}
-#view-flashcards .fc-progress{color:#b45309;font-size:.85rem;font-weight:600}
-#view-flashcards .fc-card{background:linear-gradient(160deg,#fffbeb,#fef3c7);border:1px solid #f59e0b;border-radius:1.25rem;padding:2rem;min-height:15rem;box-shadow:0 18px 40px rgba(217,119,6,.16)}
-#view-flashcards .fc-subject{color:#d97706;font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
-#view-flashcards .fc-front{font-size:1.45rem;font-weight:700;color:#1c1917;margin:1rem 0;line-height:1.45}
-#view-flashcards .fc-back{color:#44403c;background:#fff;border-left:3px solid #f59e0b;border-radius:.5rem;padding:.9rem 1rem;margin:1rem 0}
-#view-flashcards .fc-primary{background:#d97706;color:#fff;font-weight:700;border-radius:.7rem;padding:.6rem 1.1rem;border:0;cursor:pointer}
+#view-flashcards h2{font-size:1.9rem;font-weight:700;color:rgb(var(--c-charcoal))}
+#view-flashcards .fc-head p{color:rgb(var(--c-stone-muted));max-width:36rem;margin-top:.35rem}
+#view-flashcards .fc-counter{background:rgb(var(--c-amber-soft));border:1px solid rgb(var(--c-amber-mid));border-radius:1rem;padding:.8rem 1.1rem;text-align:center;min-width:7.5rem}
+#view-flashcards .fc-counter strong{display:block;font-size:1.9rem;line-height:1;color:rgb(var(--c-amber-deep))}
+#view-flashcards .fc-counter span{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:rgb(var(--c-amber-strong))}
+#view-flashcards .fc-tools{display:flex;gap:1rem;align-items:center;flex-wrap:wrap;margin:1.1rem 0;color:rgb(var(--c-stone-muted))}
+#view-flashcards select,#view-flashcards input{background:rgb(var(--c-surface));border:1px solid rgb(var(--c-amber-light));border-radius:.6rem;color:rgb(var(--c-charcoal));padding:.45rem .6rem;margin-left:.4rem}
+#view-flashcards .fc-progress{color:rgb(var(--c-amber-strong));font-size:.85rem;font-weight:600}
+#view-flashcards .fc-card{background:linear-gradient(160deg,rgb(var(--c-surface)),rgb(var(--c-amber-soft)));border:1px solid rgb(var(--c-amber-mid));border-radius:1.25rem;padding:2rem;min-height:15rem;box-shadow:0 18px 40px rgba(217,119,6,.16)}
+#view-flashcards .fc-subject{color:rgb(var(--c-amber-deep));font-size:.78rem;font-weight:700;letter-spacing:.09em;text-transform:uppercase}
+#view-flashcards .fc-front{font-size:1.45rem;font-weight:700;color:rgb(var(--c-charcoal));margin:1rem 0;line-height:1.45}
+#view-flashcards .fc-back{color:rgb(var(--c-stone-muted));background:rgb(var(--c-surface));border-left:3px solid rgb(var(--c-amber-mid));border-radius:.5rem;padding:.9rem 1rem;margin:1rem 0}
+#view-flashcards .fc-primary{background:rgb(var(--c-amber-deep));color:#fff;font-weight:700;border-radius:.7rem;padding:.6rem 1.1rem;border:0;cursor:pointer}
 #view-flashcards .fc-primary:hover{background:#b45309}
-#view-flashcards .fc-ghost{background:#fff;color:#b45309;border:1px solid #fcd34d;border-radius:.7rem;padding:.5rem .9rem;cursor:pointer;font-weight:600}
+#view-flashcards .fc-ghost{background:rgb(var(--c-surface));color:rgb(var(--c-amber-strong));border:1px solid rgb(var(--c-amber-light));border-radius:.7rem;padding:.5rem .9rem;cursor:pointer;font-weight:600}
 #view-flashcards .fc-grades{display:grid;grid-template-columns:repeat(4,1fr);gap:.7rem;margin-top:1.2rem}
-#view-flashcards .fc-grades button{background:#fff;color:#1c1917;border:1px solid #f59e0b;border-radius:.8rem;padding:.75rem .4rem;font-weight:700;cursor:pointer}
+#view-flashcards .fc-grades button{background:rgb(var(--c-surface));color:rgb(var(--c-charcoal));border:1px solid rgb(var(--c-amber-mid));border-radius:.8rem;padding:.75rem .4rem;font-weight:700;cursor:pointer}
 #view-flashcards .fc-grades button:hover{background:#f59e0b;color:#fff}
 #view-flashcards .fc-grades small{display:block;font-weight:500;opacity:.75;margin-top:.2rem}
-#view-flashcards .fc-add{margin-top:1.4rem;display:grid;gap:.7rem;background:#fff;border:1px solid #fde68a;border-radius:1rem;padding:1.2rem}
-#view-flashcards .fc-add h3{color:#b45309;font-weight:700}
-#view-flashcards .fc-add label{display:grid;gap:.3rem;color:#44403c;font-size:.85rem}
+#view-flashcards .fc-add{margin-top:1.4rem;display:grid;gap:.7rem;background:rgb(var(--c-surface));border:1px solid rgb(var(--c-amber-light));border-radius:1rem;padding:1.2rem}
+#view-flashcards .fc-add h3{color:rgb(var(--c-amber-strong));font-weight:700}
+#view-flashcards .fc-add label{display:grid;gap:.3rem;color:rgb(var(--c-stone-muted));font-size:.85rem}
 #view-flashcards .fc-add input{margin-left:0}
 @media(max-width:640px){#view-flashcards .fc-grades{grid-template-columns:repeat(2,1fr)}#view-flashcards .fc-card{padding:1.2rem}}
 </style>
@@ -463,8 +548,20 @@
       </nav>
 
       <!-- Spacer for balanced header -->
-      <!-- Global Fuzzy Search Trigger -->
-      <div class="flex items-center justify-end shrink-0">
+      <!-- Global Fuzzy Search Trigger + Reading Theme Switcher -->
+      <div class="flex items-center justify-end gap-2 shrink-0">
+        <button
+          id="themeToggleBtn"
+          type="button"
+          aria-label="Switch reading theme"
+          title="Reading theme: Cream"
+          class="inline-flex items-center justify-center w-9 h-9 rounded-xl bg-white border border-warmBorder text-stoneMuted hover:text-charcoal hover:border-amberMid hover:bg-amberSoft/30 transition shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amberMid/50"
+        >
+          <svg id="themeToggleIcon" class="w-4 h-4 text-amberDeep" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
         <button
           id="openFuzzySearchBtn"
           type="button"
@@ -1382,6 +1479,7 @@
           <ul class="space-y-1.5 text-xs list-disc pl-4">
             <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_progress_v1</code> — Your unit completion and study status (<span class="text-charcoal">completed, in-progress, revision, none</span>).</li>
             <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_notes_v1</code> — Your personal Markdown notes, tags, and last-updated timestamps.</li><li>Flashcard scheduling: <code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-amberDeep">btechFlashcardsV1</code></li>
+            <li><code class="font-mono text-[11px] px-1.5 py-0.5 rounded bg-white border border-warmBorder text-charcoal">btech_cse_theme_v1</code> — Your reading theme preference (cream, sepia, or dark).</li>
           </ul>
           <p class="text-[11px]">You can export or import a JSON backup anytime in <strong>Notes Workspace</strong>, or clear this data from your browser settings.</p>
           <p class="text-xs">Question papers you upload in <strong>PYQ</strong> are kept in this browser&apos;s <code class="font-mono text-[11px] text-charcoal">IndexedDB</code> (<code class="font-mono text-[11px] text-charcoal">btech_cse_pyq_v1</code>). They are never uploaded anywhere and are not part of the JSON backup.</p>
@@ -2204,6 +2302,46 @@
     let searchQuery = "";
     let activeUnitId = null;
     let activeUnitMeta = { code: "", title: "", topics: "" };
+
+    /* Theme-aware palette for canvas sims and the concept graph. CSS custom
+       properties hold "r g b" triplets; PAL resolves them to rgb() strings.
+       Rebuilt on "themechange" so drawings pick up the new theme. */
+    const VIZ_VARS = {
+      ink: "--c-charcoal",
+      muted: "--c-stone-muted",
+      faint: "--c-faint",
+      line: "--c-warm-border",
+      panel: "--c-surface",
+      simBg: "--c-sim",
+      amber: "--c-amber-mid",
+      amberSoft: "--c-amber-soft",
+      amberLight: "--c-amber-light",
+      amberDeep: "--c-amber-deep",
+      amberStrong: "--c-amber-strong",
+      blueMeta: "--c-blue-meta",
+      greenTint: "--c-green-tint",
+      blueTint: "--c-blue-tint",
+      greenLine: "--c-green-line",
+      blueLine: "--c-blue-line",
+      inverse: "--c-inverse"
+    };
+    const VIZ_FALLBACKS = {
+      ink: "rgb(28 25 23)", muted: "rgb(87 83 78)", faint: "rgb(168 162 158)",
+      line: "rgb(231 229 228)", panel: "rgb(255 255 255)", simBg: "rgb(255 253 248)",
+      amber: "rgb(245 158 11)", amberSoft: "rgb(254 243 199)", amberLight: "rgb(253 230 138)",
+      amberDeep: "rgb(217 119 6)", amberStrong: "rgb(180 83 9)", blueMeta: "rgb(29 78 216)",
+      greenTint: "rgb(236 253 245)", blueTint: "rgb(239 246 255)",
+      greenLine: "rgb(167 243 208)", blueLine: "rgb(186 230 253)", inverse: "rgb(28 25 23)"
+    };
+    let PAL = { ...VIZ_FALLBACKS };
+    function rebuildVizPalette() {
+      const styles = getComputedStyle(document.documentElement);
+      for (const key of Object.keys(VIZ_VARS)) {
+        const raw = styles.getPropertyValue(VIZ_VARS[key]).trim();
+        PAL[key] = raw ? `rgb(${raw})` : VIZ_FALLBACKS[key];
+      }
+    }
+    rebuildVizPalette();
 
     // Gemini API helper (uses Vercel serverless /api/ai endpoint with optional SSE streaming)
     const languageSelectors = document.querySelectorAll(".ai-language");
@@ -4276,17 +4414,17 @@
 
       const c = document.getElementById("canvasChem");
       const { ctx } = fitCanvas(c, 900, 220);
-      ctx.fillStyle = "#FEF3C7"; ctx.fillRect(40, 70, 80, 80);
-      ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2; ctx.strokeRect(40, 70, 80, 80);
-      ctx.fillStyle = "#1C1917"; ctx.font = "600 12px Inter"; ctx.fillText("Light I₀", 56, 115);
+      ctx.fillStyle = PAL.amberSoft; ctx.fillRect(40, 70, 80, 80);
+      ctx.strokeStyle = PAL.amberDeep; ctx.lineWidth = 2; ctx.strokeRect(40, 70, 80, 80);
+      ctx.fillStyle = PAL.ink; ctx.font = "600 12px Inter"; ctx.fillText("Light I₀", 56, 115);
       ctx.fillStyle = "rgba(245, 158, 11, 0.85)"; ctx.fillRect(120, 96, 230, 28);
       const cuvetteW = 90 * len;
       ctx.fillStyle = `rgba(217, 119, 6, ${Math.min(0.92, A * 0.45)})`;
       ctx.fillRect(350, 45, cuvetteW, 130);
-      ctx.strokeStyle = "#1C1917"; ctx.lineWidth = 2; ctx.strokeRect(350, 45, cuvetteW, 130);
+      ctx.strokeStyle = PAL.ink; ctx.lineWidth = 2; ctx.strokeRect(350, 45, cuvetteW, 130);
       ctx.fillStyle = `rgba(245, 158, 11, ${Math.max(0.08, T / 100)})`;
       ctx.fillRect(350 + cuvetteW, 96, 480 - cuvetteW, 28);
-      ctx.fillStyle = "#1C1917"; ctx.fillText(`I = ${T.toFixed(1)}%`, 760, 84);
+      ctx.fillStyle = PAL.ink; ctx.fillText(`I = ${T.toFixed(1)}%`, 760, 84);
     }
     ["sliderEps", "sliderConc", "sliderLen"].forEach(id => document.getElementById(id).addEventListener("input", drawChem));
 
@@ -4340,11 +4478,11 @@
       const sx = (x) => pad + (x / 10) * w;
       const sy = (y) => 180 - y * h;
 
-      ctx.strokeStyle = "#E7E5E4"; ctx.lineWidth = 1.5;
+      ctx.strokeStyle = PAL.line; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(pad, 180); ctx.lineTo(cw - pad, 180); ctx.moveTo(pad, 20); ctx.lineTo(pad, 180); ctx.stroke();
 
       ctx.fillStyle = "rgba(253, 230, 138, 0.55)";
-      ctx.strokeStyle = "#D97706"; ctx.lineWidth = 3;
+      ctx.strokeStyle = PAL.amberDeep; ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(sx(a), sy(0));
       ctx.lineTo(sx(b), sy(1));
@@ -4352,7 +4490,7 @@
       ctx.closePath();
       ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = "#57534E"; ctx.font = "11px JetBrains Mono";
+      ctx.fillStyle = PAL.muted; ctx.font = "11px JetBrains Mono";
       ctx.fillText("μ(x)=1", 6, sy(1) + 4);
       ctx.fillText("μ(x)=0", 6, sy(0) + 4);
     }
@@ -4436,8 +4574,8 @@
         const x = padX + idx * (barW + gap);
         const y = ch - 35 - h;
 
-        let fill = "#FDE68A";
-        let stroke = "#D97706";
+        let fill = PAL.amberLight;
+        let stroke = PAL.amberDeep;
         if (idx === algoFound) {
           fill = "#10B981";
           stroke = "#059669";
@@ -4445,10 +4583,10 @@
           fill = "#7C3AED";
           stroke = "#5B21B6";
         } else if (algoHighlight.includes(idx)) {
-          fill = "#D97706";
-          stroke = "#B45309";
+          fill = PAL.amberDeep;
+          stroke = PAL.amberStrong;
         } else if (algoSortedIndices.includes(idx)) {
-          fill = "#BAE6FD";
+          fill = PAL.blueLine;
           stroke = "#0284C7";
         }
 
@@ -4461,12 +4599,12 @@
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.fillStyle = "#1C1917";
+        ctx.fillStyle = PAL.ink;
         ctx.font = "600 13px JetBrains Mono";
         ctx.textAlign = "center";
         ctx.fillText(val, x + barW / 2, y - 8);
 
-        ctx.fillStyle = "#57534E";
+        ctx.fillStyle = PAL.muted;
         ctx.font = "11px JetBrains Mono";
         ctx.fillText(`[${idx}]`, x + barW / 2, ch - 14);
       });
@@ -4684,7 +4822,7 @@
       ctx.lineWidth = active ? 3 : 2.2;
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
-      ctx.strokeStyle = active ? (isOutput ? "#10B981" : "#D97706") : "#A8A29E";
+      ctx.strokeStyle = active ? (isOutput ? "#10B981" : PAL.amberDeep) : PAL.faint;
       ctx.beginPath();
       points.forEach(([x, y], idx) => {
         if (idx === 0) ctx.moveTo(x, y);
@@ -4696,7 +4834,7 @@
 
     function drawJunction(ctx, x, y, active) {
       ctx.save();
-      ctx.fillStyle = active ? "#D97706" : "#78716C";
+      ctx.fillStyle = active ? PAL.amberDeep : PAL.faint;
       ctx.beginPath();
       ctx.arc(x, y, 3.8, 0, Math.PI * 2);
       ctx.fill();
@@ -4705,8 +4843,8 @@
 
     function drawGateSymbol(ctx, type, x, y, w, h, active) {
       ctx.save();
-      ctx.fillStyle = active ? "#FEF3C7" : "#FFFDF9";
-      ctx.strokeStyle = active ? "#D97706" : "#78716C";
+      ctx.fillStyle = active ? PAL.amberSoft : PAL.panel;
+      ctx.strokeStyle = active ? PAL.amberDeep : PAL.faint;
       ctx.lineWidth = 2.2;
       const cy = y + h / 2;
 
@@ -4741,7 +4879,7 @@
         ctx.stroke();
       }
 
-      ctx.fillStyle = "#1C1917";
+      ctx.fillStyle = PAL.ink;
       ctx.font = "700 11px JetBrains Mono, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
@@ -4753,7 +4891,7 @@
       ctx.save();
       ctx.font = "600 11px JetBrains Mono, monospace";
       ctx.textBaseline = "middle";
-      ctx.fillStyle = val ? (isOutput ? "#047857" : "#B45309") : "#57534E";
+      ctx.fillStyle = val ? (isOutput ? "#047857" : PAL.amberStrong) : PAL.muted;
       ctx.textAlign = isOutput ? "left" : "right";
       ctx.fillText(`${label}=${val}`, x, y);
       ctx.restore();
@@ -4927,23 +5065,23 @@
       const { ctx } = fitCanvas(c, 420, 190);
 
       ctx.lineWidth = 3;
-      ctx.strokeStyle = inputA ? "#D97706" : "#A8A29E";
+      ctx.strokeStyle = inputA ? PAL.amberDeep : PAL.faint;
       ctx.beginPath(); ctx.moveTo(40, gate === "NOT" ? 95 : 65); ctx.lineTo(140, gate === "NOT" ? 95 : 65); ctx.stroke();
 
       if (gate !== "NOT") {
-        ctx.strokeStyle = inputB ? "#D97706" : "#A8A29E";
+        ctx.strokeStyle = inputB ? PAL.amberDeep : PAL.faint;
         ctx.beginPath(); ctx.moveTo(40, 125); ctx.lineTo(140, 125); ctx.stroke();
       }
 
-      ctx.strokeStyle = out ? "#10B981" : "#A8A29E";
+      ctx.strokeStyle = out ? "#10B981" : PAL.faint;
       ctx.beginPath(); ctx.moveTo(270, 95); ctx.lineTo(380, 95); ctx.stroke();
 
-      ctx.fillStyle = "#FEF3C7";
-      ctx.strokeStyle = "#D97706";
+      ctx.fillStyle = PAL.amberSoft;
+      ctx.strokeStyle = PAL.amberDeep;
       ctx.lineWidth = 2.5;
       ctx.beginPath(); ctx.roundRect(140, 42, 130, 106, 20); ctx.fill(); ctx.stroke();
 
-      ctx.fillStyle = "#1C1917";
+      ctx.fillStyle = PAL.ink;
       ctx.font = "700 20px Newsreader";
       ctx.textAlign = "center";
       ctx.fillText(gate, 205, 102);
@@ -5026,17 +5164,17 @@
       const c = document.getElementById("canvasFiber");
       const { ctx, w } = fitCanvas(c, 900, 260);
 
-      ctx.fillStyle = "#F5F5F4"; ctx.fillRect(0, 30, w, 200);
-      ctx.fillStyle = "#FEF3C7"; ctx.fillRect(0, 75, w, 110);
-      ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2;
+      ctx.fillStyle = PAL.panel; ctx.fillRect(0, 30, w, 200);
+      ctx.fillStyle = PAL.amberSoft; ctx.fillRect(0, 75, w, 110);
+      ctx.strokeStyle = PAL.amberDeep; ctx.lineWidth = 2;
       ctx.beginPath(); ctx.moveTo(0, 75); ctx.lineTo(w, 75); ctx.moveTo(0, 185); ctx.lineTo(w, 185); ctx.stroke();
 
-      ctx.fillStyle = "#57534E"; ctx.font = "11px JetBrains Mono";
+      ctx.fillStyle = PAL.muted; ctx.font = "11px JetBrains Mono";
       ctx.fillText(`Cladding (n₂ = ${safeN2.toFixed(2)})`, 14, 58);
       ctx.fillText(`Core (n₁ = ${n1.toFixed(2)})`, 14, 134);
 
       const stepX = Math.tan((angle * Math.PI) / 180) * 55;
-      ctx.strokeStyle = isTIR ? "#D97706" : "#E11D48";
+      ctx.strokeStyle = isTIR ? PAL.amberDeep : "#E11D48";
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(20, 130);
@@ -5081,19 +5219,19 @@
 
       boxes.forEach((b, i) => {
         const active = i === cpuIdx;
-        ctx.fillStyle = active ? "#FEF3C7" : "#FFFFFF";
-        ctx.strokeStyle = active ? "#D97706" : "#D6D3D1";
+        ctx.fillStyle = active ? PAL.amberSoft : PAL.panel;
+        ctx.strokeStyle = active ? PAL.amberDeep : PAL.line;
         ctx.lineWidth = active ? 3 : 1.5;
         ctx.beginPath(); ctx.roundRect(b.x, b.y, b.w, b.h, 14); ctx.fill(); ctx.stroke();
 
-        ctx.fillStyle = active ? "#D97706" : "#1C1917";
+        ctx.fillStyle = active ? PAL.amberDeep : PAL.ink;
         ctx.font = "600 14px Inter"; ctx.textAlign = "center";
         ctx.fillText(b.label, b.x + b.w / 2, b.y + 44);
-        ctx.fillStyle = "#57534E"; ctx.font = "12px JetBrains Mono";
+        ctx.fillStyle = PAL.muted; ctx.font = "12px JetBrains Mono";
         ctx.fillText(b.sub, b.x + b.w / 2, b.y + 70);
 
         if (i < boxes.length - 1) {
-          ctx.strokeStyle = i < cpuIdx ? "#D97706" : "#D6D3D1";
+          ctx.strokeStyle = i < cpuIdx ? PAL.amberDeep : PAL.line;
           ctx.lineWidth = 2.5;
           ctx.beginPath(); ctx.moveTo(b.x + b.w + 4, b.y + 50); ctx.lineTo(boxes[i + 1].x - 4, b.y + 50); ctx.stroke();
         }
@@ -5141,15 +5279,15 @@
       const { ctx, w, h } = fitCanvas(cv, 580, 300);
       const ox = w / 2, oy = h / 2, s = 45;
 
-      ctx.strokeStyle = "#E7E5E4"; ctx.lineWidth = 1;
+      ctx.strokeStyle = PAL.line; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(0, oy); ctx.lineTo(w, oy); ctx.moveTo(ox, 0); ctx.lineTo(ox, h); ctx.stroke();
 
-      ctx.strokeStyle = "#A8A29E"; ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = PAL.faint; ctx.setLineDash([4, 4]);
       ctx.strokeRect(ox, oy - s, s, s);
       ctx.setLineDash([]);
 
       ctx.fillStyle = "rgba(253, 230, 138, 0.55)";
-      ctx.strokeStyle = "#D97706"; ctx.lineWidth = 2.5;
+      ctx.strokeStyle = PAL.amberDeep; ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(ox, oy);
       ctx.lineTo(ox + a * s, oy - c * s);
@@ -5323,7 +5461,7 @@
       const st = recSteps[Math.min(recStepIdx, recSteps.length - 1)];
       const lines = getRecCodeLines(fn);
       document.getElementById("recCodeBox").innerHTML = lines.map((line, i) => `
-        <div class="px-2 py-0.5 rounded ${st.line === i ? 'bg-amberDeep/40 text-amberLight font-semibold' : ''}">${line.replace(/</g, "&lt;")}</div>
+        <div class="px-2 py-0.5 rounded ${st.line === i ? 'bg-amberDeep/40 text-charcoal font-semibold' : ''}">${line.replace(/</g, "&lt;")}</div>
       `).join("");
 
       document.getElementById("recStatus").textContent = `Step ${recStepIdx}/${recSteps.length - 1}: ${st.msg}`;
@@ -5335,20 +5473,20 @@
       if (!cv) return;
       const { ctx, w, h } = fitCanvas(cv, 600, 320);
 
-      ctx.strokeStyle = "#E7E5E4";
+      ctx.strokeStyle = PAL.line;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(40, h - 26);
       ctx.lineTo(w - 40, h - 26);
       ctx.stroke();
 
-      ctx.fillStyle = "#57534E";
+      ctx.fillStyle = PAL.muted;
       ctx.font = "11px JetBrains Mono";
       ctx.textAlign = "center";
       ctx.fillText("Call Stack (bottom → top)", w / 2, h - 9);
 
       if (!st.stack.length) {
-        ctx.fillStyle = "#A8A29E";
+        ctx.fillStyle = PAL.faint;
         ctx.font = "13px Inter";
         ctx.fillText("Stack is empty", w / 2, h / 2);
         return;
@@ -5362,14 +5500,14 @@
         const y = h - 34 - (idx + 1) * frameH - idx * gap;
         const isTop = idx === st.stack.length - 1;
         if (frame.tone === "base") {
-          ctx.fillStyle = "#ECFDF5";
+          ctx.fillStyle = PAL.greenTint;
           ctx.strokeStyle = "#10B981";
         } else if (frame.tone === "ret") {
-          ctx.fillStyle = "#FEF3C7";
-          ctx.strokeStyle = "#D97706";
+          ctx.fillStyle = PAL.amberSoft;
+          ctx.strokeStyle = PAL.amberDeep;
         } else {
-          ctx.fillStyle = isTop ? "#FEF3C7" : "#FFFFFF";
-          ctx.strokeStyle = isTop ? "#D97706" : "#D6D3D1";
+          ctx.fillStyle = isTop ? PAL.amberSoft : PAL.panel;
+          ctx.strokeStyle = isTop ? PAL.amberDeep : PAL.line;
         }
         ctx.lineWidth = isTop ? 2 : 1.5;
         ctx.beginPath();
@@ -5377,18 +5515,18 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#1C1917";
+        ctx.fillStyle = PAL.ink;
         ctx.font = "600 12px JetBrains Mono";
         ctx.textAlign = "left";
         ctx.fillText(frame.label, startX + 12, y + 21);
 
-        ctx.fillStyle = "#57534E";
+        ctx.fillStyle = PAL.muted;
         ctx.font = "11px Inter";
         ctx.textAlign = "right";
         ctx.fillText(frame.status, startX + frameW - 12, y + 21);
 
         if (isTop) {
-          ctx.fillStyle = "#D97706";
+          ctx.fillStyle = PAL.amberDeep;
           ctx.font = "700 10px JetBrains Mono";
           ctx.textAlign = "right";
           ctx.fillText("TOP →", startX - 8, y + 21);
@@ -6038,31 +6176,31 @@
       const isDone = progressState[nodeId] === "completed";
       if (focusId) {
         if (nodeId === focusId) {
-          return { fill: "#1C1917", stroke: "#D97706", strokeWidth: 2.5, titleColor: "#FFFFFF", metaColor: "#FDE68A", dotColor: isDone ? "#10B981" : "#F59E0B", opacity: 1 };
+          return { fill: PAL.inverse, stroke: PAL.amberDeep, strokeWidth: 2.5, titleColor: "#FFFFFF", metaColor: "#FDE68A", dotColor: isDone ? "#10B981" : "#F59E0B", opacity: 1 };
         }
         if (prereqs.has(nodeId)) {
-          return { fill: "#FEF3C7", stroke: "#D97706", strokeWidth: 2, titleColor: "#1C1917", metaColor: "#B45309", dotColor: isDone ? "#10B981" : "#D97706", opacity: 1 };
+          return { fill: PAL.amberSoft, stroke: PAL.amberDeep, strokeWidth: 2, titleColor: PAL.ink, metaColor: PAL.amberStrong, dotColor: isDone ? "#10B981" : PAL.amberDeep, opacity: 1 };
         }
         if (dependents.has(nodeId)) {
-          return { fill: "#EFF6FF", stroke: "#2563EB", strokeWidth: 2, titleColor: "#1C1917", metaColor: "#1D4ED8", dotColor: isDone ? "#10B981" : "#2563EB", opacity: 1 };
+          return { fill: PAL.blueTint, stroke: "#2563EB", strokeWidth: 2, titleColor: PAL.ink, metaColor: PAL.blueMeta, dotColor: isDone ? "#10B981" : "#2563EB", opacity: 1 };
         }
         return {
-          fill: isDone ? "#ECFDF5" : "#FFFFFF",
-          stroke: isDone ? "#10B981" : "#E7E5E4",
+          fill: isDone ? PAL.greenTint : PAL.panel,
+          stroke: isDone ? "#10B981" : PAL.line,
           strokeWidth: 1.5,
-          titleColor: "#1C1917",
-          metaColor: "#57534E",
-          dotColor: isDone ? "#10B981" : "#D6D3D1",
+          titleColor: PAL.ink,
+          metaColor: PAL.muted,
+          dotColor: isDone ? "#10B981" : PAL.line,
           opacity: 0.24
         };
       }
       return {
-        fill: isDone ? "#ECFDF5" : "#FFFFFF",
-        stroke: matchesSearch === false ? "#E7E5E4" : (isDone ? "#10B981" : "#E7E5E4"),
+        fill: isDone ? PAL.greenTint : PAL.panel,
+        stroke: matchesSearch === false ? PAL.line : (isDone ? "#10B981" : PAL.line),
         strokeWidth: matchesSearch === true ? 2.2 : 1.5,
-        titleColor: "#1C1917",
-        metaColor: "#57534E",
-        dotColor: isDone ? "#10B981" : "#D6D3D1",
+        titleColor: PAL.ink,
+        metaColor: PAL.muted,
+        dotColor: isDone ? "#10B981" : PAL.line,
         opacity: matchesSearch === false ? 0.25 : 1
       };
     }
@@ -6098,7 +6236,7 @@
         const to = path.dataset.to;
         if (!focusId) {
           const dim = graphSearchQuery && !searchMatches.has(from) && !searchMatches.has(to);
-          path.setAttribute("stroke", "#D6D3D1");
+          path.setAttribute("stroke", PAL.line);
           path.setAttribute("stroke-width", "1.75");
           path.setAttribute("opacity", dim ? "0.2" : "0.9");
           path.setAttribute("marker-end", "url(#arrowDefault)");
@@ -6107,7 +6245,7 @@
         const isPrereqEdge = (to === focusId || prereqs.has(to)) && prereqs.has(from);
         const isDownstreamEdge = (from === focusId || dependents.has(from)) && dependents.has(to);
         if (isPrereqEdge) {
-          path.setAttribute("stroke", "#D97706");
+          path.setAttribute("stroke", PAL.amberDeep);
           path.setAttribute("stroke-width", "2.4");
           path.setAttribute("opacity", "1");
           path.setAttribute("marker-end", "url(#arrowPrereq)");
@@ -6117,7 +6255,7 @@
           path.setAttribute("opacity", "1");
           path.setAttribute("marker-end", "url(#arrowDownstream)");
         } else {
-          path.setAttribute("stroke", "#E7E5E4");
+          path.setAttribute("stroke", PAL.line);
           path.setAttribute("stroke-width", "1.5");
           path.setAttribute("opacity", "0.2");
           path.setAttribute("marker-end", "url(#arrowDefault)");
@@ -6253,10 +6391,10 @@
       const defs = `
         <defs>
           <marker id="arrowDefault" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D6D3D1" />
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="${PAL.line}" />
           </marker>
           <marker id="arrowPrereq" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#D97706" />
+            <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="${PAL.amberDeep}" />
           </marker>
           <marker id="arrowDownstream" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
             <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563EB" />
@@ -6265,11 +6403,11 @@
       `;
 
       const headersMarkup = colHeaders.map(h => `
-        <text x="${h.x}" y="24" text-anchor="middle" fill="#57534E" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" letter-spacing="0.06em">${h.label}</text>
+        <text x="${h.x}" y="24" text-anchor="middle" fill="${PAL.muted}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600" letter-spacing="0.06em">${h.label}</text>
       `).join("");
 
       const dividerX = (colX[1] + nodeW + colX[2]) / 2;
-      const dividerMarkup = `<line x1="${dividerX}" y1="14" x2="${dividerX}" y2="${svgH - 14}" stroke="#E7E5E4" stroke-width="1" stroke-dasharray="4 4" />`;
+      const dividerMarkup = `<line x1="${dividerX}" y1="14" x2="${dividerX}" y2="${svgH - 14}" stroke="${PAL.line}" stroke-width="1" stroke-dasharray="4 4" />`;
 
       const edgesMarkup = graph.validEdges.map(([fromId, toId]) => {
         const p1 = positions.get(fromId);
@@ -6281,7 +6419,7 @@
         const y2 = p2.y + nodeH / 2;
         const dx = Math.max(36, Math.abs(x2 - x1) * 0.45);
         const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
-        return `<path class="graph-edge" data-from="${fromId}" data-to="${toId}" d="${d}" fill="none" stroke="#D6D3D1" stroke-width="1.75" marker-end="url(#arrowDefault)" style="transition: opacity 0.15s ease, stroke 0.15s ease;" />`;
+        return `<path class="graph-edge" data-from="${fromId}" data-to="${toId}" d="${d}" fill="none" stroke="${PAL.line}" stroke-width="1.75" marker-end="url(#arrowDefault)" style="transition: opacity 0.15s ease, stroke 0.15s ease;" />`;
       }).join("");
 
       const nodesMarkup = visibleNodes.map(n => {
@@ -6291,10 +6429,10 @@
         const semTag = n.id.startsWith("s1-") ? "Sem I" : "Sem II";
         return `
           <g class="graph-node" data-node-id="${n.id}" transform="translate(${pos.x}, ${pos.y})" style="cursor: pointer; transition: opacity 0.15s ease;">
-            <rect class="node-box" width="${nodeW}" height="${nodeH}" rx="12" fill="#FFFFFF" stroke="#E7E5E4" stroke-width="1.5" />
-            <circle class="node-dot" cx="15" cy="18" r="4" fill="#D6D3D1" />
-            <text class="node-meta" x="26" y="21" fill="#57534E" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${code} · ${semTag}</text>
-            <text class="node-title" x="14" y="40" fill="#1C1917" font-family="Inter, sans-serif" font-size="12" font-weight="600">${n.shortLabel}</text>
+            <rect class="node-box" width="${nodeW}" height="${nodeH}" rx="12" fill="${PAL.panel}" stroke="${PAL.line}" stroke-width="1.5" />
+            <circle class="node-dot" cx="15" cy="18" r="4" fill="${PAL.line}" />
+            <text class="node-meta" x="26" y="21" fill="${PAL.muted}" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">${code} · ${semTag}</text>
+            <text class="node-title" x="14" y="40" fill="${PAL.ink}" font-family="Inter, sans-serif" font-size="12" font-weight="600">${n.shortLabel}</text>
           </g>
         `;
       }).join("");
@@ -6397,25 +6535,25 @@
         const x = padX + idx * (cellW + gap);
         const isActive = idx === ptrIdx;
 
-        ctx.fillStyle = isActive ? "#B45309" : "#57534E";
+        ctx.fillStyle = isActive ? PAL.amberStrong : PAL.muted;
         ctx.font = isActive ? "700 12px JetBrains Mono" : "12px JetBrains Mono";
         ctx.textAlign = "center";
         ctx.fillText(formatAddr(idx), x + cellW / 2, cellY - 12);
 
-        ctx.fillStyle = isActive ? "#FEF3C7" : "#FAF8F5";
+        ctx.fillStyle = isActive ? PAL.amberSoft : PAL.panel;
         ctx.beginPath();
         ctx.roundRect(x, cellY, cellW, cellH, 10);
         ctx.fill();
 
-        ctx.strokeStyle = isActive ? "#D97706" : "#D6D3D1";
+        ctx.strokeStyle = isActive ? PAL.amberDeep : PAL.line;
         ctx.lineWidth = isActive ? 2.5 : 1.5;
         ctx.stroke();
 
-        ctx.fillStyle = "#1C1917";
+        ctx.fillStyle = PAL.ink;
         ctx.font = "700 22px JetBrains Mono";
         ctx.fillText(val, x + cellW / 2, cellY + 46);
 
-        ctx.fillStyle = "#78716C";
+        ctx.fillStyle = PAL.faint;
         ctx.font = "11px JetBrains Mono";
         ctx.fillText(`arr[${idx}]`, x + cellW / 2, cellY + 70);
       });
@@ -6425,7 +6563,7 @@
       const pBoxX = (w - pBoxW) / 2;
       const pBoxY = 205;
 
-      ctx.fillStyle = "#1C1917";
+      ctx.fillStyle = PAL.inverse;
       ctx.beginPath();
       ctx.roundRect(pBoxX, pBoxY, pBoxW, pBoxH, 12);
       ctx.fill();
@@ -6444,14 +6582,14 @@
       const startX = pBoxX + pBoxW / 2;
       const startY = pBoxY - 2;
 
-      ctx.strokeStyle = "#D97706";
+      ctx.strokeStyle = PAL.amberDeep;
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.moveTo(startX, startY);
       ctx.bezierCurveTo(startX, startY - 35, targetX, targetY + 35, targetX, targetY);
       ctx.stroke();
 
-      ctx.fillStyle = "#D97706";
+      ctx.fillStyle = PAL.amberDeep;
       ctx.beginPath();
       ctx.moveTo(targetX, targetY);
       ctx.lineTo(targetX - 6, targetY + 10);
@@ -6461,8 +6599,8 @@
 
       if (ptrLastJump) {
         const badgeText = `sizeof(int): ${ptrLastJump}`;
-        ctx.fillStyle = "#FEF3C7";
-        ctx.strokeStyle = "#D97706";
+        ctx.fillStyle = PAL.amberSoft;
+        ctx.strokeStyle = PAL.amberDeep;
         ctx.lineWidth = 1;
         const bw = 180;
         const bx = w - bw - 30;
@@ -6472,7 +6610,7 @@
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = "#B45309";
+        ctx.fillStyle = PAL.amberStrong;
         ctx.font = "600 12px JetBrains Mono";
         ctx.textAlign = "center";
         ctx.fillText(badgeText, bx + bw / 2, by + 20);
@@ -8494,6 +8632,40 @@
       render: renderFuzzySearchResults,
       getLastActivated: () => lastActivatedSearchResult
     };
+
+    // Reading theme switcher (issue #118)
+    const THEME_LABELS = { cream: "Cream", sepia: "Warm Sepia", dark: "Soft Dark" };
+    const THEME_ICONS = {
+      cream: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      sepia: '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>',
+      dark: '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>'
+    };
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const themeToggleIcon = document.getElementById("themeToggleIcon");
+    function currentTheme() {
+      return document.documentElement.getAttribute("data-theme") || "cream";
+    }
+    function refreshThemeButton() {
+      if (!themeToggleBtn) return;
+      const theme = currentTheme();
+      themeToggleBtn.setAttribute("aria-label", `Reading theme: ${THEME_LABELS[theme] || theme}. Activate to switch theme.`);
+      themeToggleBtn.setAttribute("title", `Reading theme: ${THEME_LABELS[theme] || theme}`);
+      if (themeToggleIcon) themeToggleIcon.innerHTML = THEME_ICONS[theme] || THEME_ICONS.cream;
+    }
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", () => {
+        window.BtechTheme.applyTheme(window.BtechTheme.nextTheme(currentTheme()));
+        refreshThemeButton();
+      });
+    }
+    document.addEventListener("themechange", () => {
+      rebuildVizPalette();
+      refreshThemeButton();
+      scheduleSimRedraw();
+      const viewGraph = document.getElementById("view-graph");
+      if (viewGraph && !viewGraph.classList.contains("hidden")) renderConceptGraph();
+    });
+    refreshThemeButton();
 
     // Initial boot
     window.addEventListener("DOMContentLoaded", () => {
