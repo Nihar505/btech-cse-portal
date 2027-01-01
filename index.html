@@ -397,6 +397,22 @@
         page-break-inside: avoid;
       }
     }
+    .flashcard-scene { perspective: 1000px; }
+    .flashcard-inner {
+      position: relative;
+      width: 100%;
+      min-height: 240px;
+      transform-style: preserve-3d;
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .flashcard-inner.is-flipped { transform: rotateY(180deg); }
+    .flashcard-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flashcard-back { transform: rotateY(180deg); }
   </style>
 <style>
 /* Flashcards view. Amber carries the accent so the deck feels like its own space. */
@@ -1178,7 +1194,8 @@
           <p class="mt-2 text-sm text-stoneMuted">All notes created inside syllabus units appear here. Export as JSON backup anytime.</p>
         </div>
         <div class="flex flex-wrap gap-2">
-          <button id="exportPdfNotesBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Export PDF / Print Notes</button>
+          <button id="openFlashcardsBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberDeep text-white hover:bg-amber-700 transition shadow-sm">Flashcards</button>
+          <button id="exportPdfNotesBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder hover:border-amberMid transition shadow-sm">Export PDF / Print Notes</button>
           <button id="exportNotesBtn" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-white border border-warmBorder hover:border-amberMid transition shadow-sm">Export JSON</button>
           <label class="px-3.5 py-2 rounded-xl text-xs font-medium bg-amberSoft text-amberDeep border border-amberLight hover:bg-amberLight transition cursor-pointer shadow-sm">
             Import JSON
@@ -8501,5 +8518,149 @@
     });
   </script>
 <script src="flashcards.js"></script>
+  <!-- Flashcards Modal -->
+  <div id="flashcardModal" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-alabaster border border-warmBorder rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl">
+      <div class="flex items-center justify-between gap-3 mb-4">
+        <div>
+          <h3 class="font-serif text-xl font-semibold text-charcoal">Unit Flashcards</h3>
+          <p id="flashcardProgress" class="text-xs font-mono text-stoneMuted mt-0.5">0 / 0</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="flashcardSemFilter" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium">
+            <option value="all">All Semesters</option>
+            <option value="sem1">Semester I</option>
+            <option value="sem2">Semester II</option>
+          </select>
+          <button id="closeFlashcardModal" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">Close</button>
+        </div>
+      </div>
+
+      <div class="flashcard-scene mb-4 cursor-pointer" id="flashcardScene" title="Click or press Space to flip">
+        <div id="flashcardInner" class="flashcard-inner">
+          <div class="flashcard-face bg-white border border-warmBorder rounded-2xl p-6 flex flex-col justify-between shadow-sm">
+            <span id="flashcardMetaFront" class="text-[11px] font-mono text-amberDeep"></span>
+            <div id="flashcardFrontText" class="font-serif text-xl font-semibold text-charcoal text-center my-auto py-4"></div>
+            <span class="text-[11px] text-stoneMuted text-center">Click or press Space to flip</span>
+          </div>
+          <div class="flashcard-face flashcard-back bg-amberSoft/40 border border-amberLight rounded-2xl p-6 flex flex-col justify-between shadow-sm overflow-y-auto">
+            <span id="flashcardMetaBack" class="text-[11px] font-mono text-amberDeep"></span>
+            <div id="flashcardBackText" class="text-sm text-charcoal leading-relaxed my-auto py-3 whitespace-pre-line"></div>
+            <span class="text-[11px] text-stoneMuted text-center">Answer / Formula</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <button id="btnFcPrev" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">← Prev</button>
+          <button id="btnFcFlip" class="px-3 py-1.5 rounded-lg border border-amberLight bg-amberSoft text-amberDeep text-xs font-medium hover:bg-amberLight">Flip (Space)</button>
+          <button id="btnFcNext" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">Next →</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnFcReview" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100">Review Again</button>
+          <button id="btnFcKnown" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">Got It</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { parseNotesToFlashcards, sortDeckByConfidence } from "./js/flashcards.js";
+    import { loadFlashcardConfidence, saveFlashcardConfidence } from "./js/storage.js";
+
+    const fcModal = document.getElementById("flashcardModal");
+    const fcInner = document.getElementById("flashcardInner");
+    const fcSemFilter = document.getElementById("flashcardSemFilter");
+    let fcDeck = [];
+    let fcIdx = 0;
+
+    function buildFlashcardDeck() {
+      const notes = JSON.parse(localStorage.getItem("btech_cse_notes_v1") || "{}");
+      const confidence = loadFlashcardConfidence();
+      const raw = parseNotesToFlashcards(notes, window.SYLLABUS || null, fcSemFilter.value);
+      fcDeck = sortDeckByConfidence(raw, confidence);
+      fcIdx = 0;
+      renderFlashcard();
+    }
+
+    function renderFlashcard() {
+      fcInner.classList.remove("is-flipped");
+      const prog = document.getElementById("flashcardProgress");
+      const front = document.getElementById("flashcardFrontText");
+      const back = document.getElementById("flashcardBackText");
+      const metaF = document.getElementById("flashcardMetaFront");
+      const metaB = document.getElementById("flashcardMetaBack");
+
+      if (!fcDeck.length) {
+        prog.textContent = "0 / 0";
+        metaF.textContent = "No cards found";
+        metaB.textContent = "";
+        front.textContent = "Add ## headings or **bold** terms in your unit notes to generate flashcards.";
+        back.textContent = "";
+        return;
+      }
+
+      const card = fcDeck[fcIdx];
+      const confidence = loadFlashcardConfidence();
+      const badge = confidence[card.id] === "known" ? " · Known" : " · Review";
+      prog.textContent = `${fcIdx + 1} / ${fcDeck.length}${badge}`;
+      metaF.textContent = `${card.courseCode} · ${card.unitTitle}`;
+      metaB.textContent = `${card.courseCode} · ${card.unitTitle}`;
+      front.textContent = card.front;
+      back.textContent = card.back;
+    }
+
+    document.getElementById("openFlashcardsBtn").addEventListener("click", () => {
+      buildFlashcardDeck();
+      fcModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closeFlashcardModal").addEventListener("click", () => {
+      fcModal.classList.add("hidden");
+    });
+
+    fcSemFilter.addEventListener("change", buildFlashcardDeck);
+    document.getElementById("flashcardScene").addEventListener("click", () => fcInner.classList.toggle("is-flipped"));
+    document.getElementById("btnFcFlip").addEventListener("click", () => fcInner.classList.toggle("is-flipped"));
+
+    document.getElementById("btnFcPrev").addEventListener("click", () => {
+      if (!fcDeck.length) return;
+      fcIdx = (fcIdx - 1 + fcDeck.length) % fcDeck.length;
+      renderFlashcard();
+    });
+
+    document.getElementById("btnFcNext").addEventListener("click", () => {
+      if (!fcDeck.length) return;
+      fcIdx = (fcIdx + 1) % fcDeck.length;
+      renderFlashcard();
+    });
+
+    function markConfidence(status) {
+      if (!fcDeck.length) return;
+      const confidence = loadFlashcardConfidence();
+      confidence[fcDeck[fcIdx].id] = status;
+      saveFlashcardConfidence(confidence);
+      fcIdx = (fcIdx + 1) % fcDeck.length;
+      renderFlashcard();
+    }
+
+    document.getElementById("btnFcReview").addEventListener("click", () => markConfidence("review"));
+    document.getElementById("btnFcKnown").addEventListener("click", () => markConfidence("known"));
+
+    document.addEventListener("keydown", (e) => {
+      if (fcModal.classList.contains("hidden")) return;
+      if (e.code === "Space") {
+        e.preventDefault();
+        fcInner.classList.toggle("is-flipped");
+      } else if (e.code === "ArrowLeft") {
+        document.getElementById("btnFcPrev").click();
+      } else if (e.code === "ArrowRight") {
+        document.getElementById("btnFcNext").click();
+      } else if (e.code === "Escape") {
+        fcModal.classList.add("hidden");
+      }
+    });
+  </script>
 </body>
 </html>
