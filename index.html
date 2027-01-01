@@ -1797,6 +1797,8 @@
 
   <!-- Printable Notes Booklet (visible only in @media print) -->
   <div id="printNotesBooklet" class="hidden max-w-4xl mx-auto p-6 text-charcoal"></div>
+  <script src="./data/syllabus.js"></script>
+  <script src="./js/storage.js"></script>
 
   <!-- ======================= APPLICATION SCRIPT ======================= -->
   <script>
@@ -2066,15 +2068,13 @@
     const STORAGE_STARS = "btech_cse_starred_v1";
     const starredOnly = document.getElementById("starredOnly");
     const starredUnits = new Set();
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_STARS) || "[]");
-      if (Array.isArray(saved)) saved.forEach(id => starredUnits.add(id));
-    } catch {
-      showToast("Could not load starred units.");
+    const savedStars = window.StorageHelper.getJSON(STORAGE_STARS, []);
+      if (Array.isArray(savedStars)) {
+      savedStars.forEach(id => starredUnits.add(id));
     }
 
-    let progressState = JSON.parse(localStorage.getItem(STORAGE_PROGRESS) || "{}");
-    let notesState = JSON.parse(localStorage.getItem(STORAGE_NOTES) || "{}");
+    let progressState = window.StorageHelper.getJSON(STORAGE_PROGRESS, {});
+    let notesState = window.StorageHelper.getJSON(STORAGE_NOTES, {});
     let currentSem = "sem1";
     let currentCat = "ALL";
     let searchQuery = "";
@@ -2200,8 +2200,8 @@
     }
 
     function saveState() {
-      localStorage.setItem(STORAGE_PROGRESS, JSON.stringify(progressState));
-      localStorage.setItem(STORAGE_NOTES, JSON.stringify(notesState));
+      window.StorageHelper.setJSON(STORAGE_PROGRESS, progressState);
+      window.StorageHelper.setJSON(STORAGE_NOTES, notesState);
       updateStats();
       const viewGraph = document.getElementById("view-graph");
       if (viewGraph && !viewGraph.classList.contains("hidden") && typeof renderConceptGraph === "function") {
@@ -2569,7 +2569,7 @@
     function renderCourseCard(course) {
       if (currentCat !== "ALL" && course.category !== currentCat) return "";
       const matchSearch = (text) => !searchQuery || text.toLowerCase().includes(searchQuery.toLowerCase());
-      const courseMatches = matchSearch(course.name) || matchSearch(course.code);
+      const courseMatches = matchSearch(course.name || "") || matchSearch(course.code || "");
       const unitMatches = u => matchSearch(u.title) || matchSearch(u.topics);
       const onlyStars = starredOnly.getAttribute("aria-pressed") === "true";
       let units = course.units;
@@ -2660,10 +2660,24 @@
     }
 
     function renderCourses(sem) {
-      const cards = sem.courses.map(renderCourseCard).join("");
+      const cards = sem.courses
+        .filter(course => {
+          if (!searchQuery) return true;
+
+          const query = searchQuery.toLowerCase();
+
+          return JSON.stringify(course)
+            .toLowerCase()
+            .includes(query);
+        })
+        .map(renderCourseCard)
+        .filter(Boolean)
+        .join("");
+
       const message = starredOnly.getAttribute("aria-pressed") === "true"
         ? "No matching starred units. Turn off Starred Only to see other units."
         : "No matching courses or topics found.";
+
       return cards || `<div class="bg-white rounded-2xl border border-warmBorder p-12 text-center text-stoneMuted">${message}</div>`;
     }
 
@@ -3564,11 +3578,11 @@
           return;
         }
         const errorMessages = {
-          "not-allowed": "Microphone access denied. Allow mic permission to use voice input.", 
-          "service-not-allowed": "Microphone access denied. Allow mic permission to use voice input.", 
-          "no-speech": "No speech detected. Please try again.", 
-          "audio-capture": "No microphone found on this device.", 
-          "network": "Voice input needs an internet connection." 
+          "not-allowed": "Microphone access denied. Allow mic permission to use voice input.",
+          "service-not-allowed": "Microphone access denied. Allow mic permission to use voice input.",
+          "no-speech": "No speech detected. Please try again.",
+          "audio-capture": "No microphone found on this device.",
+          "network": "Voice input needs an internet connection."
         };
         const msg = errorMessages[code] || "Voice recognition failed. Please try again.";
         showVoiceStatus(msg, { isError: true, autoHideMs: 4500 });
@@ -3936,8 +3950,15 @@
 
     document.getElementById("globalSearch").addEventListener("input", (e) => {
       searchQuery = e.target.value.trim();
-      renderSyllabus();
+
+      try {
+        renderSyllabus();
+      } catch (error) {
+        console.error("Search rendering error:", error);
+      }
     });
+
+
 
     // ======================= VISUAL ANIMATIONS LAB =======================
     let activeSim = "algo";
