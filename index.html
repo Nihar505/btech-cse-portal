@@ -6686,7 +6686,7 @@
 
     // ======================= INTERACTIVE QUIZ MODE =======================
     const STORAGE_QUIZ_SCORES = "btech_cse_quiz_scores_v1";
-    let quizScoresState = JSON.parse(localStorage.getItem(STORAGE_QUIZ_SCORES) || "{}");
+    let quizScoresState = window.StorageHelper.getJSON(STORAGE_QUIZ_SCORES, {});
     let quizSession = null;
 
     function validateQuizItems(list) {
@@ -6893,7 +6893,7 @@
         const prev = quizScoresState[quizSession.unitId];
         if (!prev || stats.correct >= prev.score) {
           quizScoresState[quizSession.unitId] = { score: stats.correct, total: stats.total, updatedAt: new Date().toISOString() };
-          localStorage.setItem(STORAGE_QUIZ_SCORES, JSON.stringify(quizScoresState));
+          window.StorageHelper.setJSON(STORAGE_QUIZ_SCORES, quizScoresState);
         }
         const best = quizScoresState[quizSession.unitId];
         const bestBadge = document.getElementById("quizBestBadge");
@@ -8758,7 +8758,7 @@
     let fcIdx = 0;
 
     function buildFlashcardDeck() {
-      const notes = JSON.parse(localStorage.getItem("btech_cse_notes_v1") || "{}");
+      const notes = window.StorageHelper.getJSON("btech_cse_notes_v1", {});
       const confidence = loadFlashcardConfidence();
       const raw = parseNotesToFlashcards(notes, window.SYLLABUS || null, fcSemFilter.value);
       fcDeck = sortDeckByConfidence(raw, confidence);

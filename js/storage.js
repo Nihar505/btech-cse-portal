@@ -3,14 +3,21 @@ window.StorageHelper = {
   getJSON(key, fallback) {
     try {
       const saved = localStorage.getItem(key);
-      return saved === null ? fallback : JSON.parse(saved);
+      if (saved === null) return fallback;
+      const parsed = JSON.parse(saved);
+      return parsed === null ? fallback : parsed;
     } catch {
       return fallback;
     }
   },
 
   setJSON(key, value) {
-    localStorage.setItem(key, JSON.stringify(value));
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch {
+      return false;
+    }
   },
 
   STORAGE_FLASHCARDS: "btech_cse_flashcards_v1",
