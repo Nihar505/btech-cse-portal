@@ -3873,8 +3873,13 @@
       reader.onload = () => {
         try {
           const parsed = JSON.parse(reader.result);
-          if (parsed.progress) progressState = parsed.progress;
-          if (parsed.notes) notesState = parsed.notes;
+          const result = window.StorageHelper.validateBackupData(parsed);
+          if (!result.ok) {
+            showToast(result.error);
+            return;
+          }
+          if (result.progress !== null) progressState = result.progress;
+          if (result.notes !== null) notesState = result.notes;
           saveState();
           renderSyllabus();
           renderAllNotes();
@@ -3882,6 +3887,12 @@
         } catch {
           showToast("Invalid JSON file");
         }
+      };
+      reader.onerror = () => {
+        showToast("Failed to read backup file");
+      };
+      reader.onloadend = () => {
+        e.target.value = "";
       };
       reader.readAsText(file);
     });
