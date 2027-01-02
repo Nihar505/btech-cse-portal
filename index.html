@@ -290,7 +290,7 @@
       /* Hide floating UI and overlays */
       #fabAiTutor, #aiTutorPanel, #toast,
       #notesDrawer, #notesDrawerBackdrop,
-      #quizModal, #quizModalBackdrop, #privacyModal,
+      #quizModal, #quizModalBackdrop, #flashcardModal, #privacyModal,
       #fabPomodoro, #pomodoroPanel,
       #subjectProgressSection, .accordion-chevron {
         display: none !important;
@@ -537,13 +537,13 @@
       </div>
 
       <!-- Primary View Navigation -->
-      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm">
-        <button data-view="syllabus" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-amberSoft text-amberDeep">Syllabus</button>
-        <button data-view="animations" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
-        <button data-view="pyq" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">PYQ</button>
-        <button data-view="graph" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
-        <button data-view="notes" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Notes Workspace</button>
-        <button data-view="gpa" class="nav-btn px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">GPA Calc</button>
+      <nav aria-label="Primary navigation" class="hidden lg:flex items-center gap-1 bg-white p-1 rounded-xl border border-warmBorder shadow-sm shrink-0">
+        <button data-view="syllabus" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all bg-amberSoft text-amberDeep">Syllabus</button>
+        <button data-view="animations" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Visual Lab</button>
+        <button data-view="pyq" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">PYQ</button>
+        <button data-view="graph" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Concept Map</button>
+        <button data-view="notes" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">Notes Workspace</button>
+        <button data-view="gpa" class="nav-btn whitespace-nowrap px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all text-stoneMuted hover:text-charcoal hover:bg-cream">GPA Calc</button>
       </nav>
 
       <!-- Spacer for balanced header -->
@@ -583,7 +583,7 @@
     </div>
 
     <!-- Mobile View Navigation (merged: keeps ARIA nav attributes + horizontal scroll for 5 tabs) -->
-    <div role="navigation" aria-label="Mobile navigation" class="md:hidden border-t border-warmBorder px-3 py-2 flex items-center gap-1 bg-cream/95 overflow-x-auto">
+    <div role="navigation" aria-label="Mobile navigation" class="lg:hidden border-t border-warmBorder px-3 py-2 flex items-center gap-1 bg-cream/95 overflow-x-auto">
       <button data-view="syllabus" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium bg-amberSoft text-amberDeep">Syllabus</button>
       <button data-view="animations" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">Visual Lab</button>
       <button data-view="pyq" class="nav-btn flex-1 py-1.5 rounded-lg text-xs font-medium text-stoneMuted">PYQ</button>
@@ -7016,8 +7016,10 @@
         return;
       }
       if (e.defaultPrevented || e.isComposing) return;
+      const fcModalEl = document.getElementById("flashcardModal");
       const overlayOpen = !drawer.classList.contains("translate-x-full") ||
         !document.getElementById("quizModalBackdrop").classList.contains("hidden") ||
+        Boolean(fcModalEl && !fcModalEl.classList.contains("hidden")) ||
         Boolean(document.querySelector("dialog[open]"));
       if (overlayOpen) return;
       const isSlash = e.key === "/" && !e.ctrlKey && !e.metaKey && !e.altKey;
@@ -8699,7 +8701,7 @@
     });
   </script>
   <!-- Flashcards Modal -->
-  <div id="flashcardModal" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4">
+  <div id="flashcardModal" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-cream border border-warmBorder rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between gap-3 mb-4">
         <div>
