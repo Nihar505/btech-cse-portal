@@ -1,18 +1,61 @@
 const MAX_PROMPT_LENGTH = 4000;
 const RATE_LIMIT_WINDOW_MS = 60_000;
 const RATE_LIMIT_MAX_REQUESTS = 20;
-const rateLimitMap = new Map();
+const RATE_LIMIT_MAX_ENTRIES = 1000;
+export const rateLimitMap = new Map();
+let lastPruneAt = 0;
 
-function isRateLimited(ip) {
-  const now = Date.now();
+export function resetRateLimitStore() {
+  rateLimitMap.clear();
+  lastPruneAt = 0;
+}
+
+function pruneRateLimitMap(now) {
+  for (const [key, timestamps] of rateLimitMap.entries()) {
+    const active = timestamps.filter(t => now - t < RATE_LIMIT_WINDOW_MS);
+    if (active.length) {
+      rateLimitMap.set(key, active);
+    } else {
+      rateLimitMap.delete(key);
+    }
+  }
+  lastPruneAt = now;
+}
+
+export function isRateLimited(ip, now = Date.now()) {
+  if (now - lastPruneAt >= RATE_LIMIT_WINDOW_MS || rateLimitMap.size >= RATE_LIMIT_MAX_ENTRIES) {
+    pruneRateLimitMap(now);
+  }
   const timestamps = (rateLimitMap.get(ip) || []).filter(t => now - t < RATE_LIMIT_WINDOW_MS);
   if (timestamps.length >= RATE_LIMIT_MAX_REQUESTS) {
     rateLimitMap.set(ip, timestamps);
     return true;
   }
+  if (!rateLimitMap.has(ip) && rateLimitMap.size >= RATE_LIMIT_MAX_ENTRIES) {
+    const oldestKey = rateLimitMap.keys().next().value;
+    if (oldestKey !== undefined) rateLimitMap.delete(oldestKey);
+  }
   timestamps.push(now);
   rateLimitMap.set(ip, timestamps);
   return false;
+}
+
+export function getClientIp(req) {
+  const headers = req?.headers || {};
+  const realIp = typeof headers["x-real-ip"] === "string" ? headers["x-real-ip"].trim() : "";
+  if (realIp) return realIp;
+
+  const vercelFwd = typeof headers["x-vercel-forwarded-for"] === "string"
+    ? headers["x-vercel-forwarded-for"].split(",").map(s => s.trim()).filter(Boolean)
+    : [];
+  if (vercelFwd.length) return vercelFwd[vercelFwd.length - 1];
+
+  const forwarded = typeof headers["x-forwarded-for"] === "string"
+    ? headers["x-forwarded-for"].split(",").map(s => s.trim()).filter(Boolean)
+    : [];
+  if (forwarded.length) return forwarded[forwarded.length - 1];
+
+  return req?.socket?.remoteAddress || "unknown";
 }
 
 function getFriendlyError(status) {
@@ -85,7 +128,7 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: "AI assistant is not configured on the server yet." });
   }
 
-  const clientIp = (req.headers["x-forwarded-for"] || "").split(",")[0].trim() || req.socket?.remoteAddress || "unknown";
+  const clientIp = getClientIp(req);
   if (isRateLimited(clientIp)) {
     return res.status(429).json({ error: getFriendlyError(429) });
   }
@@ -148,6 +191,7 @@ export default async function handler(req, res) {
 
           if (response.ok) {
             if (stream && response.body) {
+              clearTimeout(timeoutId);
               res.writeHead(200, {
                 "Content-Type": "text/event-stream; charset=utf-8",
                 "Cache-Control": "no-cache, no-transform",
@@ -209,6 +253,14 @@ export default async function handler(req, res) {
             lastError = fetchErr?.message || "Network error";
           }
           console.error(`[AI] ${model} (attempt ${attempt}) error:`, lastError);
+          if (res.headersSent) {
+            if (!res.writableEnded) {
+              res.write(`data: ${JSON.stringify({ error: getFriendlyError(lastStatus) })}\n\n`);
+              res.write("data: [DONE]\n\n");
+              res.end();
+            }
+            return;
+          }
           break;
         } finally {
           clearTimeout(timeoutId);
@@ -219,6 +271,14 @@ export default async function handler(req, res) {
     return res.status(lastStatus).json({ error: getFriendlyError(lastStatus) });
   } catch (err) {
     console.error("[AI] Handler error:", err);
+    if (res.headersSent) {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify({ error: getFriendlyError(500) })}\n\n`);
+        res.write("data: [DONE]\n\n");
+        res.end();
+      }
+      return;
+    }
     return res.status(500).json({ error: getFriendlyError(500) });
   }
 }

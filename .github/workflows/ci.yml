@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   validate:
-    name: Validate JSON, JS syntax, and local links
+    name: Validate JSON, JS syntax, links, and tests
     runs-on: ubuntu-latest
     timeout-minutes: 5
 
@@ -24,11 +24,11 @@ jobs:
         with:
           node-version: 20
 
-      - name: Validate JSON files (package.json, vercel.json)
+      - name: Validate JSON files (package.json, vercel.json, notes/index.json)
         run: |
           node -e '
             const fs = require("fs");
-            for (const file of ["package.json", "vercel.json"]) {
+            for (const file of ["package.json", "vercel.json", "notes/index.json"]) {
               if (!fs.existsSync(file)) continue;
               JSON.parse(fs.readFileSync(file, "utf8"));
               console.log("Valid JSON:", file);
@@ -38,6 +38,38 @@ jobs:
       - name: Check JavaScript syntax
         run: |
           node --check api/ai.js
+          node --check data/syllabus.js
+          for f in js/*.js; do
+            [ -f "$f" ] || continue
+            echo "Checking $f"
+            node --check "$f"
+          done
+          node -e '
+            const fs = require("fs");
+            const os = require("os");
+            const path = require("path");
+            const { execFileSync } = require("child_process");
+            if (!fs.existsSync("index.html")) process.exit(0);
+            const html = fs.readFileSync("index.html", "utf8");
+            const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+            scripts.forEach((m, i) => {
+              const attrs = m[1];
+              const body = m[2];
+              if (/\bsrc\s*=/.test(attrs) || !body.trim()) return;
+              const typeMatch = attrs.match(/\btype\s*=\s*["\x27]([^"\x27]+)["\x27]/i);
+              const scriptType = typeMatch ? typeMatch[1].toLowerCase() : "";
+              if (scriptType && scriptType !== "module" && !scriptType.includes("javascript")) return;
+              const ext = scriptType === "module" ? ".mjs" : ".cjs";
+              const tmp = path.join(os.tmpdir(), `index-script-${i}${ext}`);
+              fs.writeFileSync(tmp, body, "utf8");
+              try {
+                execFileSync(process.execPath, ["--check", tmp], { stdio: "inherit" });
+                console.log(`Valid inline script #${i} (${ext})`);
+              } finally {
+                fs.unlinkSync(tmp);
+              }
+            });
+          '
 
       - name: Check local HTML asset references
         run: |
@@ -54,3 +86,6 @@ jobs:
             }
             console.log("Verified", refs.length, "references in index.html");
           '
+
+      - name: Run unit tests
+        run: npm test
