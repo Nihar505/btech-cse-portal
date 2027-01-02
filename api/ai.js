@@ -148,6 +148,7 @@ export default async function handler(req, res) {
 
           if (response.ok) {
             if (stream && response.body) {
+              clearTimeout(timeoutId);
               res.writeHead(200, {
                 "Content-Type": "text/event-stream; charset=utf-8",
                 "Cache-Control": "no-cache, no-transform",
@@ -209,6 +210,14 @@ export default async function handler(req, res) {
             lastError = fetchErr?.message || "Network error";
           }
           console.error(`[AI] ${model} (attempt ${attempt}) error:`, lastError);
+          if (res.headersSent) {
+            if (!res.writableEnded) {
+              res.write(`data: ${JSON.stringify({ error: getFriendlyError(lastStatus) })}\n\n`);
+              res.write("data: [DONE]\n\n");
+              res.end();
+            }
+            return;
+          }
           break;
         } finally {
           clearTimeout(timeoutId);
@@ -219,6 +228,14 @@ export default async function handler(req, res) {
     return res.status(lastStatus).json({ error: getFriendlyError(lastStatus) });
   } catch (err) {
     console.error("[AI] Handler error:", err);
+    if (res.headersSent) {
+      if (!res.writableEnded) {
+        res.write(`data: ${JSON.stringify({ error: getFriendlyError(500) })}\n\n`);
+        res.write("data: [DONE]\n\n");
+        res.end();
+      }
+      return;
+    }
     return res.status(500).json({ error: getFriendlyError(500) });
   }
 }
