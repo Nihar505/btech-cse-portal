@@ -8455,20 +8455,20 @@
     });
   </script>
   <!-- Flashcards Modal -->
-  <div id="flashcardModal" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+  <div id="flashcardModal" role="dialog" aria-modal="true" aria-labelledby="flashcardModalTitle" class="fixed inset-0 z-50 hidden bg-charcoal/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
     <div class="bg-cream border border-warmBorder rounded-2xl max-w-xl w-full p-5 sm:p-6 shadow-2xl">
       <div class="flex items-center justify-between gap-3 mb-4">
         <div>
-          <h3 class="font-serif text-xl font-semibold text-charcoal">Unit Flashcards</h3>
+          <h3 id="flashcardModalTitle" class="font-serif text-xl font-semibold text-charcoal">Unit Flashcards</h3>
           <p id="flashcardProgress" class="text-xs font-mono text-stoneMuted mt-0.5">0 / 0</p>
         </div>
         <div class="flex items-center gap-2">
-          <select id="flashcardSemFilter" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium">
+          <select id="flashcardSemFilter" aria-label="Filter flashcards by semester" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium">
             <option value="all">All Semesters</option>
             <option value="sem1">Semester I</option>
             <option value="sem2">Semester II</option>
           </select>
-          <button id="closeFlashcardModal" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">Close</button>
+          <button type="button" id="closeFlashcardModal" class="px-2.5 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">Close</button>
         </div>
       </div>
 
@@ -8489,13 +8489,13 @@
 
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <button id="btnFcPrev" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">← Prev</button>
-          <button id="btnFcFlip" class="px-3 py-1.5 rounded-lg border border-amberLight bg-amberSoft text-amberDeep text-xs font-medium hover:bg-amberLight">Flip (Space)</button>
-          <button id="btnFcNext" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">Next →</button>
+          <button type="button" id="btnFcPrev" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">← Prev</button>
+          <button type="button" id="btnFcFlip" class="px-3 py-1.5 rounded-lg border border-amberLight bg-amberSoft text-amberDeep text-xs font-medium hover:bg-amberLight">Flip (Space)</button>
+          <button type="button" id="btnFcNext" class="px-3 py-1.5 rounded-lg border border-warmBorder bg-white text-xs font-medium hover:bg-cream">Next →</button>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btnFcReview" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100">Review Again</button>
-          <button id="btnFcKnown" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">Got It</button>
+          <button type="button" id="btnFcReview" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-700 text-xs font-medium hover:bg-rose-100">Review Again</button>
+          <button type="button" id="btnFcKnown" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-700">Got It</button>
         </div>
       </div>
     </div>
@@ -8512,6 +8512,15 @@
     const fcSemFilter = document.getElementById("flashcardSemFilter");
     let fcDeck = [];
     let fcIdx = 0;
+    let lastFcTrigger = null;
+
+    function closeFlashcardsModal() {
+      fcModal.classList.add("hidden");
+      if (lastFcTrigger && lastFcTrigger.isConnected) {
+        lastFcTrigger.focus();
+      }
+      lastFcTrigger = null;
+    }
 
     function buildFlashcardDeck() {
       const notes = window.StorageHelper.getJSON("btech_cse_notes_v1", {});
@@ -8550,12 +8559,16 @@
     }
 
     document.getElementById("openFlashcardsBtn").addEventListener("click", () => {
+      lastFcTrigger = document.activeElement;
       buildFlashcardDeck();
       fcModal.classList.remove("hidden");
+      document.getElementById("closeFlashcardModal").focus();
     });
 
-    document.getElementById("closeFlashcardModal").addEventListener("click", () => {
-      fcModal.classList.add("hidden");
+    document.getElementById("closeFlashcardModal").addEventListener("click", closeFlashcardsModal);
+
+    fcModal.addEventListener("click", (e) => {
+      if (e.target === fcModal) closeFlashcardsModal();
     });
 
     fcSemFilter.addEventListener("change", buildFlashcardDeck);
@@ -8588,15 +8601,23 @@
 
     document.addEventListener("keydown", (e) => {
       if (fcModal.classList.contains("hidden")) return;
+      if (e.code === "Escape") {
+        closeFlashcardsModal();
+        return;
+      }
+      const target = e.target;
+      const tag = target && target.tagName ? target.tagName.toUpperCase() : "";
+      if (tag === "SELECT" || tag === "INPUT" || tag === "TEXTAREA" || Boolean(target && target.isContentEditable)) {
+        return;
+      }
       if (e.code === "Space") {
+        if (tag === "BUTTON" || tag === "A") return;
         e.preventDefault();
         fcInner.classList.toggle("is-flipped");
       } else if (e.code === "ArrowLeft") {
         document.getElementById("btnFcPrev").click();
       } else if (e.code === "ArrowRight") {
         document.getElementById("btnFcNext").click();
-      } else if (e.code === "Escape") {
-        fcModal.classList.add("hidden");
       }
     });
   </script>
